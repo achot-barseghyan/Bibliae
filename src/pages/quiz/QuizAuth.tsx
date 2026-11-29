@@ -10,17 +10,21 @@ export interface AuthForm {
 
 interface Props {
   mode: 'signup' | 'login';
+  /** Adresse déjà connue (retour du mot de passe oublié). */
+  initialEmail?: string;
   busy: boolean;
   error: string;
   onSubmit: (form: AuthForm) => void;
   onBack: () => void;
   onSwap: () => void;
   onClearError: () => void;
+  /** Connexion : « Mot de passe oublié ? », avec l'adresse déjà saisie. */
+  onForgot?: (email: string) => void;
 }
 
 /** Inscription (pseudo, médaillon, e-mail, mot de passe) ou connexion. */
-const QuizAuth: React.FC<Props> = ({ mode, busy, error, onSubmit, onBack, onSwap, onClearError }) => {
-  const [form, setForm] = useState<AuthForm>({ pseudo: '', email: '', password: '', avatar: 0 });
+const QuizAuth: React.FC<Props> = ({ mode, initialEmail = '', busy, error, onSubmit, onBack, onSwap, onClearError, onForgot }) => {
+  const [form, setForm] = useState<AuthForm>({ pseudo: '', email: initialEmail, password: '', avatar: 0 });
   const signup = mode === 'signup';
   const set = (patch: Partial<AuthForm>) => {
     setForm((f) => ({ ...f, ...patch }));
@@ -117,6 +121,13 @@ const QuizAuth: React.FC<Props> = ({ mode, busy, error, onSubmit, onBack, onSwap
             autoComplete={signup ? 'new-password' : 'current-password'}
             onChange={(e) => set({ password: e.target.value })}
           />
+          {!signup && onForgot && (
+            <div className="qz-forgot">
+              <button type="button" className="qz-forgot-link" onClick={() => onForgot(form.email.trim())}>
+                Mot de passe oublié ?
+              </button>
+            </div>
+          )}
         </div>
         {error && (
           <p role="alert" className="qz-error">

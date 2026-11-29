@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
-import type { QuizReview } from '../../services/quizApi';
+import type { QuizReview, ReportReason } from '../../services/quizApi';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
-import { fmt } from './quizFormat';
+import { fmt, openPhrase } from './quizFormat';
 import { QuizStars } from './quizShared';
+import QuizReportSheet from './QuizReportSheet';
 
 interface Props {
   review: QuizReview;
   rankLabel: string;
   onBoard: () => void;
   onHub: () => void;
+  /** Rangs des questions déjà signalées par le joueur. */
+  reported: number[];
+  onReport: (index: number, reason: ReportReason, note: string) => Promise<void>;
 }
 
 function verdictFor(correct: number): string {
@@ -20,7 +24,7 @@ function verdictFor(correct: number): string {
 }
 
 /** Rosace de résultat (un pétale par question), score et correction. */
-const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub }) => {
+const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub, reported, onReport }) => {
   const reduced = usePrefersReducedMotion();
   const [shown, setShown] = useState(reduced ? review.score : 0);
 
@@ -40,7 +44,14 @@ const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub }) => {
     return () => cancelAnimationFrame(raf);
   }, [review.score, reduced]);
 
+  const [filter, setFilter] = useState<'all' | 'wrong'>('all');
+  const [reporting, setReporting] = useState<number | null>(null);
+  const reportItem = reporting == null ? null : review.items[reporting];
   const n = review.items.length;
+  // Une réponse est juste quand elle a rapporté des points (questions ouvertes comprises, où good vaut -1).
+  const allItems = review.items.map((it, i) => ({ it, i, ok: it.gain > 0 }));
+  const nWrong = allItems.filter((x) => !x.ok).length;
+  const shownItems = filter === 'wrong' ? allItems.filter((x) => !x.ok) : allItems;
 
   return (
     <div className="qz-screen qz-result">
@@ -49,7 +60,7 @@ const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub }) => {
         <div className="qz-result-glow" aria-hidden="true" />
         <div className="qz-petals" aria-hidden="true">
           {review.items.map((it, i) => {
-            const cls = it.pick === it.good ? 'is-ok' : it.pick === -1 ? 'is-late' : 'is-ko';
+            const cls = it.gain > 0 ? 'is-ok' : it.pick === -1 ? 'is-late' : 'is-ko';
             return (
               <span
                 key={i}
@@ -79,27 +90,89 @@ const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub }) => {
           Accueil
         </button>
       </div>
-      <p className="qz-kicker qz-result-kicker">Tes réponses</p>
-      <ol className="qz-review">
-        {review.items.map((it, i) => {
-          const ok = it.pick === it.good;
-          const line = ok
-            ? `✓ ${it.choices[it.good]}`
-            : `${it.pick === -1 ? 'Temps écoulé' : `Ta réponse : ${it.choices[it.pick]}`} · Bonne réponse : ${it.choices[it.good]}`;
-          return (
-            <li key={i} className={`qz-review-item qz-row ${ok ? 'is-ok' : 'is-ko'}`} style={{ animationDelay: `${i * 40}ms` }}>
-              <div className="qz-review-q">
-                <span className="qz-review-n qz-tabular">{String(i + 1).padStart(2, '0')}</span>
-                <span>{it.q}</span>
+      <section className="qz-corrige qz-in" style={{ animationDelay: '1200ms' }} aria-labelledby="qz-corrige-title">
+        <div className="qz-corrige-head">
+          <p className="qz-corrige-stars" aria-hidden="true">
+            ✦ ✦ ✦
+          </p>
+          <h3 id="qz-corrige-title">Le corrigé</h3>
+          <p className="qz-corrige-sub">
+            {n - nWrong} bonne{n - nWrong > 1 ? 's' : ''} réponse{n - nWrong > 1 ? 's' : ''}, {nWrong} à revoir
+          </p>
+        </div>
+        <div className="qz-corrige-tabs" role="group" aria-label="Filtrer le corrigé">
+          {(
+            [
+              ['all', `Toutes (${n})`],
+              ['wrong', `Mes erreurs (${nWrong})`]
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`qz-corrige-tab${filter === key ? ' is-on' : ''}`}
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <ol className="qz-corrige-list">
+          {shownItems.map(({ it, i, ok }, j) => (
+            <li key={`${filter}-${i}`} className="qz-corrige-item qz-row" style={{ animationDelay: `${j * 40}ms` }}>
+              <div className="qz-corrige-side">
+                <span className="qz-corrige-n">{i + 1}</span>
+                <span
+                  className={`qz-corrige-mark ${ok ? 'is-ok' : 'is-ko'}`}
+                  role="img"
+                  aria-label={ok ? 'Bonne réponse' : 'Mauvaise réponse'}
+                >
+                  {ok ? '✓' : '✕'}
+                </span>
               </div>
-              <div className="qz-review-line">
-                {line}
-                {it.ref ? ` (${it.ref})` : ''}
+              <div className="qz-corrige-body">
+                <p className="qz-corrige-q">{it.q}</p>
+                {!ok && it.pick >= 0 && (
+                  <p className="qz-corrige-mine">
+                    {it.open ? openPhrase(it.pre ?? '', it.text || '(vide)', it.post ?? '') : it.choices[it.pick]}
+                  </p>
+                )}
+                {it.pick === -1 && <p className="qz-corrige-late">Pas de réponse, le temps était écoulé</p>}
+                <p className="qz-corrige-good">{it.open ? it.answer : it.choices[it.good]}</p>
+                {it.ref && <p className="qz-corrige-ref">{it.ref}</p>}
+                {it.cancelled && <p className="qz-corrige-late">Question annulée après un signalement : elle ne compte pour personne</p>}
+                <button
+                  type="button"
+                  className={`qz-corrige-flag${reported.includes(i) ? ' is-done' : ''}`}
+                  disabled={reported.includes(i)}
+                  onClick={() => setReporting(i)}
+                >
+                  <span aria-hidden="true">⚑</span>
+                  {reported.includes(i) ? 'Signalé, merci' : 'Signaler une erreur'}
+                </button>
               </div>
             </li>
-          );
-        })}
-      </ol>
+          ))}
+        </ol>
+        {shownItems.length === 0 && <p className="qz-corrige-empty">Aucune erreur aujourd'hui. Bravo !</p>}
+      </section>
+      {reportItem && reporting != null && (
+        <QuizReportSheet
+          question={reportItem.q}
+          open={!!reportItem.open}
+          expected={reportItem.open ? reportItem.answer : (reportItem.choices[reportItem.good] ?? reportItem.answer)}
+          mine={
+            reportItem.pick < 0
+              ? ''
+              : reportItem.open
+                ? openPhrase(reportItem.pre ?? '', reportItem.text ?? '', reportItem.post ?? '')
+                : (reportItem.choices[reportItem.pick] ?? '')
+          }
+          onSend={(reason, note) => onReport(reporting, reason, note)}
+          onClose={() => setReporting(null)}
+        />
+      )}
     </div>
   );
 };

@@ -1,11 +1,16 @@
-import { useEffect, type CSSProperties } from 'react';
-import type { QuizAnswerResult, QuizQuestion } from '../../services/quizApi';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
+import type { QuizAnswerResult, QuizQuestion, ReportReason } from '../../services/quizApi';
 import { CloseIcon } from '../../components/nav/icons';
-import { ROMAN, fmt, useTicker } from './quizFormat';
+import { ROMAN, fmt, openPhrase, useTicker } from './quizFormat';
+import QuizReportSheet from './QuizReportSheet';
 import { QuizStars } from './quizShared';
 
 export interface Verdict {
   pick: number;
+  /** Question ouverte : mot envoyé. */
+  text?: string;
   result: QuizAnswerResult;
   at: number;
 }
@@ -21,13 +26,31 @@ interface Props {
   results: boolean[];
   score: number;
   error: string;
-  onPick: (pick: number) => void;
+  /** Indice choisi, ou -1 (temps écoulé) ; question ouverte : 0 et le mot tapé. */
+  onPick: (pick: number, text?: string) => void;
   onNext: () => void;
   onQuit: () => void;
+  /** Question en cours déjà signalée par le joueur. */
+  reported: boolean;
+  /** Signale une erreur sur la question en cours (après la réponse). */
+  onReport: (reason: ReportReason, note: string) => Promise<void>;
 }
 
 /** Une question : vitraux de progression, médaillon-minuteur, propositions, verdict. */
-const QuizPlay: React.FC<Props> = ({ question, deadline, pendingPick, verdict, results, score, error, onPick, onNext, onQuit }) => {
+const QuizPlay: React.FC<Props> = ({
+  question,
+  deadline,
+  pendingPick,
+  verdict,
+  results,
+  score,
+  error,
+  onPick,
+  onNext,
+  onQuit,
+  reported,
+  onReport
+}) => {
   const now = useTicker(100);
   const locked = verdict != null || pendingPick != null;
   const remaining = verdict
@@ -43,6 +66,34 @@ const QuizPlay: React.FC<Props> = ({ question, deadline, pendingPick, verdict, r
   const isLast = question.index + 1 >= question.total;
   const showGain = r && r.gain > 0 && now - verdict.at < 1300;
 
+  // Question ouverte : mot en cours de saisie, vidé à chaque question.
+  // Le champ reste le même d'une question à l'autre et n'est jamais désactivé : il garde
+  // le focus, donc le clavier reste ouvert pendant toute la partie (iOS ne rouvre pas
+  // le clavier sur un focus donné par le code, seulement après un toucher).
+  const [draft, setDraft] = useState('');
+  const [reporting, setReporting] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    setDraft('');
+    setReporting(false);
+    if (!question.open) return;
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus({ preventScroll: true });
+    // Android : le focus seul n'ouvre pas toujours le clavier.
+    if (Capacitor.getPlatform() === 'android') void Keyboard.show().catch(() => {});
+  }, [question.index, question.open]);
+  const typed = verdict ? (verdict.pick === -1 ? '' : (verdict.text ?? '')) : draft;
+  const openState = r ? (r.correct ? 'is-ok' : 'is-ko') : '';
+  const submitOpen = () => {
+    // Après la réponse, « Entrée » passe à la question suivante sans fermer le clavier.
+    if (r) return onNext();
+    const word = draft.trim();
+    if (word && !locked) onPick(0, word);
+  };
+  /** Sur les boutons, garde le focus dans le champ : le clavier ne se ferme pas au toucher. */
+  const keepKeyboard = question.open ? (e: React.PointerEvent | React.MouseEvent) => e.preventDefault() : undefined;
+
   return (
     <div className="qz-screen qz-play">
       <QuizStars height={300} />
@@ -51,7 +102,7 @@ const QuizPlay: React.FC<Props> = ({ question, deadline, pendingPick, verdict, r
           <CloseIcon size={12} />
         </button>
         <span className="qz-kicker">
-          Question {question.index + 1} / {question.total}
+          {question.open ? 'Question ouverte' : 'Question'} {question.index + 1} / {question.total}
         </span>
         <span className="qz-play-score qz-tabular">
           {fmt(score)}
@@ -91,6 +142,73 @@ const QuizPlay: React.FC<Props> = ({ question, deadline, pendingPick, verdict, r
         <p>{question.text}</p>
       </div>
 
+      {question.open ? (
+        <form
+          className="qz-open"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitOpen();
+          }}
+        >
+          <div className={`qz-open-tile qz-choice-in ${openState}`}>
+            <span className="qz-choice-lines" aria-hidden="true" />
+            <div className="qz-open-phrase">
+              {question.pre && <span>{question.pre}</span>}
+              <span className="qz-open-slot">
+                <input
+                  ref={inputRef}
+                  className="qz-open-input"
+                  aria-label="Ta réponse, en un seul mot"
+                  value={typed}
+                  size={Math.max(5, Math.min(14, typed.length + 2))}
+                  maxLength={40}
+                  placeholder={locked ? '' : 'un mot'}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint={r ? 'next' : 'done'}
+                  aria-readonly={locked}
+                  onChange={(e) => {
+                    // Pas désactivé (le clavier se fermerait) : on ignore la saisie une fois la réponse partie.
+                    if (!locked) setDraft(e.target.value.replace(/\s+/g, ''));
+                  }}
+                />
+                {!locked && <span className="qz-open-line" aria-hidden="true" />}
+              </span>
+              {question.post && <span>{question.post}</span>}
+            </div>
+            {r?.correct && <span className="qz-shine qz-shine--once" aria-hidden="true" />}
+          </div>
+          <p className="qz-open-hint">
+            <span aria-hidden="true" />
+            {r
+              ? verdict.pick === -1 || r.late
+                ? 'Temps écoulé'
+                : r.correct
+                  ? 'Bonne réponse'
+                  : "Ce n'est pas le bon mot"
+              : 'Un seul mot · les accents et majuscules ne comptent pas'}
+          </p>
+          {!r && (
+            <button
+              type="submit"
+              className={`qz-btn qz-open-submit${draft.trim() ? ' is-ready' : ''}`}
+              disabled={!draft.trim() || locked}
+              onPointerDown={keepKeyboard}
+              onMouseDown={keepKeyboard}
+            >
+              {pendingPick != null ? 'Un instant…' : 'Valider'}
+            </button>
+          )}
+          {error && (
+            <p role="alert" className="qz-error">
+              {error}
+            </p>
+          )}
+        </form>
+      ) : (
       <div className="qz-choices">
         {question.choices.map((label, i) => {
           const mine = verdict ? verdict.pick === i : pendingPick === i;
@@ -127,6 +245,7 @@ const QuizPlay: React.FC<Props> = ({ question, deadline, pendingPick, verdict, r
           </p>
         )}
       </div>
+      )}
 
       {r && (
         <div className={`qz-verdict ${r.correct ? 'is-ok' : 'is-ko'}`} role="status">
@@ -137,14 +256,45 @@ const QuizPlay: React.FC<Props> = ({ question, deadline, pendingPick, verdict, r
             <span className="qz-verdict-pts">{r.correct ? `+${r.gain} pts` : '0 pt'}</span>
           </div>
           <p className="qz-verdict-answer">
-            {r.correct ? '' : 'La bonne réponse : '}
+            {r.correct ? (r.fuzzy ? 'Accepté malgré une petite faute. On écrit : ' : '') : 'La bonne réponse : '}
             {r.answer}
           </p>
           {r.ref && <p className="qz-verdict-ref">{r.ref}</p>}
-          <button type="button" className="qz-btn qz-verdict-btn" onClick={onNext}>
+          <button
+            type="button"
+            className="qz-btn qz-verdict-btn"
+            onClick={onNext}
+            onPointerDown={isLast ? undefined : keepKeyboard}
+            onMouseDown={isLast ? undefined : keepKeyboard}
+          >
             {isLast ? 'Voir mon résultat' : 'Question suivante →'}
           </button>
+          <button
+            type="button"
+            className={`qz-flag-btn${reported ? ' is-done' : ''}`}
+            disabled={reported}
+            onClick={() => setReporting(true)}
+          >
+            <span aria-hidden="true">⚑</span>
+            {reported ? 'Signalé, merci' : 'Signaler une erreur'}
+          </button>
         </div>
+      )}
+      {r && reporting && (
+        <QuizReportSheet
+          question={question.text}
+          open={!!question.open}
+          expected={question.open ? r.answer : (question.choices[r.good] ?? r.answer)}
+          mine={
+            verdict.pick === -1 || r.late
+              ? ''
+              : question.open
+                ? openPhrase(question.pre ?? '', verdict.text ?? '', question.post ?? '')
+                : (question.choices[verdict.pick] ?? '')
+          }
+          onSend={onReport}
+          onClose={() => setReporting(false)}
+        />
       )}
     </div>
   );

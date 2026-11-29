@@ -1,41 +1,77 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { IonPage, useIonAlert } from '@ionic/react';
 import {
   QuizApiError,
+  changeAvatar,
+  checkResetToken,
   deleteAccount,
+  fetchContest,
   fetchLeaderboard,
   fetchMe,
   fetchReview,
   fetchToday,
+  fetchWin,
   hasQuizSession,
   login,
   logout,
   nextQuestion,
+  requestPasswordReset,
+  resetPassword,
   sendAnswer,
+  sendReport,
   sendVerificationCode,
   signup,
+  submitWinAddress,
   verifyEmail,
   type Leaderboard,
   type LeaderboardEntry,
   type LeaderboardPeriod,
+  type QuizContestState,
   type QuizQuestion,
   type QuizReview,
+  type ReportReason,
   type QuizToday,
-  type QuizUser
+  type QuizUser,
+  type QuizWin as Win
 } from '../services/quizApi';
 import { tapHaptic } from '../utils/haptics';
+import QuizAdmin from './quiz/QuizAdmin';
 import QuizAuth, { type AuthForm } from './quiz/QuizAuth';
 import QuizBoard from './quiz/QuizBoard';
 import QuizHub from './quiz/QuizHub';
+import QuizPassword, { type PasswordView } from './quiz/QuizPassword';
 import QuizPlay, { type Verdict } from './quiz/QuizPlay';
 import QuizResult from './quiz/QuizResult';
 import QuizVerify from './quiz/QuizVerify';
 import QuizWelcome from './quiz/QuizWelcome';
-import { dayLabels, fmt, formatCountdown, ord, useTicker } from './quiz/quizFormat';
+import QuizWin from './quiz/QuizWin';
+import {
+  dayLabels,
+  fmt,
+  formatCountdown,
+  formatMonthLeft,
+  monthEndLabel,
+  monthName,
+  monthOfLabel,
+  ord,
+  useTicker
+} from './quiz/quizFormat';
 import './Quiz.css';
 
-type Screen = 'loading' | 'welcome' | 'signup' | 'login' | 'verify' | 'hub' | 'play' | 'result' | 'board';
+type Screen =
+  | 'loading'
+  | 'welcome'
+  | 'signup'
+  | 'login'
+  | 'password'
+  | 'verify'
+  | 'hub'
+  | 'play'
+  | 'result'
+  | 'board'
+  | 'admin'
+  | 'win';
 
 const RESEND_DELAY_MS = 60_000;
 
@@ -48,6 +84,11 @@ interface PlayState {
   score: number;
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Écrans ouverts par un lien (?ecran=…) qui remplacent la reprise de session. */
+const LINK_SCREENS = ['reinitialiser', 'mdp-oublie'];
+
 const messageOf = (err: unknown) =>
   err instanceof Error ? err.message : 'Une erreur est survenue. Réessaie dans un instant.';
 
@@ -56,11 +97,13 @@ const localDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Pari
 
 /**
  * Quiz du jour : 20 questions communes à tous, un essai par jour, classements
- * du jour, de la semaine et depuis toujours. Le serveur (dossier server/) tient
- * les comptes, sert les questions une à une et chronomètre les réponses.
+ * du jour, de la semaine, du mois et depuis toujours, et concours du mois (le 1er
+ * du classement mensuel gagne un lot). Le serveur (dossier server/) tient les
+ * comptes, sert les questions une à une et chronomètre les réponses.
  */
 const Quiz: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [presentAlert] = useIonAlert();
   const now = useTicker(1000);
 
@@ -69,16 +112,34 @@ const Quiz: React.FC = () => {
   const [today, setToday] = useState<QuizToday | null>(null);
   const [endsAt, setEndsAt] = useState(0);
   const [top3, setTop3] = useState<LeaderboardEntry[]>([]);
+  const [contest, setContest] = useState<QuizContestState | null>(null);
+  const [contestEndsAt, setContestEndsAt] = useState(0);
+  const [monthRank, setMonthRank] = useState<number | null>(null);
+  const [win, setWin] = useState<Win | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [play, setPlay] = useState<PlayState | null>(null);
   const [review, setReview] = useState<QuizReview | null>(null);
+  /** Questions signalées par le joueur, pour un jour du quiz (rangs dans le tirage). */
+  const [reported, setReported] = useState<{ day: string; list: number[] }>({ day: '', list: [] });
   const [period, setPeriod] = useState<LeaderboardPeriod>('day');
   const [board, setBoard] = useState<Leaderboard | null>(null);
   const [boardError, setBoardError] = useState('');
   const [info, setInfo] = useState('');
   const [resendAt, setResendAt] = useState(0);
   const sending = useRef(false);
+  /** Ouvert par le lien de l'e-mail du gagnant (?ecran=gagnant) : écran du lot dès qu'il est chargé. */
+  const [wantWin, setWantWin] = useState(false);
+  /** Mot de passe oublié : étape, adresse, jeton du lien reçu, délai avant de renvoyer l'e-mail. */
+  const [pwView, setPwView] = useState<PasswordView>('forgot');
+  const [pwEmail, setPwEmail] = useState('');
+  const [pwFrom, setPwFrom] = useState('');
+  const [pwResendAt, setPwResendAt] = useState(0);
+  const [resetToken, setResetToken] = useState('');
+  /** Adresse proposée sur l'écran de connexion (après un nouveau mot de passe). */
+  const [loginEmail, setLoginEmail] = useState('');
+  /** Lien qui a ouvert le quiz : un lien de réinitialisation passe avant la reprise de session. */
+  const launchSearch = useRef(location.search);
 
   const close = () => {
     tapHaptic();
@@ -90,6 +151,7 @@ const Quiz: React.FC = () => {
   const handleAuthLoss = useCallback((err: unknown) => {
     if (err instanceof QuizApiError && err.status === 401) {
       setUser(null);
+      setWin(null);
       setScreen('welcome');
       return true;
     }
@@ -103,10 +165,22 @@ const Quiz: React.FC = () => {
 
   const loadHub = useCallback(async () => {
     try {
-      const [t, lb] = await Promise.all([fetchToday(), fetchLeaderboard('day')]);
+      // Le concours est un plus : s'il ne répond pas, la page du joueur s'affiche quand même.
+      const [t, lb, ct, month, w] = await Promise.all([
+        fetchToday(),
+        fetchLeaderboard('day'),
+        fetchContest().catch(() => null),
+        fetchLeaderboard('month').catch(() => null),
+        // Lot gagné : en cas d'échec, on garde ce qu'on savait déjà.
+        fetchWin().catch(() => undefined)
+      ]);
       setToday(t);
       setEndsAt(Date.now() + t.secondsLeft * 1000);
       setTop3(lb.top.slice(0, 3));
+      setContest(ct);
+      if (ct) setContestEndsAt(Date.now() + ct.secondsLeft * 1000);
+      setMonthRank(month?.me?.rank ?? null);
+      if (w !== undefined) setWin(w);
       setError('');
       return t;
     } catch (err) {
@@ -154,6 +228,7 @@ const Quiz: React.FC = () => {
   // Session gardée sur l'appareil : on la vérifie, puis on ouvre la page du joueur.
   useEffect(() => {
     let cancelled = false;
+    if (LINK_SCREENS.includes(new URLSearchParams(launchSearch.current).get('ecran') ?? '')) return;
     (async () => {
       if (!(await hasQuizSession())) {
         if (!cancelled) setScreen('welcome');
@@ -176,6 +251,41 @@ const Quiz: React.FC = () => {
     };
   }, [enterAccount, handleAuthLoss]);
 
+  /** Lien de l'e-mail « mot de passe oublié » : écran du nouveau mot de passe s'il est encore valable. */
+  const openResetLink = useCallback(async (token: string) => {
+    setScreen('loading');
+    setError('');
+    try {
+      const email = await checkResetToken(token);
+      setResetToken(token);
+      setPwEmail(email);
+      setPwView('reset');
+    } catch (err) {
+      setPwView('forgot');
+      setError(messageOf(err));
+    }
+    setScreen('password');
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const ecran = params.get('ecran');
+    if (ecran === 'gagnant') setWantWin(true);
+    else if (ecran === 'reinitialiser') void openResetLink(params.get('jeton') ?? '');
+    else if (ecran === 'mdp-oublie') {
+      // Lien de réinitialisation incomplet (copié à moitié) : on propose d'en redemander un.
+      setPwView('forgot');
+      setError("Ce lien n'est pas complet. Demande un nouveau lien.");
+      setScreen('password');
+    }
+  }, [location.key, location.search, openResetLink]);
+
+  useEffect(() => {
+    if (!wantWin || screen !== 'hub' || !today) return;
+    setWantWin(false);
+    if (win) setScreen('win');
+  }, [wantWin, screen, today, win]);
+
   // Minuit passé : nouveau quiz.
   useEffect(() => {
     if (screen === 'hub' && endsAt && now >= endsAt) void loadHub();
@@ -186,7 +296,7 @@ const Quiz: React.FC = () => {
   const submitAuth = async (form: AuthForm) => {
     const email = form.email.trim();
     if (screen === 'signup' && form.pseudo.trim().length < 3) return setError("Choisis un pseudo d'au moins 3 caractères.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Cette adresse e-mail n'est pas valide.");
+    if (!EMAIL_RE.test(email)) return setError("Cette adresse e-mail n'est pas valide.");
     if (form.password.length < 8) return setError('Le mot de passe doit faire au moins 8 caractères.');
     setBusy(true);
     try {
@@ -222,7 +332,62 @@ const Quiz: React.FC = () => {
     await logout();
     setUser(null);
     setToday(null);
+    setWin(null);
     setScreen('welcome');
+  };
+
+  // --- Mot de passe oublié ---------------------------------------------------
+
+  const openForgot = (email: string) => {
+    tapHaptic();
+    setPwEmail(email);
+    setPwView('forgot');
+    setError('');
+    setScreen('password');
+  };
+
+  const sendResetLink = async () => {
+    const email = pwEmail.trim();
+    if (!EMAIL_RE.test(email)) return setError("Cette adresse e-mail n'est pas valide.");
+    setBusy(true);
+    try {
+      const res = await requestPasswordReset(email);
+      setPwEmail(email);
+      setPwFrom(res.from);
+      setPwResendAt(Date.now() + res.retryIn * 1000);
+      setError('');
+      setPwView('sent');
+    } catch (err) {
+      setError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitNewPassword = async (password: string, confirm: string) => {
+    if (password.length < 8) return setError('Le mot de passe doit faire au moins 8 caractères.');
+    if (password !== confirm) return setError('Les deux mots de passe ne sont pas identiques.');
+    setBusy(true);
+    try {
+      const email = await resetPassword(resetToken, password);
+      tapHaptic();
+      // Toutes les sessions du compte sont tombées, celle-ci comprise.
+      setUser(null);
+      setToday(null);
+      setWin(null);
+      setResetToken('');
+      setPwEmail(email);
+      setError('');
+      setPwView('done');
+    } catch (err) {
+      if (err instanceof QuizApiError && err.code === 'reset_expired') {
+        setResetToken('');
+        setPwView('forgot');
+      }
+      setError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const askDeleteAccount = () => {
@@ -239,6 +404,7 @@ const Quiz: React.FC = () => {
               .then(() => {
                 setUser(null);
                 setToday(null);
+                setWin(null);
                 setScreen('welcome');
               })
               .catch((err) => setError(messageOf(err)));
@@ -254,6 +420,10 @@ const Quiz: React.FC = () => {
     try {
       const [rv] = await Promise.all([fetchReview(), loadHub()]);
       setReview(rv);
+      setReported((cur) => ({
+        day: rv.day,
+        list: [...new Set([...(cur.day === rv.day ? cur.list : []), ...(rv.reported ?? [])])]
+      }));
       setScreen('result');
     } catch (err) {
       if (!handleAuthLoss(err)) setError(messageOf(err));
@@ -287,20 +457,21 @@ const Quiz: React.FC = () => {
     }
   }, [handleAuthLoss, openResult]);
 
+  /** Réponse : indice choisi ou -1 (temps écoulé) ; question ouverte : 0 et le mot tapé. */
   const pick = useCallback(
-    async (choice: number) => {
+    async (choice: number, text?: string) => {
       if (!play || play.verdict || sending.current) return;
       sending.current = true;
       if (choice >= 0) tapHaptic();
       setPlay((p) => (p ? { ...p, pendingPick: choice } : p));
       try {
-        const result = await sendAnswer(play.question.index, choice);
+        const result = await sendAnswer(play.question.index, choice, play.question.open && choice >= 0 ? text : undefined);
         setPlay((p) =>
           p
             ? {
                 ...p,
                 pendingPick: null,
-                verdict: { pick: result.late ? -1 : choice, result, at: Date.now() },
+                verdict: { pick: result.late ? -1 : choice, text: result.late ? '' : text, result, at: Date.now() },
                 results: [...p.results, result.correct],
                 score: result.score
               }
@@ -322,6 +493,22 @@ const Quiz: React.FC = () => {
     },
     [play, handleAuthLoss, serveQuestion]
   );
+
+  /** Signale une erreur sur une question déjà répondue ; rejette avec un message à afficher. */
+  const report = useCallback(
+    async (day: string, index: number, reason: ReportReason, note: string) => {
+      try {
+        await sendReport(day, index, reason, note);
+        tapHaptic();
+        setReported((cur) => ({ day, list: cur.day === day ? [...cur.list, index] : [index] }));
+      } catch (err) {
+        if (handleAuthLoss(err)) return;
+        throw new Error(messageOf(err));
+      }
+    },
+    [handleAuthLoss]
+  );
+  const reportedOn = (d: string) => (reported.day === d ? reported.list : []);
 
   const nextStep = () => {
     tapHaptic();
@@ -352,10 +539,10 @@ const Quiz: React.FC = () => {
     [handleAuthLoss]
   );
 
-  const openBoard = () => {
+  const openBoard = (p: LeaderboardPeriod = 'day') => {
     tapHaptic();
     setScreen('board');
-    void loadBoard('day');
+    void loadBoard(p);
   };
 
   // --- Rendu -----------------------------------------------------------------
@@ -376,6 +563,8 @@ const Quiz: React.FC = () => {
       .map(Number);
     return formatCountdown(86400 - (h * 3600 + m * 60 + s));
   })();
+  const month = contest?.month ?? day.slice(0, 7);
+  const monthLeft = formatMonthLeft(contestEndsAt ? (contestEndsAt - now) / 1000 : 0);
   const rankLabel =
     today?.attempt.rank != null ? `${ord(today.attempt.rank)} sur ${fmt(today.players)}` : 'classement en cours';
 
@@ -405,6 +594,7 @@ const Quiz: React.FC = () => {
       <QuizAuth
         key={screen}
         mode={screen}
+        initialEmail={screen === 'login' ? loginEmail : ''}
         busy={busy}
         error={error}
         onSubmit={submitAuth}
@@ -415,6 +605,37 @@ const Quiz: React.FC = () => {
         onSwap={() => {
           setError('');
           setScreen(screen === 'signup' ? 'login' : 'signup');
+        }}
+        onClearError={() => setError('')}
+        onForgot={openForgot}
+      />
+    );
+  } else if (screen === 'password') {
+    content = (
+      <QuizPassword
+        view={pwView}
+        email={pwEmail}
+        from={pwFrom}
+        busy={busy}
+        error={error}
+        resendIn={Math.max(0, Math.ceil((pwResendAt - now) / 1000))}
+        onEmail={setPwEmail}
+        onSend={() => void sendResetLink()}
+        onResend={() => {
+          tapHaptic();
+          void sendResetLink();
+        }}
+        onEditEmail={() => {
+          tapHaptic();
+          setError('');
+          setPwView('forgot');
+        }}
+        onSubmitReset={(password, confirm) => void submitNewPassword(password, confirm)}
+        onLogin={() => {
+          tapHaptic();
+          setError('');
+          setLoginEmail(pwEmail.trim());
+          setScreen('login');
         }}
         onClearError={() => setError('')}
       />
@@ -446,6 +667,21 @@ const Quiz: React.FC = () => {
         dateLong={labels.long}
         countdown={countdown}
         top3={top3}
+        contest={contest?.contest ?? null}
+        nextContest={
+          contest?.next
+            ? {
+                contest: contest.next,
+                monthOf: monthOfLabel(contest.next.month),
+                startsIn: formatMonthLeft(
+                  contestEndsAt ? (contestEndsAt - now) / 1000 + (contest.nextStartsIn - contest.secondsLeft) : 0
+                )
+              }
+            : null
+        }
+        monthOf={monthOfLabel(month)}
+        monthRank={monthRank}
+        monthLeft={monthLeft}
         busy={busy}
         onStart={() => {
           tapHaptic();
@@ -455,9 +691,32 @@ const Quiz: React.FC = () => {
           tapHaptic();
           void openResult();
         }}
-        onBoard={openBoard}
+        onBoard={() => openBoard('day')}
+        onBoardMonth={() => openBoard('month')}
+        win={win}
+        onWin={() => {
+          tapHaptic();
+          setScreen('win');
+        }}
+        onAdmin={() => {
+          tapHaptic();
+          setScreen('admin');
+        }}
         onLogout={doLogout}
         onDeleteAccount={askDeleteAccount}
+        onChangeAvatar={async (avatar) => {
+          try {
+            const u = await changeAvatar(avatar);
+            tapHaptic();
+            setUser(u);
+          } catch (err) {
+            if (err instanceof QuizApiError && err.code === 'avatar_locked') {
+              setUser((cur) => (cur ? { ...cur, avatarChangedToday: true } : cur));
+            }
+            if (handleAuthLoss(err)) return;
+            throw new Error(messageOf(err));
+          }
+        }}
         onClose={close}
       />
     ) : (
@@ -488,6 +747,8 @@ const Quiz: React.FC = () => {
         onPick={pick}
         onNext={nextStep}
         onQuit={quit}
+        reported={reportedOn(play.question.day).includes(play.question.index)}
+        onReport={(reason, note) => report(play.question.day, play.question.index, reason, note)}
       />
     );
   } else if (screen === 'result' && review) {
@@ -495,10 +756,49 @@ const Quiz: React.FC = () => {
       <QuizResult
         review={review}
         rankLabel={rankLabel}
-        onBoard={openBoard}
+        reported={reportedOn(review.day)}
+        onReport={(index, reason, note) => report(review.day, index, reason, note)}
+        onBoard={() => openBoard('day')}
         onHub={() => {
           tapHaptic();
           setScreen('hub');
+        }}
+      />
+    );
+  } else if (screen === 'win' && win) {
+    content = (
+      <QuizWin
+        key={win.month}
+        win={win}
+        onSubmit={async (address) => {
+          try {
+            const w = await submitWinAddress(win.month, address);
+            tapHaptic();
+            setWin(w);
+          } catch (err) {
+            if (handleAuthLoss(err)) return;
+            // Colis parti entre-temps : on affiche le suivi à jour.
+            if (err instanceof QuizApiError && err.code === 'already_shipped') {
+              void fetchWin().then((w) => w && setWin(w)).catch(() => {});
+            }
+            throw err;
+          }
+        }}
+        onBack={() => {
+          tapHaptic();
+          setScreen('hub');
+          void loadHub();
+        }}
+      />
+    );
+  } else if (screen === 'admin' && user?.isAdmin) {
+    content = (
+      <QuizAdmin
+        currentMonth={month}
+        onBack={() => {
+          tapHaptic();
+          setScreen('hub');
+          void loadHub();
         }}
       />
     );
@@ -510,6 +810,10 @@ const Quiz: React.FC = () => {
         board={board}
         error={boardError}
         dateLabel={labels.short}
+        monthLabel={monthName(month)}
+        monthEnd={monthEndLabel(month)}
+        monthLeft={monthLeft}
+        contest={contest?.contest ?? null}
         totalQuestions={today?.total ?? 20}
         onPeriod={(p) => {
           tapHaptic();

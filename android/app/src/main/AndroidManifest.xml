@@ -19,6 +19,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Liens bibliae://… (page bibliae.app/concours/gagnant de l'e-mail du gagnant du quiz) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bibliae" />
+            </intent-filter>
+            <!-- App Links : https://bibliae.app/concours/… et /reinitialiser (e-mail « mot de passe oublié »)
+                 ouvrent l'app (fichier assetlinks.json du site) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="bibliae.app" android:pathPrefix="/concours/" />
+                <data android:scheme="https" android:host="bibliae.app" android:path="/reinitialiser" />
+            </intent-filter>
         </activity>
 
         <provider

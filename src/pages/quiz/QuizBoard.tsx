@@ -1,14 +1,17 @@
-import type { Leaderboard, LeaderboardPeriod, QuizUser } from '../../services/quizApi';
-import { ROMAN, fmt, ord } from './quizFormat';
+import type { Leaderboard, LeaderboardPeriod, QuizContest, QuizUser } from '../../services/quizApi';
+import { fmt, ord } from './quizFormat';
 import { Medallion, QuizStars } from './quizShared';
+import { QuizPrizeBanner } from './QuizContestCard';
 
 const TABS: [LeaderboardPeriod, string][] = [
-  ['day', "Aujourd'hui"],
+  ['day', 'Jour'],
   ['week', 'Semaine'],
-  ['all', 'Depuis toujours']
+  ['month', 'Mois'],
+  ['all', 'Toujours']
 ];
 const PODIUM_ORDER = [1, 0, 2];
-const PODIUM_HEIGHT = [150, 110, 86];
+const PODIUM_HEIGHT = [118, 86, 64];
+const PLACES = ['Premier', 'Deuxième', 'Troisième'];
 
 interface Props {
   user: QuizUser;
@@ -16,17 +19,43 @@ interface Props {
   board: Leaderboard | null;
   error: string;
   dateLabel: string;
+  /** « novembre » */
+  monthLabel: string;
+  /** « 30 novembre » */
+  monthEnd: string;
+  monthLeft: string;
+  contest: QuizContest | null;
   totalQuestions: number;
   onPeriod: (p: LeaderboardPeriod) => void;
   onBack: () => void;
 }
 
 /** Classement : onglets de période, podium en vitraux, liste et position du joueur. */
-const QuizBoard: React.FC<Props> = ({ user, period, board, error, dateLabel, totalQuestions, onPeriod, onBack }) => {
+const QuizBoard: React.FC<Props> = ({
+  user,
+  period,
+  board,
+  error,
+  dateLabel,
+  monthLabel,
+  monthEnd,
+  monthLeft,
+  contest,
+  totalQuestions,
+  onPeriod,
+  onBack
+}) => {
+  const prize = period === 'month' ? contest : null;
   const top = board?.top ?? [];
   const sub = board
     ? `${fmt(board.total)} joueur${board.total > 1 ? 's' : ''} · ${
-        period === 'day' ? `quiz du ${dateLabel}` : period === 'week' ? 'cumul des 7 derniers jours' : 'cumul de tous les quiz'
+        period === 'day'
+          ? `quiz du ${dateLabel}`
+          : period === 'week'
+            ? 'cumul des 7 derniers jours'
+            : period === 'month'
+              ? `cumul du mois de ${monthLabel}`
+              : 'cumul de tous les quiz'
       }`
     : error || 'Chargement…';
   const detail = (correct: number, played: number) =>
@@ -59,6 +88,7 @@ const QuizBoard: React.FC<Props> = ({ user, period, board, error, dateLabel, tot
             ))}
           </div>
           <p className="qz-board-sub">{sub}</p>
+          {prize && <QuizPrizeBanner contest={prize} subtitle={`Pour le 1er au ${monthEnd} · encore ${monthLeft}`} />}
           <div className="qz-podium">
             <div className="qz-podium-rays" aria-hidden="true" />
             <div className="qz-podium-cols">
@@ -67,18 +97,20 @@ const QuizBoard: React.FC<Props> = ({ user, period, board, error, dateLabel, tot
                 if (!p) return <div key={k} className="qz-podium-col is-empty" />;
                 return (
                   <div key={`${period}-${k}`} className={`qz-podium-col is-${k}`}>
+                    {prize && p.rank === 1 && <span className="qz-podium-prize">✦ Gagne le lot</span>}
                     <span className="qz-podium-av" style={{ animationDelay: `${[800, 600, 950][j]}ms` }}>
                       <Medallion avatar={p.avatar} size={k === 0 ? 58 : 46} />
                     </span>
                     <span className="qz-podium-pseudo">{p.pseudo}</span>
                     <span className="qz-podium-score qz-tabular">{fmt(p.score)}</span>
-                    <div
-                      className="qz-podium-glass"
-                      style={{ height: PODIUM_HEIGHT[k], animationDelay: `${[200, 0, 380][j]}ms` }}
-                    >
-                      <span className="qz-podium-lead" aria-hidden="true" />
-                      <span className="qz-shine qz-shine--slow" aria-hidden="true" />
-                      <span className="qz-podium-roman">{ROMAN[p.rank - 1] ?? p.rank}</span>
+                    <div className="qz-podium-step" style={{ animationDelay: `${[200, 0, 380][j]}ms` }}>
+                      <div className="qz-podium-cap" aria-hidden="true" />
+                      <div className="qz-podium-face" style={{ height: PODIUM_HEIGHT[k] }}>
+                        <span className="qz-podium-rim" aria-hidden="true" />
+                        <span className="qz-shine qz-shine--metal" aria-hidden="true" />
+                        <span className="qz-podium-num">{p.rank}</span>
+                        <span className="qz-podium-place">{PLACES[p.rank - 1] ?? `${p.rank}e`}</span>
+                      </div>
                     </div>
                   </div>
                 );

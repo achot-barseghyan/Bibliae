@@ -1,7 +1,10 @@
-import type { LeaderboardEntry, QuizToday, QuizUser } from '../../services/quizApi';
+import { useState } from 'react';
+import type { LeaderboardEntry, QuizContest, QuizToday, QuizUser, QuizWin } from '../../services/quizApi';
 import { CloseIcon } from '../../components/nav/icons';
-import { ROMAN, fmt, ord } from './quizFormat';
+import { ROMAN, fmt, monthOfLabel, ord } from './quizFormat';
 import { Medallion, QuizStars } from './quizShared';
+import QuizAvatarSheet from './QuizAvatarSheet';
+import QuizContestCard from './QuizContestCard';
 
 const MEDAL_INK = ['#B5892E', '#6F7686', '#A2643A'];
 
@@ -11,12 +14,25 @@ interface Props {
   dateLong: string;
   countdown: string;
   top3: LeaderboardEntry[];
+  /** Concours du mois en cours, s'il y en a un. */
+  contest: QuizContest | null;
+  /** Sans concours en cours : le prochain programmé, annoncé à l'avance. */
+  nextContest: { contest: QuizContest; monthOf: string; startsIn: string } | null;
+  monthOf: string;
+  monthRank: number | null;
+  monthLeft: string;
+  /** Lot gagné ces derniers mois : bandeau « Indique ton adresse », puis suivi du colis. */
+  win: QuizWin | null;
   busy: boolean;
   onStart: () => void;
   onResult: () => void;
   onBoard: () => void;
+  onBoardMonth: () => void;
+  onWin: () => void;
+  onAdmin: () => void;
   onLogout: () => void;
   onDeleteAccount: () => void;
+  onChangeAvatar: (avatar: number) => Promise<void>;
   onClose: () => void;
 }
 
@@ -27,14 +43,25 @@ const QuizHub: React.FC<Props> = ({
   dateLong,
   countdown,
   top3,
+  contest,
+  nextContest,
+  monthOf,
+  monthRank,
+  monthLeft,
+  win,
   busy,
   onStart,
   onResult,
   onBoard,
+  onBoardMonth,
+  onWin,
+  onAdmin,
   onLogout,
   onDeleteAccount,
+  onChangeAvatar,
   onClose
 }) => {
+  const [avatarSheet, setAvatarSheet] = useState(false);
   const { attempt, streak } = today;
   const played = attempt.status === 'finished';
   const inProgress = attempt.status === 'in_progress';
@@ -51,7 +78,18 @@ const QuizHub: React.FC<Props> = ({
             <button type="button" className="qz-round-btn qz-round-btn--sm" onClick={onClose} aria-label="Fermer le quiz">
               <CloseIcon size={12} />
             </button>
-            <Medallion avatar={user.avatar} size={36} ring />
+            <button
+              type="button"
+              className="qz-hub-avatar"
+              aria-label="Changer de médaillon"
+              aria-haspopup="dialog"
+              onClick={() => setAvatarSheet(true)}
+            >
+              <Medallion avatar={user.avatar} size={40} ring />
+              <span className={`qz-hub-avatar-badge${user.avatarChangedToday ? '' : ' is-live'}`} aria-hidden="true">
+                ↻
+              </span>
+            </button>
             <span>
               <span className="qz-hub-pseudo">{user.pseudo}</span>
               <span className="qz-hub-streak">{streakLabel}</span>
@@ -72,6 +110,42 @@ const QuizHub: React.FC<Props> = ({
             Le quiz <em>du jour</em>
           </h1>
           <p className="qz-hub-date">{dateLong}</p>
+          {today.open && (
+            <p className="qz-open-tag qz-in">
+              <span aria-hidden="true">✎</span>Aujourd'hui : questions ouvertes
+            </p>
+          )}
+          {win?.status === 'pending' && (
+            <button type="button" className="qz-win-banner" onClick={onWin}>
+              <span className="qz-win-banner-niche" aria-hidden="true">
+                {win.imageUrl && <img src={win.imageUrl} alt="" />}
+              </span>
+              <span className="qz-win-banner-text">
+                <span className="qz-win-banner-kicker">Concours {monthOfLabel(win.month)}</span>
+                <span className="qz-win-banner-title">Tu as gagné ! Indique ton adresse</span>
+              </span>
+              <span className="qz-win-banner-arrow" aria-hidden="true">
+                →
+              </span>
+              <span className="qz-shine" aria-hidden="true" />
+            </button>
+          )}
+          {win && win.status !== 'pending' && (
+            <button type="button" className="qz-win-pill" onClick={onWin}>
+              <span className="qz-win-pill-dot" aria-hidden="true" />
+              <span className="qz-win-pill-text">
+                Ton lot {monthOfLabel(win.month)} ·{' '}
+                <b>
+                  {win.status === 'shipped'
+                    ? `expédié${win.tracking ? ` · suivi ${win.tracking}` : ''}`
+                    : 'adresse reçue, colis en préparation'}
+                </b>
+              </span>
+              <span className="qz-win-pill-arrow" aria-hidden="true">
+                →
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -81,7 +155,7 @@ const QuizHub: React.FC<Props> = ({
           <div className="qz-hub-card-body">
             <div className="qz-facts">
               {[
-                [String(today.total), 'questions'],
+                [String(today.total), today.open ? 'questions ouvertes' : 'questions'],
                 [`${today.timeLimit} s`, 'par question'],
                 ['1', 'seul essai']
               ].map(([big, small]) => (
@@ -94,11 +168,13 @@ const QuizHub: React.FC<Props> = ({
             <p className="qz-hub-rule">
               Une bonne réponse rapporte 100 points, plus un bonus de vitesse jusqu'à 50 points. Trois bonnes réponses
               d'affilée ajoutent 20 points.
+              {today.open &&
+                " Aujourd'hui, tape un seul mot par question : les accents et les majuscules ne comptent pas, et une petite faute est tolérée sur les mots longs."}
             </p>
             {inProgress && (
               <p className="qz-hub-resume">
                 Partie en cours : question {attempt.index + 1} / {today.total} · {fmt(attempt.score)} points. Le chrono
-                de la question ouverte continue de tourner.
+                de la question en cours continue de tourner.
               </p>
             )}
             <button type="button" className="qz-btn qz-btn--oxblood" onClick={onStart} disabled={busy}>
@@ -127,6 +203,27 @@ const QuizHub: React.FC<Props> = ({
           </div>
         )}
       </div>
+
+      {contest ? (
+        <QuizContestCard
+          contest={contest}
+          monthOf={monthOf}
+          monthRank={monthRank}
+          monthLeft={monthLeft}
+          onBoardMonth={onBoardMonth}
+        />
+      ) : (
+        nextContest && (
+          <QuizContestCard
+            contest={nextContest.contest}
+            monthOf={nextContest.monthOf}
+            monthRank={null}
+            monthLeft=""
+            upcoming={{ startsIn: nextContest.startsIn }}
+            onBoardMonth={onBoardMonth}
+          />
+        )
+      )}
 
       <div className="qz-hub-podium-head">
         <div>
@@ -157,10 +254,27 @@ const QuizHub: React.FC<Props> = ({
         )}
       </div>
       <div className="qz-hub-foot">
+        {user.isAdmin && (
+          <button type="button" className="qz-pill qz-pill--light qz-hub-admin" onClick={onAdmin}>
+            Admin concours
+          </button>
+        )}
         <button type="button" className="qz-link qz-link--muted" onClick={onDeleteAccount}>
           Supprimer mon compte
         </button>
       </div>
+      {avatarSheet && (
+        <QuizAvatarSheet
+          current={user.avatar}
+          locked={user.avatarChangedToday}
+          countdown={countdown}
+          onConfirm={async (avatar) => {
+            await onChangeAvatar(avatar);
+            setAvatarSheet(false);
+          }}
+          onClose={() => setAvatarSheet(false)}
+        />
+      )}
     </div>
   );
 };
