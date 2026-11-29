@@ -632,3 +632,71 @@
 .bible-psalm-toolbar {
   padding: 26px 24px 0;
 }
+
+/* Correspondance avec la numérotation liturgique (AELF). */
+.bible-psalm-finder {
+  margin: 14px 24px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bible-raised);
+  box-shadow: inset 0 0 0 0.5px var(--bible-border);
+}
+.bible-psalm-finder-note {
+  margin: 0;
+  font-family: var(--font-eb-garamond);
+  font-size: calc(15px * var(--a11y-scale));
+  line-height: 1.4;
+  color: var(--bible-muted);
+}
+.bible-psalm-finder-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+}
+.bible-psalm-finder-label {
+  font-family: var(--font-inter);
+  font-size: var(--taille-surtitre);
+  letter-spacing: var(--tracking-min);
+  color: var(--bible-muted);
+}
+.bible-psalm-finder-input {
+  width: 64px;
+  height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bible-surface);
+  box-shadow: inset 0 0 0 0.5px var(--bible-border);
+  font-family: var(--font-cormorant);
+  font-size: calc(20px * var(--a11y-scale));
+  text-align: center;
+  color: var(--bible-accent);
+}
+.bible-psalm-finder-input:focus-visible,
+.bible-psalm-finder-go:focus-visible {
+  outline: 2px solid var(--bible-gold);
+  outline-offset: 2px;
+}
+.bible-psalm-finder-go {
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 20px;
+  background: var(--bible-accent);
+  color: var(--color-papier, #f4eddc);
+  font-family: var(--font-inter);
+  font-size: var(--taille-surtitre);
+  font-weight: 600;
+  letter-spacing: var(--tracking-min);
+}
+.bible-psalm-finder-go:disabled {
+  opacity: 0.45;
+}
+.bible-psalm-finder-hint {
+  margin: 8px 0 0;
+  font-family: var(--font-inter);
+  font-size: var(--taille-surtitre);
+  color: var(--bible-muted);
+}

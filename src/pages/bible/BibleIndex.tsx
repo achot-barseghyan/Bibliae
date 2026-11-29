@@ -32,6 +32,7 @@ import ChapterLegend from './ChapterLegend';
 import NightStars from './NightStars';
 import { PSALTER, categoryNumeral } from './bibleSections';
 import { RISE_IN, countUp, fillRing, stagger, useBibleReducedMotion, useRevealOnce } from './bibleMotion';
+import PsalmLiturgyFinder from './PsalmLiturgyFinder';
 import './BibleIndex.css';
 
 type IndexTab = 'ancien' | 'psaumes' | 'nouveau';
@@ -460,6 +461,14 @@ const BibleIndex: React.FC = () => {
                   </>
                 )}
               </div>
+              {!psalmSelection && (
+                <PsalmLiturgyFinder
+                  onOpen={(n) => {
+                    tapHaptic();
+                    navigate(`/bible/ps/${n}`);
+                  }}
+                />
+              )}
               <div
                 role={psalmSelection ? 'group' : undefined}
                 aria-label={psalmSelection ? 'Psaumes à sélectionner' : undefined}

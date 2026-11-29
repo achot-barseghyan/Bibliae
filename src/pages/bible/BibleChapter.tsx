@@ -38,6 +38,7 @@ import ParcoursCompletionSheet from './ParcoursCompletionSheet';
 import ParcoursCreateSheet from './ParcoursCreateSheet';
 import ChapterPickerSheet from './ChapterPickerSheet';
 import { BIBLE_EASE, RISE_IN, stagger, useBibleReducedMotion, useRevealOnce } from './bibleMotion';
+import { liturgicalPsalmLabel, psalmNumberingDiffers } from '../../utils/psalmNumbering';
 import './BibleChapter.css';
 
 const SCROLL_BOTTOM_RATIO = 0.92;
@@ -679,6 +680,12 @@ const BibleChapter: React.FC = () => {
                 ? `${verses.length} verset${verses.length > 1 ? 's' : ''} · environ ${minutes} min`
                 : `Chapitre ${chapterNumber} sur ${book.chapters}`}
             </p>
+            {book.id === 'ps' && psalmNumberingDiffers(chapterNumber) && (
+              // La liturgie (AELF, missels) numérote les psaumes autrement : le même texte s'y retrouve sous ce numéro.
+              <p className="bible-chapter-alt-number" data-op>
+                Psaume {liturgicalPsalmLabel(chapterNumber)} dans la liturgie
+              </p>
+            )}
             <p className="bible-chapter-source" data-op>
               Texte basé sur la Bible Crampon 1923, adapté et modernisé pour cette application
             </p>

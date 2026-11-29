@@ -54,6 +54,18 @@
   margin: 6px 0 0;
 }
 
+.bible-chapter-alt-number {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--bible-faint);
+  font-family: var(--font-inter);
+  font-size: var(--taille-surtitre);
+  letter-spacing: var(--tracking-min);
+  color: var(--bible-muted);
+}
+
 .bible-chapter-source {
   font-family: var(--font-inter);
   font-size: var(--taille-surtitre);
