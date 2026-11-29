@@ -15,6 +15,25 @@ Au démarrage, l'API applique les migrations (`sql/`) et recopie la banque `data
 Côté app : `npm run dev` à la racine (API attendue sur `http://localhost:3000`).
 Émulateur Android : `VITE_QUIZ_API_URL=http://10.0.2.2:3000`. Appareil USB : `adb reverse tcp:3000 tcp:3000`.
 
+## Déployer sur un VPS
+
+```bash
+cp .env.example .env        # POSTGRES_PASSWORD, JWT_SECRET, SMTP_URL, CORS_ORIGINS, PUBLIC_API_URL=https://api.bibliae.app
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+curl https://api.bibliae.app/health
+```
+
+`docker-compose.prod.yml` met Caddy devant l'API (HTTPS automatique, domaine dans `Caddyfile`), ferme le port 3000,
+active `TRUST_PROXY` et coupe Mailpit. Le DNS doit pointer vers le VPS avant le premier démarrage ; seuls les ports
+22, 80 et 443 sont à ouvrir. Mise à jour : `git pull` puis la même commande `up`. Côté app, `npm run build` lit
+l'adresse de l'API dans `.env.production` à la racine.
+
+Sauvegarde quotidienne de la base (`crontab -e`) :
+
+```
+0 3 * * * cd ~/bibliae/server && docker compose exec -T db pg_dump -U bibliae bibliae | gzip > ~/backups/bibliae-$(date +\%F).sql.gz
+```
+
 ## E-mails
 
 Les codes de vérification partent par SMTP (`SMTP_URL`, `MAIL_FROM` dans `.env`).

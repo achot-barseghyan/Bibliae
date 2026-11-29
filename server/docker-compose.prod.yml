@@ -1,0 +1,27 @@
+# Production (VPS) : HTTPS par Caddy, API non exposée directement, sans Mailpit.
+# Lancer depuis ce dossier :
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Nécessite Docker Compose 2.24 ou plus (!reset).
+services:
+  api:
+    ports: !reset []          # seul Caddy joint l'API, par le réseau interne
+    environment:
+      TRUST_PROXY: "true"     # vraie IP du client (rate-limit, journaux)
+      CORS_ALLOW_LAN: "false"
+
+  mailpit:
+    profiles: ["dev"]         # désactivé : SMTP_URL doit pointer vers le vrai fournisseur
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # certificats HTTPS (Let's Encrypt)
+
+volumes:
+  caddy_data:

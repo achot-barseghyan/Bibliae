@@ -1,0 +1,6 @@
+# Reverse proxy HTTPS de l'API (certificat obtenu et renouvelé automatiquement).
+# Le DNS du domaine doit pointer vers le VPS avant le premier démarrage.
+api.bibliae.app {
+	encode gzip
+	reverse_proxy api:3000
+}
