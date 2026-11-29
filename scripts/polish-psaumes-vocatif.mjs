@@ -57,11 +57,17 @@ for (const [ch, v] of VOCATIVE_VERSES) {
 // (même bug que le "A" sans accent grave déjà corrigé), en plus du
 // vocatif : "O le Seigneur, donne le salut !" -> "Ô Seigneur, donne le
 // salut !"
+// (Verset complet depuis le rétablissement des versets coupés : voir
+// scripts/repair-crampon-versets.mjs.)
 const before25 = ps.chapitres['118']['25'];
-if (before25 !== 'O le Seigneur, donne le salut !') {
+const FULL_25 = 'O le Seigneur, donne le salut ! O le Seigneur, donne la prospérité ! Les prêtres, au chef.';
+if (before25 === 'O le Seigneur, donne le salut !') {
+  ps.chapitres['118']['25'] = 'Ô Seigneur, donne le salut !';
+} else if (before25 === FULL_25) {
+  ps.chapitres['118']['25'] = 'Ô Seigneur, donne le salut ! Ô Seigneur, donne la prospérité ! Les prêtres, au chef.';
+} else {
   throw new Error(`Texte inattendu pour Psaumes 118:25 : ${before25}`);
 }
-ps.chapitres['118']['25'] = 'Ô Seigneur, donne le salut !';
 
 // Correction globale (tous livres) : "en le Seigneur" (issu de "en
 // Yahweh") n'est pas du français correct -> "dans le Seigneur".

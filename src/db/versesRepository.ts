@@ -27,6 +27,22 @@ const CREATE_VERSETS = `
   );
 `;
 
+// Version du texte biblique enregistré dans la base de l'appareil.
+const CREATE_META = `
+  CREATE TABLE IF NOT EXISTS bible_meta (
+    cle    TEXT PRIMARY KEY,
+    valeur TEXT NOT NULL
+  );
+`;
+
+/**
+ * Version du texte de public/data/bible_crampon_73.json. À augmenter à chaque
+ * correction du fichier : les appareils déjà installés rechargent alors la
+ * Bible au lancement suivant (sinon elle n'est chargée qu'une fois).
+ * 2 : 4 428 versets poétiques rétablis et coquilles corrigées (novembre 2026).
+ */
+const BIBLE_TEXT_VERSION = '2';
+
 const CREATE_INDEX = `
   CREATE INDEX IF NOT EXISTS idx_versets_ref ON versets(livre_id, chapitre, verset);
 `;
@@ -61,15 +77,30 @@ export interface VerseSearchResult {
   text: string;
 }
 
+/**
+ * Remplit la base au premier lancement, et la recharge quand le texte embarqué
+ * a changé de version (BIBLE_TEXT_VERSION).
+ */
 async function seedIfEmpty(db: SQLiteDBConnection): Promise<void> {
   const countResult = await db.query('SELECT COUNT(*) AS count FROM versets;');
   const count = (countResult.values?.[0]?.count as number) ?? 0;
-  if (count > 0) return;
+  const versionResult = await db.query("SELECT valeur FROM bible_meta WHERE cle = 'texte';");
+  const version = (versionResult.values?.[0]?.valeur as string | undefined) ?? (count > 0 ? '1' : '');
+  if (count > 0 && version === BIBLE_TEXT_VERSION) return;
 
   const response = await fetch(BIBLE_DATA_URL);
   if (!response.ok) return;
   const books = (await response.json()) as BibleBookJson[];
   if (!books.length) return;
+
+  if (count > 0) {
+    // Ancienne version du texte : on vide avant de recharger. En cas d'échec,
+    // la base vide est remplie à nouveau au lancement suivant.
+    await db.executeSet([
+      { statement: 'DELETE FROM versets;', values: [] },
+      { statement: 'DELETE FROM livres;', values: [] }
+    ]);
+  }
 
   const insertLivre = 'INSERT INTO livres (id, numero, nom) VALUES (?, ?, ?);';
   await db.executeSet(
@@ -105,6 +136,7 @@ async function seedIfEmpty(db: SQLiteDBConnection): Promise<void> {
     // chargement en masse plutôt que via des triggers par ligne.
     await db.execute("INSERT INTO versets_fts(versets_fts) VALUES('rebuild');");
   }
+  await db.run("INSERT OR REPLACE INTO bible_meta (cle, valeur) VALUES ('texte', ?);", [BIBLE_TEXT_VERSION]);
 }
 
 // Le binaire sql.js utilisé par jeep-sqlite sur la plateforme web (voir
@@ -120,6 +152,7 @@ async function initBibleDatabase(): Promise<SQLiteDBConnection> {
   await db.execute(CREATE_LIVRES);
   await db.execute(CREATE_VERSETS);
   await db.execute(CREATE_INDEX);
+  await db.execute(CREATE_META);
   try {
     await db.execute(CREATE_FTS);
   } catch (error) {
