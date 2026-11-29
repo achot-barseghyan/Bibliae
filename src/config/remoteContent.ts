@@ -1,13 +1,15 @@
-// Contenu éditorial distant : textes hébergés sur GitHub (dépôt public),
-// modifiables sans passer par une mise à jour d'app. Voir src/services/remoteContent.ts
-// pour le mécanisme de récupération/cache, et remote-content/README.md pour le
-// guide de publication des fichiers.
+// Contenu éditorial distant : textes stockés dans la base du serveur (dossier
+// server/, table content_files) et modifiés depuis le back-office, sans passer
+// par une mise à jour d'app. Voir src/services/remoteContent.ts pour le
+// mécanisme de récupération/cache.
+//
+// Avant la version qui a introduit ce fichier sous cette forme, l'app lisait le
+// dépôt GitHub public bibliae-content : le serveur continue d'y recopier chaque
+// enregistrement (GITHUB_TOKEN) tant que ces anciennes versions sont en circulation.
 
-const GITHUB_USER = 'achot-barseghyan';
-const GITHUB_REPO = 'bibliae-content';
-const GITHUB_BRANCH = 'main';
+import { QUIZ_API_URL } from './quizApi';
 
-export const REMOTE_CONTENT_BASE_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/${GITHUB_BRANCH}`;
+export const REMOTE_CONTENT_BASE_URL = `${QUIZ_API_URL}/content`;
 
 export const REMOTE_CONTENT_PATHS = {
   accueil: 'accueil.json',

@@ -1,37 +1,37 @@
 # Contenu distant de Bibliae
 
-Ces fichiers contiennent tout le texte éditorial de l'app (accueil, figures,
-prières, saints, chapelet, conciles, Catéchisme). L'app va les chercher au
-lancement sur GitHub ; les modifier ici met l'app à jour **sans nouvelle
-version sur les stores**.
+Le texte éditorial de l'app (accueil, figures, prières, saints, chapelet,
+conciles, Catéchisme, annonce de version) n'est pas embarqué dans l'app : elle
+le télécharge au lancement depuis l'API Bibliae (`GET /content/<fichier>.json`),
+qui le stocke dans sa base PostgreSQL (table `content_files`). Le modifier met
+donc l'app à jour **sans nouvelle version sur les stores**.
 
-## Mise en place (une seule fois)
+**Ce dossier n'est plus la source du contenu.** C'est une copie de référence
+des fichiers d'origine (format, exemples). Les modifier ici ne change rien dans
+l'app. Le contenu à jour est dans la base ; voir `server/README.md`, section
+« Contenu de l'app ».
 
-1. Va sur https://github.com/new (connecté avec le compte `achot-barseghyan`).
-2. Nom du dépôt : `bibliae-content` — **Public** — ne coche aucune case
-   d'initialisation (pas de README, pas de .gitignore).
-3. Clique "Create repository".
-4. Sur la page du nouveau dépôt (vide), clique "uploading an existing file".
-5. Glisse-dépose les 9 fichiers `.json` de ce dossier (pas ce README).
-6. En bas, écris un message de commit (ex. "Contenu initial") et clique
-   "Commit changes".
+## Modifier un texte
 
-C'est tout : la branche s'appelle `main` par défaut, ce que l'app attend déjà
-(voir `src/config/remoteContent.ts`).
+1. Ouvre le back-office, rubrique **Contenus**, avec ton compte admin du quiz.
+2. Choisis le fichier puis l'entrée (une figure, une prière…), et modifie-la.
+3. Clique **Publier**, avec un message court. Le back-office refuse un JSON
+   invalide ; si quelqu'un a modifié le même fichier entre-temps, il te demande
+   de recharger la page puis de refaire ta modification.
+4. Les utilisateurs voient le changement à leur prochaine ouverture de l'app
+   avec une connexion internet. Sinon l'app garde sa dernière copie, ou ses
+   textes par défaut au tout premier lancement hors ligne.
 
-## Modifier un texte plus tard
+Chaque enregistrement est gardé dans l'historique (`content_revisions` : contenu
+complet, message, pseudo), affiché dans le back-office.
 
-1. Va sur `github.com/achot-barseghyan/bibliae-content`.
-2. Clique sur le fichier à modifier (ex. `accueil.json`).
-3. Clique l'icône crayon (Edit this file), en haut à droite du fichier.
-4. Change le texte entre guillemets (ne touche pas aux clés à gauche des
-   `:`, ni aux guillemets, virgules ou accolades — sinon le fichier devient
-   invalide et l'app ignorera tout le fichier, pas juste le champ cassé).
-5. En bas, "Commit changes" (directement sur `main`).
-6. Les utilisateurs verront le changement dans les ~24h suivant l'ouverture
-   de l'app (le contenu est mis en cache et rafraîchi en tâche de fond) —
-   ou immédiatement s'ils rouvrent l'app avec une connexion internet après
-   la modification.
+### Anciennes versions de l'app
+
+Les versions publiées avant le passage en base lisent encore le dépôt GitHub
+`achot-barseghyan/bibliae-content`. Tant qu'elles sont en circulation, le
+serveur y recopie chaque enregistrement si `GITHUB_TOKEN` est défini. Ne pas
+modifier le dépôt GitHub à la main : la base ne serait pas mise à jour, et la
+recopie suivante écraserait la modification.
 
 ## Annoncer une nouvelle version (`app-version.json`)
 
@@ -52,11 +52,11 @@ mettre à jour. À chaque lancement, l'app compare **sa** version (le
   ✦ ✶ ❧ ✿ ◈ ❡ ⁂ ✚ † ⌕ — éviter ✝ ↗ ★ ☀ etc., affichés en émoji sur iPhone.
 
 **Ordre à respecter :** publier d'abord la version sur les stores (et
-attendre qu'elle soit disponible), **puis** changer `latest` ici. Sinon les
+attendre qu'elle soit disponible), **puis** changer `latest` dans le back-office. Sinon les
 utilisateurs sont envoyés vers une fiche qui propose encore l'ancienne
 version.
 
-## Ce qui n'est PAS modifiable ici
+## Ce qui n'est PAS modifiable par ce contenu
 
 - **Les images** : elles restent embarquées dans l'app (mise à jour de
   l'app requise pour en changer), sauf si tu mets une URL d'image complète
