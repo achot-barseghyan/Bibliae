@@ -4,21 +4,26 @@ import { requireVerified } from './auth.ts';
 import { db } from './db.ts';
 import {
   NETWORK_GRACE_S,
-  QUESTION_TIME_S,
+  QUESTIONS_PER_DAY,
+  drawDailyOpen,
   drawDailyQuiz,
   gainFor,
+  isOpenDay,
+  judgeAnswer,
+  monthStart,
   quizDay,
   secondsUntilNextQuiz,
   shiftDay,
+  timeLimitOf,
   type DrawnQuestion,
-  type PoolQuestion
+  type PoolQuestion,
+  type StoredAnswer
 } from './quiz.ts';
 
-interface Answer {
-  pick: number;
-  elapsed: number;
-  gain: number;
-}
+type Answer = StoredAnswer;
+
+/** Longueur maximale d'un mot tapé (le plus long attendu en fait une vingtaine). */
+const MAX_TYPED = 40;
 
 interface AttemptRow {
   current_index: number;
@@ -32,16 +37,29 @@ interface AttemptRow {
 
 const TOP_SIZE = 30;
 
+/** Questions ouvertes du jour (dimanche), ou null si la banque est trop petite. */
+async function drawOpen(client: PoolClient | typeof db, day: string): Promise<DrawnQuestion[] | null> {
+  const { rows } = await client.query<{ id: number; text: string; pre: string; post: string; answers: string[]; ref: string }>(
+    'SELECT id, text, pre, post, answers, ref FROM open_questions WHERE active ORDER BY id'
+  );
+  if (rows.length < QUESTIONS_PER_DAY) return null;
+  const pool = rows.map((r) => ({ q: r.text, pre: r.pre, post: r.post, answers: r.answers, ref: r.ref }));
+  return drawDailyOpen(pool, day).map((q) => ({ ...q, id: rows[q.id].id }));
+}
+
 /** Tirage du jour, créé et figé à la première demande. */
-async function dailyQuiz(client: PoolClient | typeof db, day: string): Promise<DrawnQuestion[]> {
+export async function dailyQuiz(client: PoolClient | typeof db, day: string): Promise<DrawnQuestion[]> {
   const found = await client.query<{ questions: DrawnQuestion[] }>('SELECT questions FROM daily_quizzes WHERE day = $1', [day]);
   if (found.rows[0]) return found.rows[0].questions;
 
-  const { rows } = await client.query<{ id: number; text: string; answer: string; ref: string; kind: string }>(
-    'SELECT id, text, answer, ref, kind FROM questions WHERE active ORDER BY id'
-  );
-  const pool: PoolQuestion[] = rows.map((r) => ({ q: r.text, a: r.answer, ref: r.ref, t: r.kind }));
-  const drawn = drawDailyQuiz(pool, day).map((q) => ({ ...q, id: rows[q.id].id }));
+  let drawn = isOpenDay(day) ? await drawOpen(client, day) : null;
+  if (!drawn) {
+    const { rows } = await client.query<{ id: number; text: string; answer: string; ref: string; kind: string; wrong: string[] }>(
+      'SELECT id, text, answer, ref, kind, wrong FROM questions WHERE active ORDER BY id'
+    );
+    const pool: PoolQuestion[] = rows.map((r) => ({ q: r.text, a: r.answer, ref: r.ref, t: r.kind, wrong: r.wrong }));
+    drawn = drawDailyQuiz(pool, day).map((q) => ({ ...q, id: rows[q.id].id }));
+  }
   await client.query('INSERT INTO daily_quizzes (day, questions) VALUES ($1, $2) ON CONFLICT (day) DO NOTHING', [
     day,
     JSON.stringify(drawn)
@@ -50,15 +68,23 @@ async function dailyQuiz(client: PoolClient | typeof db, day: string): Promise<D
   return again.rows[0].questions;
 }
 
-/** Enregistre une réponse (pick = -1 : temps écoulé) et fait avancer la partie. */
-function applyAnswer(a: AttemptRow, quiz: DrawnQuestion[], pick: number, elapsed: number) {
+/**
+ * Enregistre une réponse et fait avancer la partie. pick = -1 : temps écoulé.
+ * Question ouverte : `text` est le mot tapé ; `fuzzy` dit s'il a été accepté malgré une faute.
+ */
+function applyAnswer(a: AttemptRow, quiz: DrawnQuestion[], pick: number, elapsed: number, text?: string) {
   const q = quiz[a.current_index];
-  const ok = pick >= 0 && pick === q.good;
-  const combo = ok ? a.combo + 1 : 0;
-  const gain = ok ? gainFor(elapsed, combo) : 0;
+  const match = judgeAnswer(q, pick, text);
+  const ok = match > 0;
+  // Question annulée (signalement confirmé) : ni points ni série cassée.
+  const combo = q.cancelled ? a.combo : ok ? a.combo + 1 : 0;
+  const gain = ok ? gainFor(elapsed, combo, timeLimitOf(q)) : 0;
   const index = a.current_index + 1;
+  const answer: Answer = { pick, elapsed: Math.round(elapsed * 100) / 100, gain };
+  if (q.open && pick >= 0) answer.text = text ?? '';
   return {
     ok,
+    fuzzy: match === 1,
     gain,
     q,
     next: {
@@ -67,9 +93,28 @@ function applyAnswer(a: AttemptRow, quiz: DrawnQuestion[], pick: number, elapsed
       combo,
       score: a.score + gain,
       correct: a.correct + (ok ? 1 : 0),
-      answers: [...a.answers, { pick, elapsed: Math.round(elapsed * 100) / 100, gain }],
+      answers: [...a.answers, answer],
       finished_at: index >= quiz.length ? new Date() : null
     } satisfies AttemptRow
+  };
+}
+
+/** Question servie au joueur : jamais la réponse ni, pour une question ouverte, les mots acceptés. */
+function servedQuestion(q: DrawnQuestion, a: AttemptRow, total: number, remaining: number) {
+  const limit = timeLimitOf(q);
+  return {
+    index: a.current_index,
+    total,
+    text: q.q,
+    choices: q.choices,
+    open: !!q.open,
+    pre: q.pre ?? '',
+    post: q.post ?? '',
+    timeLimit: limit,
+    remaining: Math.max(0, Math.min(limit, remaining)),
+    score: a.score,
+    correct: a.correct,
+    answers: a.answers.map((x) => x.gain > 0)
   };
 }
 
@@ -90,7 +135,7 @@ async function lockAttempt(client: PoolClient, userId: number, day: string): Pro
   return rows[0] ?? null;
 }
 
-async function inTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+export async function inTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await db.connect();
   try {
     await client.query('BEGIN');
@@ -106,7 +151,7 @@ async function inTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise
 }
 
 const elapsedSince = (servedAt: Date) => (Date.now() - servedAt.getTime()) / 1000;
-const isExpired = (servedAt: Date) => elapsedSince(servedAt) > QUESTION_TIME_S + NETWORK_GRACE_S;
+const isExpired = (servedAt: Date, limit: number) => elapsedSince(servedAt) > limit + NETWORK_GRACE_S;
 
 /** Jours consécutifs de quiz terminés, jusqu'à aujourd'hui (ou hier si pas encore joué). */
 async function streakOf(userId: number, today: string): Promise<number> {
@@ -124,32 +169,44 @@ async function streakOf(userId: number, today: string): Promise<number> {
   return streak;
 }
 
-type Period = 'day' | 'week' | 'all';
+type Period = 'day' | 'week' | 'month' | 'all';
+const PERIODS: readonly Period[] = ['day', 'week', 'month', 'all'];
 
-async function leaderboard(period: Period, today: string, userId: number | null) {
-  const from = period === 'day' ? today : period === 'week' ? shiftDay(today, -6) : '2000-01-01';
-  const { rows } = await db.query<{
-    user_id: string;
-    pseudo: string;
-    avatar: number;
-    score: number;
-    correct: number;
-    played: number;
-    rank: number;
-    pos: number;
-    total: number;
-    is_me: boolean;
-  }>(
+/** Jointure donnant `el.secs`, le temps de réponse total d'une partie `a` (départage des égalités). */
+const ANSWER_TIME_JOIN =
+  "CROSS JOIN LATERAL (SELECT coalesce(sum((x->>'elapsed')::numeric), 0) AS secs FROM jsonb_array_elements(a.answers) x) el";
+
+export interface RankedRow {
+  user_id: string;
+  pseudo: string;
+  avatar: number;
+  score: number;
+  correct: number;
+  played: number;
+  rank: number;
+  pos: number;
+  total: number;
+  is_me: boolean;
+}
+
+/**
+ * Joueurs classés sur les parties terminées entre `from` et `to` (inclus) : les
+ * `limit` premiers, plus `userId` s'il est plus loin. À score égal, le joueur qui
+ * a le plus de bonnes réponses passe devant, puis le plus rapide (règlement du
+ * concours du mois) ; `pos` départage encore par la première partie terminée.
+ */
+export async function rankPlayers(from: string, to: string, userId: number | null, limit: number): Promise<RankedRow[]> {
+  const { rows } = await db.query<RankedRow>(
     `WITH scores AS (
-       SELECT user_id, sum(score)::int AS score, sum(correct)::int AS correct, count(*)::int AS played,
-              min(finished_at) AS first_finish
-         FROM attempts
-        WHERE finished_at IS NOT NULL AND day BETWEEN $1 AND $2
-        GROUP BY user_id
+       SELECT a.user_id, sum(a.score)::int AS score, sum(a.correct)::int AS correct, count(*)::int AS played,
+              sum(el.secs) AS answer_secs, min(a.finished_at) AS first_finish
+         FROM attempts a ${ANSWER_TIME_JOIN}
+        WHERE a.finished_at IS NOT NULL AND a.day BETWEEN $1 AND $2
+        GROUP BY a.user_id
      ), ranked AS (
        SELECT s.*, u.pseudo, u.avatar,
-              (rank() OVER (ORDER BY s.score DESC))::int AS rank,
-              (row_number() OVER (ORDER BY s.score DESC, s.first_finish))::int AS pos,
+              (rank() OVER (ORDER BY s.score DESC, s.correct DESC, s.answer_secs))::int AS rank,
+              (row_number() OVER (ORDER BY s.score DESC, s.correct DESC, s.answer_secs, s.first_finish))::int AS pos,
               (count(*) OVER ())::int AS total
          FROM scores s JOIN users u ON u.id = s.user_id
      )
@@ -157,9 +214,17 @@ async function leaderboard(period: Period, today: string, userId: number | null)
        FROM ranked
       WHERE pos <= $4 OR user_id = $3
       ORDER BY pos`,
-    [from, today, userId == null ? null : String(userId), TOP_SIZE]
+    [from, to, userId == null ? null : String(userId), limit]
   );
-  const toEntry = (r: (typeof rows)[number]) => ({
+  return rows;
+}
+
+/** Classement d'une période (voir rankPlayers pour le départage). */
+async function leaderboard(period: Period, today: string, userId: number | null) {
+  const from =
+    period === 'day' ? today : period === 'week' ? shiftDay(today, -6) : period === 'month' ? monthStart(today) : '2000-01-01';
+  const rows = await rankPlayers(from, today, userId, TOP_SIZE);
+  const toEntry = (r: RankedRow) => ({
     rank: r.rank,
     pseudo: r.pseudo,
     avatar: r.avatar,
@@ -196,9 +261,14 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
     const a = att[0];
     let rank: number | null = null;
     if (a?.finished_at) {
+      // Même départage que le classement : score, puis bonnes réponses, puis rapidité.
       const { rows } = await db.query<{ r: number }>(
-        'SELECT (count(*) + 1)::int AS r FROM attempts WHERE day = $1 AND finished_at IS NOT NULL AND score > $2',
-        [day, a.score]
+        `WITH t AS (SELECT a.user_id, a.score, a.correct, el.secs
+                      FROM attempts a ${ANSWER_TIME_JOIN}
+                     WHERE a.day = $1 AND a.finished_at IS NOT NULL)
+         SELECT (count(*) FILTER (WHERE (o.score, o.correct, -o.secs) > (me.score, me.correct, -me.secs)) + 1)::int AS r
+           FROM t o, t me WHERE me.user_id = $2`,
+        [day, userId]
       );
       rank = rows[0].r;
     }
@@ -206,7 +276,9 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
       day,
       secondsLeft: secondsUntilNextQuiz(),
       total: quiz.length,
-      timeLimit: QUESTION_TIME_S,
+      timeLimit: timeLimitOf(quiz[0] ?? {}),
+      /** Jour de questions ouvertes (un mot à taper). */
+      open: !!quiz[0]?.open,
       players: cnt[0].n,
       streak,
       attempt: a
@@ -234,21 +306,11 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
       let a = (await lockAttempt(client, userId, day))!;
 
       if (!a.finished_at && a.served_at) {
-        if (isExpired(a.served_at)) {
-          a = applyAnswer(a, quiz, -1, QUESTION_TIME_S).next;
+        const limit = timeLimitOf(quiz[a.current_index]);
+        if (isExpired(a.served_at, limit)) {
+          a = applyAnswer(a, quiz, -1, limit).next;
         } else {
-          const q = quiz[a.current_index];
-          return {
-            index: a.current_index,
-            total: quiz.length,
-            text: q.q,
-            choices: q.choices,
-            timeLimit: QUESTION_TIME_S,
-            remaining: Math.max(0, QUESTION_TIME_S - elapsedSince(a.served_at)),
-            score: a.score,
-            correct: a.correct,
-            answers: a.answers.map((x) => x.gain > 0)
-          };
+          return { day, ...servedQuestion(quiz[a.current_index], a, quiz.length, limit - elapsedSince(a.served_at)) };
         }
       }
       if (a.finished_at) {
@@ -258,44 +320,46 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
       a = { ...a, served_at: new Date() };
       await saveAttempt(client, userId, day, a);
       const q = quiz[a.current_index];
-      return {
-        index: a.current_index,
-        total: quiz.length,
-        text: q.q,
-        choices: q.choices,
-        timeLimit: QUESTION_TIME_S,
-        remaining: QUESTION_TIME_S,
-        score: a.score,
-        correct: a.correct,
-        answers: a.answers.map((x) => x.gain > 0)
-      };
+      return { day, ...servedQuestion(q, a, quiz.length, timeLimitOf(q)) };
     });
   });
 
-  /** Réponse à la question en cours ; pick = -1 quand le temps est écoulé. */
+  /**
+   * Réponse à la question en cours ; pick = -1 quand le temps est écoulé.
+   * Question ouverte : `text`, un seul mot (les espaces sont retirés), et pick = 0.
+   */
   app.post('/quiz/today/answer', { preHandler: requireVerified }, async (req, reply) => {
     const userId = req.userId!;
     const day = quizDay();
     const body = (req.body ?? {}) as Record<string, unknown>;
     const index = Number(body.index);
     const pick = Number(body.pick);
+    const text = typeof body.text === 'string' ? body.text.replace(/\s+/g, '').slice(0, MAX_TYPED) : '';
     return inTransaction(async (client) => {
-      const quiz = await dailyQuiz(client, day);
+      // La partie d'abord, le tirage ensuite : une correction de l'admin validée
+      // pendant l'attente du verrou est bien prise en compte pour cette réponse.
       const a = await lockAttempt(client, userId, day);
+      const quiz = await dailyQuiz(client, day);
       if (!a || a.finished_at || !a.served_at || index !== a.current_index) {
         return reply.code(409).send({ error: "Cette question n'est plus en cours." });
       }
       const q = quiz[a.current_index];
-      if (!Number.isInteger(pick) || pick < -1 || pick >= q.choices.length) {
-        return reply.code(400).send({ error: 'Réponse invalide.' });
+      const valid = q.open
+        ? pick === -1 || (pick === 0 && text.length > 0)
+        : Number.isInteger(pick) && pick >= -1 && pick < q.choices.length;
+      if (!valid) {
+        return reply.code(400).send({ error: q.open ? 'Tape un mot avant de valider.' : 'Réponse invalide.' });
       }
+      const limit = timeLimitOf(q);
       const elapsed = elapsedSince(a.served_at);
-      const late = elapsed > QUESTION_TIME_S + NETWORK_GRACE_S;
-      const result = applyAnswer(a, quiz, late ? -1 : pick, Math.min(QUESTION_TIME_S, elapsed));
+      const late = elapsed > limit + NETWORK_GRACE_S;
+      const result = applyAnswer(a, quiz, late ? -1 : pick, Math.min(limit, elapsed), late ? undefined : text);
       await saveAttempt(client, userId, day, result.next);
       return {
         correct: result.ok,
         late,
+        /** Question ouverte acceptée malgré une faute de frappe. */
+        fuzzy: result.fuzzy,
         gain: result.gain,
         good: q.good,
         answer: q.answer,
@@ -316,11 +380,16 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
     );
     const a = rows[0];
     if (!a?.finished_at) return reply.code(409).send({ error: "Termine d'abord le quiz du jour." });
-    const quiz = await dailyQuiz(db, day);
+    const [quiz, { rows: rep }] = await Promise.all([
+      dailyQuiz(db, day),
+      db.query<{ idx: number }>('SELECT idx FROM question_reports WHERE user_id = $1 AND day = $2', [req.userId, day])
+    ]);
     return {
       day,
       score: a.score,
       correct: a.correct,
+      /** Questions déjà signalées par le joueur (rangs dans le tirage). */
+      reported: rep.map((r) => r.idx),
       items: quiz.map((q, i) => ({
         q: q.q,
         choices: q.choices,
@@ -328,15 +397,22 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
         answer: q.answer,
         ref: q.ref,
         pick: a.answers[i]?.pick ?? -1,
-        gain: a.answers[i]?.gain ?? 0
+        gain: a.answers[i]?.gain ?? 0,
+        open: !!q.open,
+        pre: q.pre ?? '',
+        post: q.post ?? '',
+        /** Question ouverte : mot tapé par le joueur. */
+        text: a.answers[i]?.text ?? '',
+        /** Question annulée après un signalement confirmé. */
+        cancelled: !!q.cancelled
       }))
     };
   });
 
-  /** Classement du jour, des 7 derniers jours ou depuis toujours. */
+  /** Classement du jour, des 7 derniers jours, du mois en cours ou depuis toujours. */
   app.get('/leaderboard', async (req, reply) => {
-    const period = (req.query as Record<string, string>).period ?? 'day';
-    if (period !== 'day' && period !== 'week' && period !== 'all') {
+    const period = ((req.query as Record<string, string>).period ?? 'day') as Period;
+    if (!PERIODS.includes(period)) {
       return reply.code(400).send({ error: 'Période inconnue.' });
     }
     return leaderboard(period, quizDay(), req.userId);

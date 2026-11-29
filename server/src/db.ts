@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import pg from 'pg';
-import type { PoolQuestion } from './quiz.ts';
+import type { OpenPoolQuestion, PoolQuestion } from './quiz.ts';
 
 // Les colonnes DATE restent des chaînes AAAA-MM-JJ (pas de décalage de fuseau).
 pg.types.setTypeParser(1082, (value) => value);
@@ -12,6 +12,7 @@ export const db = new pg.Pool({
 
 const SQL_DIR = new URL('../sql/', import.meta.url);
 const QUESTIONS_FILE = new URL('../data/questions.json', import.meta.url);
+const OPEN_QUESTIONS_FILE = new URL('../data/open-questions.json', import.meta.url);
 
 /** Applique, dans l'ordre, les fichiers sql/NNN_*.sql pas encore passés. */
 export async function migrate(): Promise<void> {
@@ -51,12 +52,47 @@ export async function syncQuestions(): Promise<number> {
   const pool = JSON.parse(await readFile(QUESTIONS_FILE, 'utf8')) as PoolQuestion[];
   const ids = pool.map((_, i) => i);
   await db.query(
-    `INSERT INTO questions (id, text, answer, ref, kind, active)
-     SELECT * , true FROM unnest($1::int[], $2::text[], $3::text[], $4::text[], $5::text[])
+    `INSERT INTO questions (id, text, answer, ref, kind, wrong, active)
+     SELECT *, true FROM unnest($1::int[], $2::text[], $3::text[], $4::text[], $5::text[], $6::jsonb[])
      ON CONFLICT (id) DO UPDATE
-       SET text = EXCLUDED.text, answer = EXCLUDED.answer, ref = EXCLUDED.ref, kind = EXCLUDED.kind, active = true`,
-    [ids, pool.map((p) => p.q), pool.map((p) => p.a), pool.map((p) => p.ref), pool.map((p) => p.t)]
+       SET text = EXCLUDED.text, answer = EXCLUDED.answer, ref = EXCLUDED.ref, kind = EXCLUDED.kind,
+           wrong = EXCLUDED.wrong, active = true`,
+    [
+      ids,
+      pool.map((p) => p.q),
+      pool.map((p) => p.a),
+      pool.map((p) => p.ref),
+      pool.map((p) => p.t),
+      pool.map((p) => JSON.stringify(p.wrong ?? []))
+    ]
   );
   await db.query('UPDATE questions SET active = false WHERE id >= $1', [pool.length]);
+  return pool.length;
+}
+
+/** Recopie data/open-questions.json dans open_questions (même principe que syncQuestions). */
+export async function syncOpenQuestions(): Promise<number> {
+  const pool = JSON.parse(await readFile(OPEN_QUESTIONS_FILE, 'utf8')) as OpenPoolQuestion[];
+  for (const [i, p] of pool.entries()) {
+    if (!p.q || !Array.isArray(p.answers) || !p.answers.length) {
+      throw new Error(`open-questions.json : question ${i} sans énoncé ou sans réponse`);
+    }
+  }
+  await db.query(
+    `INSERT INTO open_questions (id, text, pre, post, answers, ref, active)
+     SELECT *, true FROM unnest($1::int[], $2::text[], $3::text[], $4::text[], $5::jsonb[], $6::text[])
+     ON CONFLICT (id) DO UPDATE
+       SET text = EXCLUDED.text, pre = EXCLUDED.pre, post = EXCLUDED.post, answers = EXCLUDED.answers,
+           ref = EXCLUDED.ref, active = true`,
+    [
+      pool.map((_, i) => i),
+      pool.map((p) => p.q),
+      pool.map((p) => p.pre ?? ''),
+      pool.map((p) => p.post ?? ''),
+      pool.map((p) => JSON.stringify(p.answers)),
+      pool.map((p) => p.ref ?? '')
+    ]
+  );
+  await db.query('UPDATE open_questions SET active = false WHERE id >= $1', [pool.length]);
   return pool.length;
 }

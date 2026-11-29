@@ -30,9 +30,23 @@ services:
       DATABASE_URL: postgres://bibliae:${POSTGRES_PASSWORD}@db:5432/bibliae
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans .env}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Développement : accepte la page ouverte depuis un téléphone du Wi-Fi local.
+      CORS_ALLOW_LAN: ${CORS_ALLOW_LAN:-true}
       # Par défaut, les e-mails partent dans Mailpit (développement).
       SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
       MAIL_FROM: ${MAIL_FROM:-Bibliae <no-reply@bibliae.app>}
+      # Concours : adresse publique de l'API (photos des e-mails), lien du bouton de l'e-mail du gagnant, suivi du colis.
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:3000}
+      WINNER_LINK: ${WINNER_LINK:-https://bibliae.app/concours/gagnant}
+      TRACKING_URL: ${TRACKING_URL:-https://www.laposte.fr/outils/suivre-vos-envois?code=}
+      # Mot de passe oublié : page du site qui ouvre l'app (le jeton est ajouté en ?jeton=).
+      RESET_LINK: ${RESET_LINK:-https://bibliae.app/reinitialiser}
+      # Contenu de l'app : import initial depuis GitHub, puis recopie facultative (GITHUB_TOKEN)
+      # pour les anciennes versions de l'app qui lisent encore le dépôt.
+      CONTENT_SEED_URL: ${CONTENT_SEED_URL-https://raw.githubusercontent.com/achot-barseghyan/bibliae-content/main}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      CONTENT_REPO: ${CONTENT_REPO:-achot-barseghyan/bibliae-content}
+      CONTENT_BRANCH: ${CONTENT_BRANCH:-main}
       PORT: 3000
     ports:
       - "3000:3000"
