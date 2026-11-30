@@ -2,6 +2,7 @@ import type { Leaderboard, LeaderboardPeriod, QuizContest, QuizUser } from '../.
 import { fmt, ord } from './quizFormat';
 import { Medallion, QuizStars } from './quizShared';
 import { QuizPrizeBanner } from './QuizContestCard';
+import { prestigeName } from './quizLevels';
 
 const TABS: [LeaderboardPeriod, string][] = [
   ['day', 'Jour'],
@@ -58,8 +59,13 @@ const QuizBoard: React.FC<Props> = ({
               : 'cumul de tous les quiz'
       }`
     : error || 'Chargement…';
-  const detail = (correct: number, played: number) =>
-    period === 'day' ? `${correct} / ${totalQuestions}` : `${played} quiz · ${correct} bonnes réponses`;
+  const detail = (p: { level: number; prestige: number; correct: number; played: number }) =>
+    [
+      ...(p.prestige ? [prestigeName(p.prestige)] : []),
+      `Niv. ${p.level}`,
+      period === 'day' ? `${p.correct} / ${totalQuestions}` : `${p.played} quiz · ${p.correct} bonnes réponses`
+    ].join(' · ');
+  const mine = user.progress;
   const me = board?.me;
 
   return (
@@ -99,7 +105,7 @@ const QuizBoard: React.FC<Props> = ({
                   <div key={`${period}-${k}`} className={`qz-podium-col is-${k}`}>
                     {prize && p.rank === 1 && <span className="qz-podium-prize">✦ Gagne le lot</span>}
                     <span className="qz-podium-av" style={{ animationDelay: `${[800, 600, 950][j]}ms` }}>
-                      <Medallion avatar={p.avatar} size={k === 0 ? 58 : 46} />
+                      <Medallion level={p.level} prestige={p.prestige} size={k === 0 ? 58 : 46} />
                     </span>
                     <span className="qz-podium-pseudo">{p.pseudo}</span>
                     <span className="qz-podium-score qz-tabular">{fmt(p.score)}</span>
@@ -126,13 +132,13 @@ const QuizBoard: React.FC<Props> = ({
               style={{ animationDelay: `${500 + i * 35}ms` }}
             >
               <span className="qz-board-rank qz-tabular">{p.rank}</span>
-              <Medallion avatar={p.avatar} size={34} />
+              <Medallion level={p.level} prestige={p.prestige} size={36} />
               <span className="qz-board-who">
                 <span className="qz-board-pseudo">
                   {p.pseudo}
                   {p.me ? ' (toi)' : ''}
                 </span>
-                <span className="qz-board-detail">{detail(p.correct, p.played)}</span>
+                <span className="qz-board-detail">{detail(p)}</span>
               </span>
               <span className="qz-board-score qz-tabular">{fmt(p.score)}</span>
             </li>
@@ -142,11 +148,12 @@ const QuizBoard: React.FC<Props> = ({
       </div>
       <div className="qz-board-me">
         <span className="qz-board-me-rank qz-tabular">{me ? ord(me.rank) : '–'}</span>
-        <Medallion avatar={user.avatar} size={34} ring />
+        <Medallion level={mine.level} prestige={mine.prestige} size={36} glow />
         <span className="qz-board-who">
           <span className="qz-board-pseudo">Toi · {user.pseudo}</span>
           <span className="qz-board-detail">
-            {me ? `sur ${fmt(board!.total)} joueur${board!.total > 1 ? 's' : ''}` : 'Joue le quiz du jour pour être classé'}
+            {mine.prestige ? `${prestigeName(mine.prestige)} · ` : ''}Niv. {mine.level} ·{' '}
+            {me ? `sur ${fmt(board!.total)} joueur${board!.total > 1 ? 's' : ''}` : 'joue le quiz du jour pour être classé'}
           </span>
         </span>
         <span className="qz-board-score qz-tabular">{me ? fmt(me.score) : '0'}</span>

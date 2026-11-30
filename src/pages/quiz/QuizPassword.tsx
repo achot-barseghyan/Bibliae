@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AVATARS } from './quizFormat';
+import { SEALS } from './quizFormat';
 import { QuizStars } from './quizShared';
 
 /** Étapes du design « Mot de passe oublié » (Quiz 03a à 03d). */
@@ -80,7 +80,7 @@ const QuizPassword: React.FC<Props> = (p) => {
 
       {p.view === 'forgot' && (
         <>
-          <Seal src={AVATARS[0].src} />
+          <Seal src={SEALS.keys} />
           <div className="qz-pw-head qz-pw-in">
             <h2 className="qz-h2">
               Mot de passe <em>oublié</em>
@@ -127,7 +127,7 @@ const QuizPassword: React.FC<Props> = (p) => {
 
       {p.view === 'sent' && (
         <>
-          <Seal src={AVATARS[1].src} />
+          <Seal src={SEALS.scroll} />
           <div className="qz-pw-head qz-pw-in">
             <h2 className="qz-h2">
               Regarde tes <em>e-mails</em>
@@ -170,7 +170,7 @@ const QuizPassword: React.FC<Props> = (p) => {
 
       {p.view === 'reset' && (
         <>
-          <Seal src={AVATARS[0].src} />
+          <Seal src={SEALS.keys} />
           <div className="qz-pw-head qz-pw-in">
             <h2 className="qz-h2">
               Nouveau <em>mot de passe</em>

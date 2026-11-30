@@ -4,14 +4,14 @@ import jwt from 'jsonwebtoken';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { db } from './db.ts';
 import { mailFromAddress, passwordChangedEmail, passwordResetEmail, sendMail, sendVerificationCode } from './mailer.ts';
-import { quizDay } from './quiz.ts';
+import { MAX_LEVEL, progressOf, xpTotals, type Progress } from './progress.ts';
+import { inTransaction } from './quizRoutes.ts';
 
 const JWT_SECRET = process.env.JWT_SECRET ?? '';
 if (JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET manquant ou trop court (32 caractères minimum).');
 }
 const TOKEN_TTL = '180d';
-const AVATAR_COUNT = 8;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PSEUDO_RE = /^[\p{L}\p{N} ._'-]{3,16}$/u;
 const DUMMY_HASH = bcrypt.hashSync('bibliae-dummy-password', 11);
@@ -33,11 +33,10 @@ const RESET_EXPIRED = 'Ce lien a expiré ou a déjà servi. Demande un nouveau l
 export interface OwnUser {
   id: number;
   pseudo: string;
-  avatar: number;
   email: string;
   emailVerified: boolean;
-  /** Médaillon déjà changé aujourd'hui (heure de Paris) : prochain changement demain. */
-  avatarChangedToday: boolean;
+  /** Niveau, XP et prestige : le médaillon affiché en découle. */
+  progress: Progress;
   /** Accès à la page « Admin concours » (users.is_admin, défini à la main). */
   isAdmin: boolean;
 }
@@ -45,10 +44,10 @@ export interface OwnUser {
 interface UserRow {
   id: string;
   pseudo: string;
-  avatar: number;
   email: string;
   email_verified_at: Date | null;
-  avatar_changed_on: string | null;
+  prestige: number;
+  xp_offset: number;
   is_admin: boolean;
   token_version: number;
   password_hash: string;
@@ -60,19 +59,23 @@ declare module 'fastify' {
   }
 }
 
-const USER_COLUMNS =
-  'id, pseudo, avatar, email, email_verified_at, avatar_changed_on::text AS avatar_changed_on, is_admin, token_version';
+const USER_COLUMNS = 'id, pseudo, email, email_verified_at, prestige, xp_offset, is_admin, token_version';
 
-function ownUser(row: Omit<UserRow, 'password_hash' | 'token_version'>): OwnUser {
+/** `xp` : XP totale du joueur (voir xpTotals). */
+function ownUser(row: Omit<UserRow, 'password_hash' | 'token_version'>, xp: number): OwnUser {
   return {
     id: Number(row.id),
     pseudo: row.pseudo,
-    avatar: row.avatar,
     email: row.email,
     emailVerified: row.email_verified_at != null,
-    avatarChangedToday: row.avatar_changed_on === quizDay(),
+    progress: progressOf(xp, row.prestige, row.xp_offset),
     isAdmin: row.is_admin
   };
+}
+
+/** Le compte avec son XP, lue sur ses parties terminées. */
+async function loadOwnUser(row: Omit<UserRow, 'password_hash' | 'token_version'>): Promise<OwnUser> {
+  return ownUser(row, (await xpTotals([row.id])).get(String(row.id)) ?? 0);
 }
 
 /** Jeton de session ; `v` = users.token_version (un nouveau mot de passe invalide les anciens jetons). */
@@ -182,7 +185,6 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const pseudo = str(body.pseudo).trim().replace(/\s+/g, ' ');
     const email = str(body.email).trim().toLowerCase();
     const password = str(body.password);
-    const avatar = Number(body.avatar ?? 0);
 
     if (!PSEUDO_RE.test(pseudo)) {
       return reply.code(400).send({ error: 'Choisis un pseudo de 3 à 16 caractères (lettres, chiffres, espace, . _ - \').' });
@@ -193,19 +195,17 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     if (password.length < 8 || password.length > 200) {
       return reply.code(400).send({ error: 'Le mot de passe doit faire au moins 8 caractères.' });
     }
-    if (!Number.isInteger(avatar) || avatar < 0 || avatar >= AVATAR_COUNT) {
-      return reply.code(400).send({ error: 'Médaillon inconnu.' });
-    }
 
     const hash = await bcrypt.hash(password, 11);
     let user: OwnUser;
     let version = 0;
     try {
       const { rows } = await db.query<UserRow>(
-        `INSERT INTO users (pseudo, email, password_hash, avatar) VALUES ($1, $2, $3, $4) RETURNING ${USER_COLUMNS}`,
-        [pseudo, email, hash, avatar]
+        `INSERT INTO users (pseudo, email, password_hash) VALUES ($1, $2, $3) RETURNING ${USER_COLUMNS}`,
+        [pseudo, email, hash]
       );
-      user = ownUser(rows[0]);
+      // Nouveau compte : niveau 1, médaillon de la Bible.
+      user = ownUser(rows[0], 0);
       version = rows[0].token_version;
     } catch (err) {
       const e = err as { code?: string; constraint?: string };
@@ -244,7 +244,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     if (!row || !ok) {
       return reply.code(401).send({ error: 'E-mail ou mot de passe incorrect.' });
     }
-    const user = ownUser(row);
+    const user = await loadOwnUser(row);
     return { token: sign(user.id, row.token_version), user };
   });
 
@@ -345,13 +345,13 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.get('/me', { preHandler: requireUser }, async (req, reply) => {
     const { rows } = await db.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [req.userId]);
     if (!rows[0]) return reply.code(401).send({ error: 'Compte introuvable.' });
-    return { user: ownUser(rows[0]) };
+    return { user: await loadOwnUser(rows[0]) };
   });
 
   /** (Re)envoie un code de vérification à l'adresse du compte. */
   app.post('/auth/verify/send', { preHandler: requireUser, ...limited }, async (req, reply) => {
     const { rows } = await db.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [req.userId]);
-    const user = rows[0] && ownUser(rows[0]);
+    const user = rows[0] && ownUser(rows[0], 0);
     if (!user) return reply.code(401).send({ error: 'Compte introuvable.' });
     if (user.emailVerified) return { sent: false, alreadyVerified: true, retryIn: 0 };
     try {
@@ -394,31 +394,28 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       [userId]
     );
     await db.query(`DELETE FROM email_codes WHERE user_id = $1 AND purpose = 'verify'`, [userId]);
-    return { user: ownUser(users[0]) };
+    return { user: await loadOwnUser(users[0]) };
   });
 
-  /** Change le médaillon du compte, une fois par jour (heure de Paris). */
-  app.post('/me/avatar', { preHandler: requireUser, ...limited }, async (req, reply) => {
-    const avatar = Number((req.body as Record<string, unknown> | undefined)?.avatar);
-    if (!Number.isInteger(avatar) || avatar < 0 || avatar >= AVATAR_COUNT) {
-      return reply.code(400).send({ error: 'Médaillon inconnu.' });
-    }
-    const day = quizDay();
-    // Condition dans l'UPDATE même : deux requêtes simultanées ne passent pas toutes les deux.
-    const { rows } = await db.query<UserRow>(
-      `UPDATE users SET avatar = $2, avatar_changed_on = $3::date
-        WHERE id = $1 AND avatar <> $2 AND avatar_changed_on IS DISTINCT FROM $3::date
-        RETURNING ${USER_COLUMNS}`,
-      [req.userId, avatar, day]
-    );
-    if (rows[0]) return { user: ownUser(rows[0]) };
-    const { rows: current } = await db.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [req.userId]);
-    if (!current[0]) return reply.code(401).send({ error: 'Compte introuvable.' });
-    // Même médaillon : rien à changer, le changement du jour n'est pas consommé.
-    if (current[0].avatar === avatar) return { user: ownUser(current[0]) };
-    return reply.code(409).send({
-      error: "Tu as déjà changé de médaillon aujourd'hui. Tu pourras en choisir un autre demain.",
-      code: 'avatar_locked'
+  /**
+   * Prestige : au niveau 50, le joueur repart au niveau 1 et garde un cadre autour
+   * de son médaillon. Son score, sa série et ses classements ne changent pas.
+   */
+  app.post('/me/prestige', { preHandler: requireVerified, ...limited }, async (req, reply) => {
+    const userId = req.userId!;
+    return inTransaction(async (client) => {
+      // Verrou sur le compte : deux demandes simultanées ne font pas monter deux prestiges.
+      const { rows } = await client.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1 FOR UPDATE`, [userId]);
+      if (!rows[0]) return reply.code(401).send({ error: 'Compte introuvable.' });
+      const xp = (await xpTotals([userId], client)).get(String(userId)) ?? 0;
+      if (ownUser(rows[0], xp).progress.level < MAX_LEVEL) {
+        return reply.code(409).send({ error: `Le prestige s'ouvre au niveau ${MAX_LEVEL}.`, code: 'prestige_locked' });
+      }
+      const { rows: updated } = await client.query<UserRow>(
+        `UPDATE users SET prestige = prestige + 1, xp_offset = $2 WHERE id = $1 RETURNING ${USER_COLUMNS}`,
+        [userId, xp]
+      );
+      return { user: ownUser(updated[0], xp) };
     });
   });
 

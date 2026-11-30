@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { IonPage, useIonAlert } from '@ionic/react';
 import {
   QuizApiError,
-  changeAvatar,
   checkResetToken,
   deleteAccount,
   fetchContest,
@@ -25,6 +24,7 @@ import {
   fetchPracticeThemes,
   startPractice,
   submitWinAddress,
+  takePrestige,
   verifyEmail,
   type Leaderboard,
   type LeaderboardEntry,
@@ -51,6 +51,7 @@ import QuizWin from './quiz/QuizWin';
 import QuizCarnet from './quiz/QuizCarnet';
 import QuizPassageSheet from './quiz/QuizPassageSheet';
 import QuizPracticeEnd from './quiz/QuizPracticeEnd';
+import QuizProgress from './quiz/QuizProgress';
 import QuizThemes from './quiz/QuizThemes';
 import {
   EMPTY_LEARN,
@@ -93,6 +94,7 @@ type Screen =
   | 'play'
   | 'result'
   | 'board'
+  | 'progress'
   | 'admin'
   | 'win'
   | 'themes'
@@ -376,7 +378,7 @@ const Quiz: React.FC = () => {
     setBusy(true);
     try {
       if (screen === 'signup') {
-        const res = await signup({ pseudo: form.pseudo.trim(), email, password: form.password, avatar: form.avatar });
+        const res = await signup({ pseudo: form.pseudo.trim(), email, password: form.password });
         await enterAccount(res.user, res.codeSent);
         if (!res.codeSent) setError("L'e-mail n'a pas pu être envoyé. Appuie sur « Renvoyer le code ».");
       } else {
@@ -497,6 +499,9 @@ const Quiz: React.FC = () => {
     try {
       const [rv] = await Promise.all([fetchReview(), loadHub()]);
       setReview(rv);
+      // La partie vient de rapporter de l'XP : niveau et médaillon à jour partout.
+      const after = rv.xp?.after;
+      if (after) setUser((u) => (u ? { ...u, progress: after } : u));
       setReported((cur) => ({
         day: rv.day,
         list: [...new Set([...(cur.day === rv.day ? cur.list : []), ...(rv.reported ?? [])])]
@@ -906,18 +911,9 @@ const Quiz: React.FC = () => {
         }}
         onLogout={doLogout}
         onDeleteAccount={askDeleteAccount}
-        onChangeAvatar={async (avatar) => {
-          try {
-            const u = await changeAvatar(avatar);
-            tapHaptic();
-            setUser(u);
-          } catch (err) {
-            if (err instanceof QuizApiError && err.code === 'avatar_locked') {
-              setUser((cur) => (cur ? { ...cur, avatarChangedToday: true } : cur));
-            }
-            if (handleAuthLoss(err)) return;
-            throw new Error(messageOf(err));
-          }
+        onProgress={() => {
+          tapHaptic();
+          setScreen('progress');
         }}
         onClose={close}
         learn={{ level: learn.level, due: dueEntries(learn, now).length, total: carnetEntries(learn).length }}
@@ -1036,6 +1032,26 @@ const Quiz: React.FC = () => {
           tapHaptic();
           setScreen('hub');
           void loadHub();
+        }}
+      />
+    );
+  } else if (screen === 'progress' && user) {
+    content = (
+      <QuizProgress
+        progress={user.progress}
+        onBack={() => {
+          tapHaptic();
+          setScreen('hub');
+        }}
+        onPrestige={async () => {
+          try {
+            const u = await takePrestige();
+            tapHaptic();
+            setUser(u);
+          } catch (err) {
+            if (handleAuthLoss(err)) return;
+            throw new Error(messageOf(err));
+          }
         }}
       />
     );

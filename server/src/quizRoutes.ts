@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { PoolClient } from 'pg';
 import { requireVerified } from './auth.ts';
 import { db } from './db.ts';
+import { levelOf, progressOf, sumXp, xpParts, xpTotals } from './progress.ts';
 import {
   NETWORK_GRACE_S,
   QUESTIONS_PER_DAY,
@@ -184,7 +185,8 @@ const ANSWER_TIME_JOIN =
 export interface RankedRow {
   user_id: string;
   pseudo: string;
-  avatar: number;
+  prestige: number;
+  xp_offset: number;
   score: number;
   correct: number;
   played: number;
@@ -209,13 +211,13 @@ export async function rankPlayers(from: string, to: string, userId: number | nul
         WHERE a.finished_at IS NOT NULL AND a.day BETWEEN $1 AND $2
         GROUP BY a.user_id
      ), ranked AS (
-       SELECT s.*, u.pseudo, u.avatar,
+       SELECT s.*, u.pseudo, u.prestige, u.xp_offset,
               (rank() OVER (ORDER BY s.score DESC, s.correct DESC, s.answer_secs))::int AS rank,
               (row_number() OVER (ORDER BY s.score DESC, s.correct DESC, s.answer_secs, s.first_finish))::int AS pos,
               (count(*) OVER ())::int AS total
          FROM scores s JOIN users u ON u.id = s.user_id
      )
-     SELECT user_id, pseudo, avatar, score, correct, played, rank, pos, total, (user_id = $3) IS TRUE AS is_me
+     SELECT user_id, pseudo, prestige, xp_offset, score, correct, played, rank, pos, total, (user_id = $3) IS TRUE AS is_me
        FROM ranked
       WHERE pos <= $4 OR user_id = $3
       ORDER BY pos`,
@@ -229,10 +231,13 @@ async function leaderboard(period: Period, today: string, userId: number | null)
   const from =
     period === 'day' ? today : period === 'week' ? shiftDay(today, -6) : period === 'month' ? monthStart(today) : '2000-01-01';
   const rows = await rankPlayers(from, today, userId, TOP_SIZE);
+  // Niveau et prestige de chaque joueur affiché : son médaillon et son cadre.
+  const xp = await xpTotals(rows.map((r) => r.user_id));
   const toEntry = (r: RankedRow) => ({
     rank: r.rank,
     pseudo: r.pseudo,
-    avatar: r.avatar,
+    level: progressOf(xp.get(String(r.user_id)) ?? 0, r.prestige, r.xp_offset).level,
+    prestige: r.prestige,
     score: r.score,
     correct: r.correct,
     played: r.played,
@@ -385,16 +390,31 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
     );
     const a = rows[0];
     if (!a?.finished_at) return reply.code(409).send({ error: "Termine d'abord le quiz du jour." });
-    const [quiz, { rows: rep }] = await Promise.all([
+    const [quiz, { rows: rep }, streak, totals, { rows: me }] = await Promise.all([
       dailyQuiz(db, day),
-      db.query<{ idx: number }>('SELECT idx FROM question_reports WHERE user_id = $1 AND day = $2', [req.userId, day])
+      db.query<{ idx: number }>('SELECT idx FROM question_reports WHERE user_id = $1 AND day = $2', [req.userId, day]),
+      streakOf(req.userId!, day),
+      xpTotals([req.userId!]),
+      db.query<{ prestige: number; xp_offset: number }>('SELECT prestige, xp_offset FROM users WHERE id = $1', [req.userId])
     ]);
+    // Expérience de la partie et niveau avant / après, pour l'animation du résultat.
+    const parts = xpParts(a.score, a.correct, streak);
+    const gained = sumXp(parts);
+    const after = progressOf(totals.get(String(req.userId)) ?? 0, me[0]?.prestige ?? 0, me[0]?.xp_offset ?? 0);
+    // Prestige pris après la partie : son XP est déjà dans l'ancien cycle, le niveau n'a pas bougé depuis.
+    const before = after.xp >= gained ? levelOf(after.xp - gained) : after;
     return {
       day,
       score: a.score,
       correct: a.correct,
       /** Questions déjà signalées par le joueur (rangs dans le tirage). */
       reported: rep.map((r) => r.idx),
+      xp: {
+        total: gained,
+        parts,
+        before: { level: before.level, levelXp: before.levelXp, levelNeed: before.levelNeed },
+        after
+      },
       items: quiz.map((q, i) => ({
         q: q.q,
         choices: q.choices,

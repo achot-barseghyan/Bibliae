@@ -59,7 +59,14 @@ d'envoi configuré (SPF, DKIM), sinon les messages finissent en indésirables.
 - Une partie par compte et par jour. Le serveur sert les questions une à une et chronomètre lui-même (20 s, plus 2 s de marge réseau) : les bonnes réponses ne quittent jamais le serveur avant la réponse du joueur.
 - Barème : 100 points par bonne réponse, plus jusqu'à 50 de bonus de vitesse, plus 20 à partir de 3 bonnes réponses d'affilée.
 - Classements : jour, 7 derniers jours, mois en cours, depuis toujours, sur les parties terminées. À score égal, le plus de bonnes réponses passe devant, puis le temps de réponse total le plus court.
-- Médaillon : modifiable une fois par jour (heure de Paris).
+- Progression : chaque quiz du jour terminé rapporte de l'expérience (XP) : 1 XP pour 10 points, 20 pour la partie
+  terminée, 5 par jour de série au-delà du premier (10 jours au plus, soit 50), 100 pour un 20 sur 20. Le mode Apprendre
+  n'en rapporte pas. L'XP n'est pas stockée : elle se recalcule sur les parties terminées (`src/progress.ts`), donc un
+  score corrigé après un signalement la corrige aussi. Le niveau N demande 100 + 20 × (N − 1) XP, jusqu'au niveau 50.
+- Médaillon : il dépend du niveau (10 médaillons, des niveaux 1, 5, 10… 40 et 50) et ne se choisit plus.
+- Prestige : au niveau 50, le joueur peut repartir au niveau 1 (`users.prestige` + 1, `users.xp_offset` = XP totale du
+  moment). Il garde un cadre autour du médaillon (argent, or, vitrail à partir du 3e) et la mention « Prestige N » au
+  classement. Score, série et classements ne changent pas.
 - Concours du mois : le 1er du classement du mois gagne le lot configuré pour ce mois (table `contests`). Sans concours actif, l'app garde le classement du mois mais n'affiche aucun lot.
 - Gagnant : une tâche (au démarrage, puis toutes les heures) désigne le 1er du mois écoulé à partir du 1er à 1 h (les parties lancées le dernier soir ont le temps de finir), une seule fois par mois (table `contest_winners`, lot recopié). Il reçoit l'e-mail « Tu as gagné » (`templates/winner.html`), puis une relance au bout de 7 jours sans adresse. Un e-mail qui échoue est retenté l'heure suivante.
 - Lot : le gagnant donne son adresse dans l'app (date limite affichée : fin du mois suivant), modifiable jusqu'à l'expédition. L'admin enregistre le numéro de suivi, ce qui envoie « Ton lot est en route » (`templates/winner-shipped.html`). Un compte supprimé garde la ligne du gagnant, sans adresse.
@@ -68,22 +75,22 @@ d'envoi configuré (SPF, DKIM), sinon les messages finissent en indésirables.
 
 | Méthode | Route | |
 |---|---|---|
-| POST | `/auth/signup` | `{ pseudo, email, password, avatar }` → `{ token, user }` |
+| POST | `/auth/signup` | `{ pseudo, email, password }` → `{ token, user }` |
 | POST | `/auth/login` | `{ email, password }` → `{ token, user }` |
 | POST | `/auth/verify/send` | (re)envoie le code à 6 chiffres (1 par minute) |
 | POST | `/auth/verify` | `{ code }` → confirme l'adresse e-mail |
 | POST | `/auth/password/forgot` | `{ email }` → `{ sent, retryIn, from }`, même réponse qu'un compte existe ou non |
 | POST | `/auth/password/check` | `{ token }` → `{ email }` si le lien est encore valable (sinon 400 `reset_expired`) |
 | POST | `/auth/password/reset` | `{ token, password }` → `{ email }` ; le lien ne sert qu'une fois |
-| GET | `/me` | compte connecté (avec `email`, `emailVerified`) |
+| GET | `/me` | compte connecté (avec `email`, `emailVerified`, `progress` : `{ prestige, xp, level, levelXp, levelNeed }`) |
 | DELETE | `/me` | suppression du compte et de ses parties |
 | GET | `/quiz/today` | état du jour : partie, série, joueurs, temps restant |
 | POST | `/quiz/today/next` | sert la question en cours (lance son chrono) |
 | POST | `/quiz/today/answer` | `{ index, pick }` (`pick = -1` : temps écoulé) ; question ouverte : `{ index, pick: 0, text }` |
-| GET | `/quiz/today/review` | correction, une fois le quiz terminé |
+| GET | `/quiz/today/review` | correction, une fois le quiz terminé, avec l'XP gagnée (`xp` : détail, niveau avant et après) |
 | POST | `/quiz/report` | `{ day, index, reason, note }` : signale une erreur sur une question déjà répondue (aujourd'hui ou hier), une fois par question |
-| POST | `/me/avatar` | `{ avatar }` : change le médaillon (une fois par jour) |
-| GET | `/leaderboard?period=day\|week\|month\|all` | top 30 et position du joueur |
+| POST | `/me/prestige` | au niveau 50 : repart au niveau 1 avec un prestige de plus (sinon 409 `prestige_locked`) |
+| GET | `/leaderboard?period=day\|week\|month\|all` | top 30 et position du joueur, avec le niveau et le prestige de chacun |
 | GET | `/quiz/contest` | concours du mois en cours (ou `null`) et secondes restantes, prochain concours programmé (`next`, `nextStartsIn`) |
 | GET | `/quiz/contest/:mois/image` | photo du lot |
 | GET | `/quiz/win` | lot gagné ces 3 derniers mois (ou `null`) : statut, adresse, suivi |

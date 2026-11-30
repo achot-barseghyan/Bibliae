@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { QuizReview, ReportReason } from '../../services/quizApi';
+import type { QuizReview, QuizXpGain, ReportReason } from '../../services/quizApi';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { fmt, openPhrase } from './quizFormat';
-import { QuizStars } from './quizShared';
+import { Medallion, QuizStars } from './quizShared';
+import { levelRatio, rankOf } from './quizLevels';
 import QuizReportSheet from './QuizReportSheet';
 import { parseQuizRef } from './quizRef';
 
@@ -24,6 +25,77 @@ function verdictFor(correct: number): string {
   if (correct >= 10) return 'Bien joué';
   if (correct >= 6) return 'Un bon début';
   return 'Chaque jour, on apprend';
+}
+
+const pct = (r: number) => `${Math.round(r * 100)}%`;
+
+const XP_LABELS = {
+  points: () => 'Points du quiz (1 XP pour 10 pts)',
+  finished: () => 'Quiz du jour terminé',
+  streak: (days?: number) => `Série de ${days ?? 0} jours`,
+  perfect: () => 'Sans faute'
+};
+
+/** Expérience gagnée : barre du niveau, détail du barème, niveau ou médaillon gagné. */
+function XpCard({ xp }: { xp: QuizXpGain }) {
+  const { before, after } = xp;
+  const levelUp = after.level > before.level;
+  const rank = rankOf(after.level);
+  const newRank = rank !== rankOf(before.level);
+  return (
+    <div className="qz-xp qz-in" style={{ animationDelay: '1000ms' }}>
+      <div className="qz-xp-top">
+        <Medallion level={after.level} prestige={after.prestige} size={54} className="qz-xp-medal" />
+        <div className="qz-xp-main">
+          <p className="qz-xp-line">
+            <span className="qz-xp-gain qz-tabular">+{xp.total} XP</span>
+            <span className="qz-xp-level">Niv. {after.level}</span>
+          </p>
+          <div
+            className="qz-xp-track"
+            role="progressbar"
+            aria-label={`Expérience du niveau ${after.level}`}
+            aria-valuemin={0}
+            aria-valuemax={after.levelNeed || 1}
+            aria-valuenow={after.levelNeed ? after.levelXp : 1}
+          >
+            <span
+              style={
+                {
+                  '--from': levelUp ? '0%' : pct(levelRatio(before)),
+                  width: pct(levelRatio(after))
+                } as React.CSSProperties
+              }
+            />
+          </div>
+          <p className="qz-xp-left">
+            {after.levelNeed
+              ? `Encore ${fmt(after.levelNeed - after.levelXp)} XP pour le niveau ${after.level + 1}`
+              : 'Niveau maximum'}
+          </p>
+        </div>
+      </div>
+      <ul className="qz-xp-parts">
+        {xp.parts.map((p) => (
+          <li key={p.key}>
+            <span>{XP_LABELS[p.key](p.days)}</span>
+            <span className="qz-xp-part-value qz-tabular">+{p.xp}</span>
+          </li>
+        ))}
+      </ul>
+      {levelUp && (
+        <div className="qz-xp-up">
+          {newRank && <img src={rank.src} alt="" width={48} height={48} draggable={false} />}
+          <span>
+            <span className="qz-xp-up-kicker">{newRank ? 'Nouveau médaillon' : 'Niveau supérieur'}</span>
+            <span className="qz-xp-up-text">
+              {newRank ? `${rank.name} · niveau ${after.level}` : `Tu passes au niveau ${after.level}`}
+            </span>
+          </span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Rosace de résultat (un pétale par question), score et correction. */
@@ -84,6 +156,7 @@ const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub, report
           {review.correct} bonne{review.correct > 1 ? 's' : ''} réponse{review.correct > 1 ? 's' : ''} sur {n} · {rankLabel}
         </p>
       </div>
+      {review.xp && <XpCard xp={review.xp} />}
       <div className="qz-result-actions qz-in" style={{ animationDelay: '1100ms' }}>
         <button type="button" className="qz-btn qz-btn--gold" onClick={onBoard}>
           Classement

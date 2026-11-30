@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { AVATARS } from './quizFormat';
+import { RANKS } from './quizLevels';
 
 export interface AuthForm {
   pseudo: string;
   email: string;
   password: string;
-  avatar: number;
 }
 
 interface Props {
@@ -22,9 +21,9 @@ interface Props {
   onForgot?: (email: string) => void;
 }
 
-/** Inscription (pseudo, médaillon, e-mail, mot de passe) ou connexion. */
+/** Inscription (pseudo, e-mail, mot de passe) ou connexion. */
 const QuizAuth: React.FC<Props> = ({ mode, initialEmail = '', busy, error, onSubmit, onBack, onSwap, onClearError, onForgot }) => {
-  const [form, setForm] = useState<AuthForm>({ pseudo: '', email: initialEmail, password: '', avatar: 0 });
+  const [form, setForm] = useState<AuthForm>({ pseudo: '', email: initialEmail, password: '' });
   const [showPw, setShowPw] = useState(false);
   const signup = mode === 'signup';
   const set = (patch: Partial<AuthForm>) => {
@@ -60,23 +59,13 @@ const QuizAuth: React.FC<Props> = ({ mode, initialEmail = '', busy, error, onSub
       >
         {signup && (
           <>
-            <fieldset className="qz-field">
-              <legend className="qz-label">Ton médaillon</legend>
-              <div className="qz-avatars">
-                {AVATARS.map((a, i) => (
-                  <button
-                    key={a.label}
-                    type="button"
-                    className={`qz-avatar-pick${i === form.avatar ? ' is-on' : ''}`}
-                    aria-label={a.label}
-                    aria-pressed={i === form.avatar}
-                    onClick={() => set({ avatar: i })}
-                  >
-                    <img src={a.src} alt="" draggable={false} />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <div className="qz-auth-start">
+              <img src={RANKS[0].src} alt="" width={48} height={48} draggable={false} />
+              <p>
+                Tu commences au <b>niveau 1</b> avec le médaillon de la Bible. Les {RANKS.length - 1} autres se gagnent
+                en jouant au quiz du jour.
+              </p>
+            </div>
             <div className="qz-field">
               <label className="qz-label" htmlFor="qz-pseudo">
                 Pseudo (visible dans le classement)

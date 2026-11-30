@@ -1,5 +1,5 @@
-import { memo } from 'react';
-import { avatarOf } from './quizFormat';
+import { memo, type CSSProperties } from 'react';
+import { FRAMES, frameOf, rankOf } from './quizLevels';
 
 const STARS = (() => {
   let seed = 11;
@@ -27,17 +27,37 @@ export const QuizStars = memo(function QuizStars({ height }: { height: number })
   );
 });
 
-export function Medallion({ avatar, size, ring = false }: { avatar: number; size: number; ring?: boolean }) {
-  const a = avatarOf(avatar);
+/**
+ * Médaillon d'un joueur : celui de son niveau, dans le cadre de son prestige
+ * (argent, or, puis vitrail qui tourne).
+ */
+export function Medallion({
+  level,
+  prestige = 0,
+  size,
+  glow = false,
+  className = ''
+}: {
+  level: number;
+  prestige?: number;
+  size: number;
+  /** Halo doré (le joueur connecté). */
+  glow?: boolean;
+  className?: string;
+}) {
+  const frame = frameOf(prestige);
+  const style = {
+    width: size,
+    height: size,
+    ...(frame ? { '--qz-frame': frame.ring, '--qz-frame-w': `${Math.max(2.5, Math.round(size * 0.07 * 2) / 2)}px` } : {})
+  } as CSSProperties;
   return (
-    <img
-      className={`qz-medallion${ring ? ' has-ring' : ''}`}
-      src={a.src}
-      width={size}
-      height={size}
-      alt=""
+    <span
+      className={`qz-medal${frame ? ' has-frame' : ''}${prestige >= FRAMES.length ? ' is-vitrail' : ''}${glow ? ' has-glow' : ''} ${className}`}
+      style={style}
       aria-hidden="true"
-      draggable={false}
-    />
+    >
+      <img src={rankOf(level).src} alt="" draggable={false} />
+    </span>
   );
 }

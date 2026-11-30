@@ -1,18 +1,10 @@
 import { useEffect, useState } from 'react';
 
-/** Médaillons en vitrail (public/assets/quiz/), dans l'ordre des numéros stockés côté serveur. */
-export const AVATARS = [
-  'Clés de saint Pierre',
-  'Parchemin scellé',
-  'Évangéliaire',
-  'Mitre et crosse',
-  'Colombe de l’Esprit',
-  'Sacré-Cœur',
-  'Cathédrale',
-  'Mains en prière'
-].map((label, i) => ({ label, src: `${import.meta.env.BASE_URL}assets/quiz/medaillon-${i}.webp` }));
-
-export const avatarOf = (i: number) => AVATARS[i] ?? AVATARS[0];
+/** Sceaux en vitrail des écrans du mot de passe (public/assets/quiz/). */
+export const SEALS = {
+  keys: `${import.meta.env.BASE_URL}assets/quiz/medaillon-0.webp`,
+  scroll: `${import.meta.env.BASE_URL}assets/quiz/medaillon-1.webp`
+};
 
 export const ROMAN = ['I', 'II', 'III', 'IV'];
 

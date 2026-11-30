@@ -6,14 +6,28 @@ import { QUIZ_API_URL } from '../config/quizApi';
 
 const TOKEN_KEY = 'bibliae.quiz.token';
 
+/** Niveau dans le cycle en cours (depuis le dernier prestige). */
+export interface QuizLevel {
+  level: number;
+  /** XP déjà gagnée dans le niveau. */
+  levelXp: number;
+  /** XP du niveau ; 0 au niveau maximum. */
+  levelNeed: number;
+}
+
+/** Progression du joueur : le médaillon dépend du niveau, le prestige ajoute un cadre. */
+export interface QuizProgress extends QuizLevel {
+  prestige: number;
+  /** XP depuis le dernier prestige. */
+  xp: number;
+}
+
 export interface QuizUser {
   id: number;
   pseudo: string;
-  avatar: number;
   email: string;
   emailVerified: boolean;
-  /** Médaillon déjà changé aujourd'hui : prochain changement après minuit (heure de Paris). */
-  avatarChangedToday: boolean;
+  progress: QuizProgress;
   /** Compte administrateur : accès à la page « Admin concours ». */
   isAdmin: boolean;
 }
@@ -70,12 +84,22 @@ export interface QuizAnswerResult {
   finished: boolean;
 }
 
+/** Expérience d'une partie : détail du barème et niveau avant / après. */
+export interface QuizXpGain {
+  total: number;
+  parts: { key: 'points' | 'finished' | 'streak' | 'perfect'; xp: number; days?: number }[];
+  before: QuizLevel;
+  after: QuizProgress;
+}
+
 export interface QuizReview {
   day: string;
   score: number;
   correct: number;
   /** Rangs des questions déjà signalées par le joueur. */
   reported?: number[];
+  /** Absent d'un serveur pas encore à jour. */
+  xp?: QuizXpGain;
   items: QuizReviewItem[];
 }
 
@@ -126,7 +150,9 @@ export type LeaderboardPeriod = 'day' | 'week' | 'month' | 'all';
 export interface LeaderboardEntry {
   rank: number;
   pseudo: string;
-  avatar: number;
+  /** Niveau (médaillon) et prestige (cadre) du joueur. */
+  level: number;
+  prestige: number;
   score: number;
   correct: number;
   played: number;
@@ -248,7 +274,6 @@ export async function signup(input: {
   pseudo: string;
   email: string;
   password: string;
-  avatar: number;
 }): Promise<{ user: QuizUser; codeSent: boolean }> {
   const res = await request<{ token: string; user: QuizUser; codeSent: boolean }>('POST', '/auth/signup', input);
   await saveToken(res.token);
@@ -300,9 +325,9 @@ export async function fetchMe(): Promise<QuizUser> {
   return (await request<{ user: QuizUser }>('GET', '/me')).user;
 }
 
-/** Change le médaillon du compte (une fois par jour). */
-export async function changeAvatar(avatar: number): Promise<QuizUser> {
-  return (await request<{ user: QuizUser }>('POST', '/me/avatar', { avatar })).user;
+/** Prestige : au niveau 50, repart au niveau 1 avec un cadre de plus. */
+export async function takePrestige(): Promise<QuizUser> {
+  return (await request<{ user: QuizUser }>('POST', '/me/prestige')).user;
 }
 
 export async function deleteAccount(): Promise<void> {

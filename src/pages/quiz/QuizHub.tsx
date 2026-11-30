@@ -1,12 +1,11 @@
-import { useState } from 'react';
 import type { LeaderboardEntry, QuizContest, QuizToday, QuizUser, QuizWin } from '../../services/quizApi';
 import { CloseIcon } from '../../components/nav/icons';
 import { ROMAN, fmt, monthOfLabel, ord } from './quizFormat';
 import { Medallion, QuizStars } from './quizShared';
-import QuizAvatarSheet from './QuizAvatarSheet';
 import QuizContestCard from './QuizContestCard';
 import QuizLearnCard from './QuizLearnCard';
 import type { LearnLevel } from './quizLearn';
+import { levelRatio, rankOf, roman } from './quizLevels';
 
 const MEDAL_INK = ['#B5892E', '#6F7686', '#A2643A'];
 
@@ -40,7 +39,8 @@ interface Props {
   onAdmin: () => void;
   onLogout: () => void;
   onDeleteAccount: () => void;
-  onChangeAvatar: (avatar: number) => Promise<void>;
+  /** Écran Progression (niveau, médaillons, prestige). */
+  onProgress: () => void;
   onClose: () => void;
   /** Onglet affiché : quiz du jour (classé) ou Apprendre (sans classement). */
   tab: HubTab;
@@ -74,7 +74,7 @@ const QuizHub: React.FC<Props> = ({
   onAdmin,
   onLogout,
   onDeleteAccount,
-  onChangeAvatar,
+  onProgress,
   onClose,
   tab,
   onTab,
@@ -83,13 +83,14 @@ const QuizHub: React.FC<Props> = ({
   onThemes,
   onCarnet
 }) => {
-  const [avatarSheet, setAvatarSheet] = useState(false);
   const { attempt, streak } = today;
   const played = attempt.status === 'finished';
   const inProgress = attempt.status === 'in_progress';
   const streakLabel =
     streak > 1 ? `Série de ${streak} jours` : streak === 1 ? '1 jour de série' : "Commence ta série aujourd'hui";
   const players = today.players;
+  const { progress } = user;
+  const chip = `${progress.prestige ? `${roman(progress.prestige)}·` : ''}${progress.level}`;
 
   return (
     <div className="qz-screen qz-hub">
@@ -103,18 +104,22 @@ const QuizHub: React.FC<Props> = ({
             <button
               type="button"
               className="qz-hub-avatar"
-              aria-label="Changer de médaillon"
-              aria-haspopup="dialog"
-              onClick={() => setAvatarSheet(true)}
+              aria-label={`Voir ma progression : niveau ${progress.level}`}
+              onClick={onProgress}
             >
-              <Medallion avatar={user.avatar} size={40} ring />
-              <span className={`qz-hub-avatar-badge${user.avatarChangedToday ? '' : ' is-live'}`} aria-hidden="true">
-                ↻
+              <Medallion level={progress.level} prestige={progress.prestige} size={50} glow />
+              <span className="qz-hub-level" aria-hidden="true">
+                {chip}
               </span>
             </button>
-            <span>
+            <span className="qz-hub-who">
               <span className="qz-hub-pseudo">{user.pseudo}</span>
-              <span className="qz-hub-streak">{streakLabel}</span>
+              <span className="qz-hub-streak">
+                {rankOf(progress.level).name} · {streakLabel}
+              </span>
+              <span className="qz-hub-xp" aria-hidden="true">
+                <span style={{ width: `${Math.round(levelRatio(progress) * 100)}%` }} />
+              </span>
             </span>
           </div>
           <button type="button" className="qz-pill" onClick={onLogout}>
@@ -319,7 +324,7 @@ const QuizHub: React.FC<Props> = ({
                     <span className="qz-top-rank" style={{ color: MEDAL_INK[p.rank - 1] ?? MEDAL_INK[2] }}>
                       {ROMAN[p.rank - 1] ?? p.rank}
                     </span>
-                    <Medallion avatar={p.avatar} size={34} />
+                    <Medallion level={p.level} prestige={p.prestige} size={34} />
                     <span className="qz-top-pseudo">
                       {p.pseudo}
                       {p.me ? ' (toi)' : ''}
@@ -342,18 +347,6 @@ const QuizHub: React.FC<Props> = ({
           Supprimer mon compte
         </button>
       </div>
-      {avatarSheet && (
-        <QuizAvatarSheet
-          current={user.avatar}
-          locked={user.avatarChangedToday}
-          countdown={countdown}
-          onConfirm={async (avatar) => {
-            await onChangeAvatar(avatar);
-            setAvatarSheet(false);
-          }}
-          onClose={() => setAvatarSheet(false)}
-        />
-      )}
     </div>
   );
 };
