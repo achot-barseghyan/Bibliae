@@ -110,6 +110,20 @@
   white-space: nowrap;
 }
 
+.favoris-row-excerpt {
+  font-family: var(--font-eb-garamond);
+  font-style: italic;
+  font-size: var(--taille-valeur);
+  line-height: 1.4;
+  color: var(--encre-60);
+  margin: 4px 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
 .favoris-row-subtitle {
   font-family: var(--font-eb-garamond);
   font-size: var(--taille-valeur);

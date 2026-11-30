@@ -22,6 +22,8 @@ interface VerseBlockProps {
   onOpenNote: (note: VerseNote) => void;
   /** Verset du passage visé par un lien (« ?v=26-38 »), mis en valeur. */
   isFocused?: boolean;
+  /** Verset mis en favori (seul ou dans un passage) : signet doré après le numéro. */
+  isFavorite?: boolean;
   /** Notes en carte dépliée (extrait, date, « Lire la note ») plutôt qu'en bandeau d'une ligne. */
   notesExpanded?: boolean;
 }
@@ -104,6 +106,7 @@ const VerseBlock: React.FC<VerseBlockProps> = ({
   notes,
   onOpenNote,
   isFocused = false,
+  isFavorite = false,
   notesExpanded = false
 }) => {
   // Noms des figures bibliques, cliquables vers leur fiche.
@@ -139,6 +142,18 @@ const VerseBlock: React.FC<VerseBlockProps> = ({
         >
           {verseNumber}
         </span>
+        {isFavorite && (
+          <svg
+            className="verse-favorite-mark"
+            width="8"
+            height="11"
+            viewBox="0 0 8 11"
+            role="img"
+            aria-label="Favori"
+          >
+            <path d="M0.5 0.5h7v10L4 8 0.5 10.5z" fill="currentColor" />
+          </svg>
+        )}
         {segments.map((segment) => {
           const className = [
             segment.highlight ? `vw-hl vw-hl--${segment.highlight}` : '',

@@ -12,7 +12,14 @@ import {
 import { BookmarkIcon } from '../components/nav/icons';
 import WorldButton from '../components/nav/WorldButton';
 import { tapHaptic } from '../utils/haptics';
+import { parseVerseBookmark } from '../services/bookmarkResolver';
+import FavoriteVerseExcerpt from './favoris/FavoriteVerseExcerpt';
 import './Favoris.css';
+
+const VerseExcerptFor: React.FC<{ bookmarkKey: string }> = ({ bookmarkKey }) => {
+  const refData = parseVerseBookmark(bookmarkKey.slice('verse:'.length));
+  return refData ? <FavoriteVerseExcerpt refData={refData} /> : null;
+};
 
 const Favoris: React.FC = () => {
   const navigate = useNavigate();
@@ -93,6 +100,7 @@ const Favoris: React.FC = () => {
                     <div className="favoris-row-text">
                       <p className="favoris-row-title">{item.title}</p>
                       {item.subtitle && <p className="favoris-row-subtitle">{item.subtitle}</p>}
+                      {item.type === 'verse' && <VerseExcerptFor bookmarkKey={item.key} />}
                     </div>
                     <button
                       type="button"

@@ -11,6 +11,8 @@ import { useAccessibility } from '../../hooks/useAccessibility';
 import { useAnnotations } from '../../hooks/useAnnotations';
 import { useReadingProgress } from '../../hooks/useReadingProgress';
 import { useWordSelection } from '../../hooks/useWordSelection';
+import { useBookmarks } from '../../hooks/useBookmarks';
+import { parseVerseBookmark, verseBookmarkKey } from '../../services/bookmarkResolver';
 import { setPlanRefRead, type Annotation, type HighlightColor } from '../../services/appDataStore';
 import { getPlanDay } from '../../data/readingPlan';
 import {
@@ -165,6 +167,7 @@ const BibleChapter: React.FC = () => {
   const { verses, isLoading: areVersesLoading } = useChapterVerses(bookId, chapterNumber);
   const { settings } = useAccessibility();
   const { annotations, updateNote } = useAnnotations();
+  const { bookmarks, isBookmarked, toggle: toggleBookmark } = useBookmarks();
   const { parcours, activeParcours, positionFor, savePosition, markRead, unmarkRead, isRead, forParcours } =
     useReadingProgress();
   const reduceMotion = useBibleReducedMotion();
@@ -218,6 +221,18 @@ const BibleChapter: React.FC = () => {
     }
     return map;
   }, [annotations, sourceId]);
+
+  // Versets de ce chapitre couverts par un favori (verset seul ou passage).
+  const favoriteVerses = useMemo(() => {
+    const set = new Set<number>();
+    for (const key of bookmarks) {
+      if (!key.startsWith('verse:')) continue;
+      const ref = parseVerseBookmark(key.slice('verse:'.length));
+      if (!ref || ref.bookId !== bookId || ref.chapter !== chapterNumber) continue;
+      for (let v = ref.verseStart; v <= ref.verseEnd; v++) set.add(v);
+    }
+    return set;
+  }, [bookmarks, bookId, chapterNumber]);
 
   const verseNotes = useMemo(() => groupChapterNotes(annotations, sourceId), [annotations, sourceId]);
   const notesByLastVerse = useMemo(() => {
@@ -516,6 +531,18 @@ const BibleChapter: React.FC = () => {
   // La gomme ne touche qu'au style : une note se supprime depuis sa feuille.
   const canErase = selectedWordStyles.some((w) => w.highlight !== null || w.underline);
 
+  // Favori au niveau du verset : une sélection partielle retient les versets entiers.
+  const selectionBookmarkKey =
+    selectedRanges.length > 0
+      ? verseBookmarkKey(
+          bookId,
+          chapterNumber,
+          selectedRanges[0].verse,
+          selectedRanges[selectedRanges.length - 1].verse
+        )
+      : null;
+  const isSelectionFavorite = selectionBookmarkKey !== null && isBookmarked(selectionBookmarkKey);
+
   const applyStyle = (op: StyleOp) => {
     applyVerseStyle(sourceId, selectedRanges, op, textOf);
     tapHaptic();
@@ -723,6 +750,7 @@ const BibleChapter: React.FC = () => {
                   notes={notesByLastVerse.get(verse.number) ?? NO_NOTES}
                   onOpenNote={openExistingNote}
                   isFocused={!!focusRange && verse.number >= focusRange.from && verse.number <= focusRange.to}
+                  isFavorite={favoriteVerses.has(verse.number)}
                   notesExpanded={areNotesExpanded}
                 />
               ))}
@@ -857,10 +885,16 @@ const BibleChapter: React.FC = () => {
               activeColor={activeColor}
               isUnderlined={isUnderlined}
               canErase={canErase}
+              isFavorite={isSelectionFavorite}
               reduceMotion={settings.reduceMotion}
               onPickColor={(color) => applyStyle({ kind: 'color', color })}
               onToggleUnderline={() => applyStyle({ kind: 'underline', on: !isUnderlined })}
               onNote={openNoteForSelection}
+              onToggleFavorite={() => {
+                if (!selectionBookmarkKey) return;
+                toggleBookmark(selectionBookmarkKey);
+                tapHaptic();
+              }}
               onErase={() => applyStyle({ kind: 'erase' })}
               onCopy={() => {
                 copyText(citation());

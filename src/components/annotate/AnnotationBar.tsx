@@ -12,10 +12,13 @@ interface AnnotationBarProps {
   activeColor: HighlightColor | null;
   isUnderlined: boolean;
   canErase: boolean;
+  /** Les versets sélectionnés sont déjà dans les favoris. */
+  isFavorite: boolean;
   reduceMotion: boolean;
   onPickColor: (color: HighlightColor) => void;
   onToggleUnderline: () => void;
   onNote: () => void;
+  onToggleFavorite: () => void;
   onErase: () => void;
   onCopy: () => void;
   onShare: () => void;
@@ -32,10 +35,12 @@ const AnnotationBar: React.FC<AnnotationBarProps> = ({
   activeColor,
   isUnderlined,
   canErase,
+  isFavorite,
   reduceMotion,
   onPickColor,
   onToggleUnderline,
   onNote,
+  onToggleFavorite,
   onErase,
   onCopy,
   onShare,
@@ -109,6 +114,23 @@ const AnnotationBar: React.FC<AnnotationBarProps> = ({
             <path d="M6.5 1v13M9.5 1v13M4.6 1h5.9" stroke="#F0D58E" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
           Note
+        </button>
+        <button
+          type="button"
+          className={`annot-bar-action${isFavorite ? ' is-active' : ''}`}
+          onClick={onToggleFavorite}
+          aria-pressed={isFavorite}
+        >
+          <svg width="11" height="14" viewBox="0 0 11 14" fill="none" aria-hidden="true">
+            <path
+              d="M1 1.5h9v11L5.5 9.5 1 12.5z"
+              stroke="#F0D58E"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+              fill={isFavorite ? '#F0D58E' : 'none'}
+            />
+          </svg>
+          Favori
         </button>
         <button type="button" className="annot-bar-action" onClick={onShare}>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">

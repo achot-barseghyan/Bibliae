@@ -36,6 +36,16 @@
   text-underline-offset: 3px;
 }
 
+/* Signet du verset mis en favori, juste après son numéro. */
+.verse-favorite-mark {
+  display: inline-block;
+  width: calc(8px * var(--a11y-scale, 1));
+  height: calc(11px * var(--a11y-scale, 1));
+  margin: 0 5px 0 -1px;
+  vertical-align: baseline;
+  color: var(--bible-gold);
+}
+
 /* Couleurs de surlignage à ~75 % d'opacité (hex + C0), fond continu sur les
    espaces d'un même passage, sans arrondi. */
 .vw-hl {

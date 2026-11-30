@@ -118,8 +118,13 @@
 .annot-bar-actions {
   margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+}
+
+.annot-bar-action.is-active {
+  background: rgba(240, 213, 142, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(240, 213, 142, 0.6);
 }
 
 .annot-bar-action {

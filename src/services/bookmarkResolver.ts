@@ -26,18 +26,47 @@ export interface ResolvedBookmark {
   path?: string;
 }
 
+/** Clé d'un passage : « verse:<livre>-<chapitre>-<début> » ou, pour plusieurs
+ * versets, « verse:<livre>-<chapitre>-<début>-<fin> ». */
+export function verseBookmarkKey(bookId: string, chapter: number, verseStart: number, verseEnd = verseStart): string {
+  const base = `verse:${bookId}-${chapter}-${verseStart}`;
+  return verseEnd > verseStart ? `${base}-${verseEnd}` : base;
+}
+
+export interface VerseBookmarkRef {
+  bookId: string;
+  chapter: number;
+  verseStart: number;
+  verseEnd: number;
+}
+
+/** Relit une clé de passage (partie après « verse: »). */
+export function parseVerseBookmark(rest: string): VerseBookmarkRef | null {
+  const match = /^([^-]+)-(\d+)-(\d+)(?:-(\d+))?$/.exec(rest);
+  if (!match) return null;
+  const verseStart = Number(match[3]);
+  return {
+    bookId: match[1],
+    chapter: Number(match[2]),
+    verseStart,
+    verseEnd: Math.max(verseStart, Number(match[4] ?? verseStart))
+  };
+}
+
 function resolveVerse(key: string, rest: string): ResolvedBookmark {
-  const [bookId, chapter, verseStart] = rest.split('-');
-  const book = getBook(bookId);
-  if (!book || !chapter || !verseStart) {
+  const ref = parseVerseBookmark(rest);
+  const book = ref ? getBook(ref.bookId) : undefined;
+  if (!ref || !book) {
     return { key, type: 'unknown', title: key, subtitle: 'Ce favori ne peut plus être retrouvé' };
   }
+  const isRange = ref.verseEnd > ref.verseStart;
+  const verses = isRange ? `${ref.verseStart}-${ref.verseEnd}` : `${ref.verseStart}`;
   return {
     key,
     type: 'verse',
-    title: `${book.name} ${chapter}, ${verseStart}`,
-    subtitle: 'Verset',
-    path: `/bible/${bookId}/${chapter}`
+    title: `${book.name} ${ref.chapter}, ${verses}`,
+    subtitle: isRange ? 'Passage' : 'Verset',
+    path: `/bible/${ref.bookId}/${ref.chapter}?v=${verses}`
   };
 }
 
