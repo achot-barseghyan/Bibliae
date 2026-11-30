@@ -104,27 +104,6 @@ const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
       )}
 
       <div className="qz-prog-head">
-        <p className="qz-kicker qz-kicker--or">Prestige</p>
-        <h2 className="qz-h3">{prestige ? `${prestigeName(prestige)} obtenu` : `Au niveau ${MAX_LEVEL}, repars au niveau 1`}</h2>
-      </div>
-      <ul className="qz-prog-card qz-prog-frames">
-        {FRAMES.map((f, i) => {
-          const got = prestige >= i + 1;
-          const tag = got ? (i === currentFrame ? 'Actuel' : 'Obtenu') : i === prestige ? 'Prochain' : 'Verrouillé';
-          return (
-            <li key={f.of} className={`qz-prog-frame-tile${got ? ' is-got' : ''}`}>
-              <Medallion level={MAX_LEVEL} prestige={i + 1} size={76} />
-              <span className="qz-prog-tile-name">{prestigeName(i + 1)}</span>
-              <span className="qz-prog-tile-desc">Cadre {f.of}</span>
-              <span className={`qz-prog-tag is-${got ? (tag === 'Actuel' ? 'current' : 'got') : i === prestige ? 'next' : 'locked'}`}>
-                {tag}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="qz-prog-head">
         <p className="qz-kicker qz-kicker--or">Les médaillons</p>
         <h2 className="qz-h3">
           {owned} sur {RANKS.length} obtenus
@@ -155,6 +134,27 @@ const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
               <span className="qz-prog-tile-name">{r.name}</span>
               <span className={`qz-prog-tag is-${current ? 'current' : got ? 'got' : 'locked'}`}>
                 {current ? 'Actuel' : `Niveau ${r.level}`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="qz-prog-head">
+        <p className="qz-kicker qz-kicker--or">Prestige</p>
+        <h2 className="qz-h3">{prestige ? `${prestigeName(prestige)} obtenu` : `Au niveau ${MAX_LEVEL}, repars au niveau 1`}</h2>
+      </div>
+      <ul className="qz-prog-card qz-prog-frames">
+        {FRAMES.map((f, i) => {
+          const got = prestige >= i + 1;
+          const tag = got ? (i === currentFrame ? 'Actuel' : 'Obtenu') : i === prestige ? 'Prochain' : 'Verrouillé';
+          return (
+            <li key={f.of} className={`qz-prog-frame-tile${got ? ' is-got' : ''}`}>
+              <Medallion level={MAX_LEVEL} prestige={i + 1} size={76} />
+              <span className="qz-prog-tile-name">{prestigeName(i + 1)}</span>
+              <span className="qz-prog-tile-desc">Cadre {f.of}</span>
+              <span className={`qz-prog-tag is-${got ? (tag === 'Actuel' ? 'current' : 'got') : i === prestige ? 'next' : 'locked'}`}>
+                {tag}
               </span>
             </li>
           );
