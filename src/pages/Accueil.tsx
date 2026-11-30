@@ -44,6 +44,9 @@ const LITURGICAL_COLORS: Record<string, { color: string; stripe: string; label: 
   noir: { color: '#23201A', stripe: '#3A352C', label: 'noir' }
 };
 
+/** Médaillons illustrés des tuiles « Parcourir », dans public/assets/accueil/. */
+const tileIcon = (name: string) => `${import.meta.env.BASE_URL}assets/accueil/${name}.webp`;
+
 const RING_CIRCUMFERENCE = 194.8;
 const NARROW_NBSP = String.fromCharCode(0x202f);
 
@@ -196,10 +199,10 @@ const Accueil: React.FC = () => {
   const feastLine = feast ? [feast.commemorationLine, gospel?.ref].filter(Boolean).join(' · ') : '';
 
   const tiles = [
-    { label: 'Compendium', count: figures.length, rest: ' fiches', icon: '✦', glyph: 'C', path: '/compendium/figures', dark: true },
-    { label: 'La Bible', count: BOOKS.length, rest: ' livres', icon: <LatinCrossIcon size={17} />, glyph: 'B', path: '/bible' },
-    { label: 'Le Rosaire', count: MYSTERY_ORDER.length * 5, rest: ' mystères', icon: '✿', glyph: 'R', path: '/rosaire' },
-    { label: 'Prier', count: 0, rest: 'Prières et saints', icon: '❧', glyph: 'P', path: '/prier' }
+    { label: 'Compendium', count: figures.length, rest: ' fiches', icon: tileIcon('compendium'), glyph: 'C', path: '/compendium/figures', dark: true },
+    { label: 'La Bible', count: BOOKS.length, rest: ' livres', icon: tileIcon('bible'), glyph: 'B', path: '/bible' },
+    { label: 'Le Rosaire', count: MYSTERY_ORDER.length * 5, rest: ' mystères', icon: tileIcon('rosaire'), glyph: 'R', path: '/rosaire' },
+    { label: 'Prier', count: 0, rest: 'Prières et saints', icon: tileIcon('prier'), glyph: 'P', path: '/prier' }
   ];
 
   const aboutWords = useMemo(() => hero.bibliaeText.slice(1).split(' '), [hero.bibliaeText]);
@@ -603,9 +606,7 @@ const Accueil: React.FC = () => {
                   <span className="browse-tile-glyph" aria-hidden="true">
                     {t.glyph}
                   </span>
-                  <span className="browse-tile-icon" aria-hidden="true">
-                    {t.icon}
-                  </span>
+                  <img className="browse-tile-icon" src={t.icon} alt="" aria-hidden="true" decoding="async" />
                   <span className="browse-tile-label">{t.label}</span>
                   <span className="browse-tile-meta">
                     {t.count > 0 && <span data-count={t.count}>{reduced ? formatCount(t.count) : '0'}</span>}

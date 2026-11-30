@@ -678,25 +678,26 @@
   -webkit-text-stroke-color: rgba(240, 213, 142, 0.5);
 }
 
+/* Médaillon illustré en arche (image détourée, fond transparent). */
 .browse-tile-icon {
   position: absolute;
   left: 16px;
-  top: 16px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(107, 30, 35, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-cormorant);
-  font-size: 17px;
-  color: var(--color-oxblood);
+  top: 14px;
+  height: 60px;
+  width: auto;
+  filter: drop-shadow(0 4px 6px rgba(35, 32, 26, 0.18));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Le grand arrondi en haut à gauche de la première tuile rognerait l'arche. */
+.browse-tile--0 .browse-tile-icon {
+  left: 30px;
+  top: 22px;
 }
 
 .browse-tile.is-dark .browse-tile-icon {
-  background: rgba(240, 213, 142, 0.18);
-  color: var(--accueil-or-clair);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
 .browse-tile-label {
