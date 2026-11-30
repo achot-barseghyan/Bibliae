@@ -25,6 +25,7 @@ interface Props {
 /** Inscription (pseudo, médaillon, e-mail, mot de passe) ou connexion. */
 const QuizAuth: React.FC<Props> = ({ mode, initialEmail = '', busy, error, onSubmit, onBack, onSwap, onClearError, onForgot }) => {
   const [form, setForm] = useState<AuthForm>({ pseudo: '', email: initialEmail, password: '', avatar: 0 });
+  const [showPw, setShowPw] = useState(false);
   const signup = mode === 'signup';
   const set = (patch: Partial<AuthForm>) => {
     setForm((f) => ({ ...f, ...patch }));
@@ -112,15 +113,29 @@ const QuizAuth: React.FC<Props> = ({ mode, initialEmail = '', busy, error, onSub
           <label className="qz-label" htmlFor="qz-pass">
             Mot de passe
           </label>
-          <input
-            id="qz-pass"
-            className="qz-input"
-            type="password"
-            value={form.password}
-            placeholder="8 caractères minimum"
-            autoComplete={signup ? 'new-password' : 'current-password'}
-            onChange={(e) => set({ password: e.target.value })}
-          />
+          <div className="qz-pw-wrap">
+            <input
+              id="qz-pass"
+              className="qz-input qz-pw-input"
+              type={showPw ? 'text' : 'password'}
+              value={form.password}
+              placeholder="8 caractères minimum"
+              autoComplete={signup ? 'new-password' : 'current-password'}
+              onChange={(e) => set({ password: e.target.value })}
+            />
+            <button
+              type="button"
+              className="qz-pw-toggle"
+              aria-pressed={showPw}
+              aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              // Garde le focus (et le clavier) dans le champ.
+              onPointerDown={(e) => e.preventDefault()}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setShowPw((v) => !v)}
+            >
+              {showPw ? 'Masquer' : 'Afficher'}
+            </button>
+          </div>
           {!signup && onForgot && (
             <div className="qz-forgot">
               <button type="button" className="qz-forgot-link" onClick={() => onForgot(form.email.trim())}>

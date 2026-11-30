@@ -213,6 +213,9 @@ const QuizPassword: React.FC<Props> = (p) => {
                   className="qz-pw-toggle"
                   aria-pressed={showPw}
                   aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  // Garde le focus (et le clavier) dans le champ.
+                  onPointerDown={(e) => e.preventDefault()}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setShowPw((v) => !v)}
                 >
                   {showPw ? 'Masquer' : 'Afficher'}

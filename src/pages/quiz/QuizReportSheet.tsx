@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSheetDrag } from '../../hooks/useSheetDrag';
 import { REPORT_REASON_LABELS, reportReasonsFor, type ReportReason } from '../../services/quizApi';
 
 const MAX_NOTE = 300;
@@ -23,19 +24,25 @@ const QuizReportSheet: React.FC<Props> = ({ question, expected, mine, open, onSe
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const sheetRef = useRef<HTMLDivElement>(null);
+  // Les parents passent un onClose recréé à chaque rendu (QuizPlay se re-rend avec le chrono) :
+  // l'effet de focus ci-dessous ne doit tourner qu'à l'ouverture, sinon il reprend le focus
+  // au champ « Précisions » et le clavier se referme aussitôt.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useSheetDrag(sheetRef, onClose);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     sheetRef.current?.querySelector<HTMLElement>('.qz-report-reason')?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       previous?.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     if (sent) sheetRef.current?.querySelector<HTMLElement>('.qz-report-close')?.focus({ preventScroll: true });

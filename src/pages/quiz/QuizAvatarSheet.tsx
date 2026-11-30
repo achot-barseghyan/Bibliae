@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSheetDrag } from '../../hooks/useSheetDrag';
 import { AVATARS } from './quizFormat';
 import { Medallion } from './quizShared';
 
@@ -20,19 +21,24 @@ const QuizAvatarSheet: React.FC<Props> = ({ current, locked, countdown, onConfir
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const sheetRef = useRef<HTMLDivElement>(null);
+  // onClose change à chaque rendu (le compte à rebours se rafraîchit chaque seconde) :
+  // l'effet de focus ne tourne qu'à l'ouverture.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useSheetDrag(sheetRef, onClose);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     sheetRef.current?.querySelector<HTMLElement>('.qz-avsheet-pick.is-on, .qz-avsheet-close')?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       previous?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const shown = locked ? current : draft;
   const same = draft === current;
