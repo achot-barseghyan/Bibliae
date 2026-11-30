@@ -19,6 +19,10 @@ export interface PoolQuestion {
    * Absentes : on retombe sur des réponses d'autres questions de la même famille.
    */
   wrong?: string[];
+  /** Thème d'entraînement (gen, pat, moi, roi, pro, sag, apo) ; absent : hors thèmes. */
+  theme?: string;
+  /** Difficulté : 1 facile, 2 moyenne, 3 difficile. */
+  level?: number;
 }
 
 /** Question ouverte : un mot à taper dans une phrase à trou (data/open-questions.json). */
@@ -212,39 +216,92 @@ export function drawDailyQuiz(pool: PoolQuestion[], day: string, count = QUESTIO
     const j = i + Math.floor(r() * (idx.length - i));
     [idx[i], idx[j]] = [idx[j], idx[i]];
   }
-  return idx.slice(0, n).map((id) => {
-    const { q, a, ref, t, wrong } = pool[id];
-    if (t === 'V' || t === 'F') {
-      const good = t === 'V' ? 'Vrai' : 'Faux';
-      return { id, q, choices: ['Vrai', 'Faux'], good: t === 'V' ? 0 : 1, answer: a ? `${good}. ${a}` : good, ref };
-    }
-    const picks: string[] = [];
-    const seen = new Set([a.toLowerCase()]);
-    for (const w of wrong ?? []) {
-      const lc = w.trim().toLowerCase();
-      if (picks.length < 3 && lc && !seen.has(lc)) {
-        seen.add(lc);
-        picks.push(w.trim());
-      }
-    }
-    const loose = 'nwpab'.includes(t);
-    for (let tries = 0; picks.length < 3 && tries < 600; tries++) {
-      const c = pool[Math.floor(r() * pool.length)];
-      if (c.t !== t) continue;
-      const ratio = c.a.length / Math.max(a.length, 1);
-      if (tries < 400 && (ratio < (loose ? 0.25 : 0.45) || ratio > (loose ? 4 : 2.2))) continue;
-      const lc = c.a.toLowerCase();
-      if (seen.has(lc)) continue;
+  return idx.slice(0, n).map((id) => buildChoices(pool, id, r, 4));
+}
+
+/**
+ * Question à choix tirée de la banque : vrai / faux, ou la bonne réponse et
+ * `n - 1` mauvaises (celles rédigées pour la question d'abord, puis d'autres
+ * réponses de la même famille, de longueur comparable), mélangées.
+ */
+function buildChoices(pool: PoolQuestion[], id: number, r: () => number, n: number): DrawnQuestion {
+  const { q, a, ref, t, wrong } = pool[id];
+  if (t === 'V' || t === 'F') {
+    const good = t === 'V' ? 'Vrai' : 'Faux';
+    return { id, q, choices: ['Vrai', 'Faux'], good: t === 'V' ? 0 : 1, answer: a ? `${good}. ${a}` : good, ref };
+  }
+  const picks: string[] = [];
+  const seen = new Set([a.toLowerCase()]);
+  for (const w of wrong ?? []) {
+    const lc = w.trim().toLowerCase();
+    if (picks.length < n - 1 && lc && !seen.has(lc)) {
       seen.add(lc);
-      picks.push(c.a);
+      picks.push(w.trim());
     }
-    const choices = [a, ...picks];
-    for (let i = choices.length - 1; i > 0; i--) {
+  }
+  const loose = 'nwpab'.includes(t);
+  for (let tries = 0; picks.length < n - 1 && tries < 600; tries++) {
+    const c = pool[Math.floor(r() * pool.length)];
+    if (c.t !== t) continue;
+    const ratio = c.a.length / Math.max(a.length, 1);
+    if (tries < 400 && (ratio < (loose ? 0.25 : 0.45) || ratio > (loose ? 4 : 2.2))) continue;
+    const lc = c.a.toLowerCase();
+    if (seen.has(lc)) continue;
+    seen.add(lc);
+    picks.push(c.a);
+  }
+  const choices = [a, ...picks];
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  return { id, q, choices, good: choices.indexOf(a), answer: a, ref };
+}
+
+// --- Entraînement par thème (sans classement) --------------------------------
+
+/** Thèmes d'entraînement, dans l'ordre d'affichage. */
+export const PRACTICE_THEMES = ['gen', 'pat', 'moi', 'roi', 'pro', 'sag', 'apo'] as const;
+export type PracticeTheme = (typeof PRACTICE_THEMES)[number];
+
+/** Niveaux : nombre de propositions, chrono, et difficultés tirées par ordre de préférence. */
+export const PRACTICE_LEVELS = {
+  debutant: { choices: 3, time: 30, levels: [1, 2] },
+  fidele: { choices: 4, time: 20, levels: [2, 1, 3] },
+  erudit: { choices: 4, time: 12, levels: [3, 2] }
+} as const;
+export type PracticeLevel = keyof typeof PRACTICE_LEVELS;
+
+export const PRACTICE_SIZE = 10;
+
+export const isPracticeTheme = (v: unknown): v is PracticeTheme =>
+  typeof v === 'string' && (PRACTICE_THEMES as readonly string[]).includes(v);
+export const isPracticeLevel = (v: unknown): v is PracticeLevel =>
+  typeof v === 'string' && Object.hasOwn(PRACTICE_LEVELS, v);
+
+/**
+ * Séance d'entraînement : jusqu'à 10 questions du thème, prises d'abord dans
+ * les difficultés du niveau (dans l'ordre), puis mélangées. `seed` change à
+ * chaque séance.
+ */
+export function drawPractice(pool: PoolQuestion[], theme: PracticeTheme, level: PracticeLevel, seed: number): DrawnQuestion[] {
+  const r = rng(fnv(`entrainement|${theme}|${level}|${seed}`));
+  const L = PRACTICE_LEVELS[level];
+  const inTheme = pool.map((_, i) => i).filter((i) => pool[i].theme === theme);
+  const picked: number[] = [];
+  for (const d of L.levels) {
+    const group = inTheme.filter((i) => (pool[i].level ?? 2) === d);
+    for (let i = group.length - 1; i > 0; i--) {
       const j = Math.floor(r() * (i + 1));
-      [choices[i], choices[j]] = [choices[j], choices[i]];
+      [group[i], group[j]] = [group[j], group[i]];
     }
-    return { id, q, choices, good: choices.indexOf(a), answer: a, ref };
-  });
+    for (const i of group) if (picked.length < PRACTICE_SIZE) picked.push(i);
+  }
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [picked[i], picked[j]] = [picked[j], picked[i]];
+  }
+  return picked.map((id) => buildChoices(pool, id, r, L.choices));
 }
 
 /**

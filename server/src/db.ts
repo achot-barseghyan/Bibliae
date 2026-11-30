@@ -52,18 +52,20 @@ export async function syncQuestions(): Promise<number> {
   const pool = JSON.parse(await readFile(QUESTIONS_FILE, 'utf8')) as PoolQuestion[];
   const ids = pool.map((_, i) => i);
   await db.query(
-    `INSERT INTO questions (id, text, answer, ref, kind, wrong, active)
-     SELECT *, true FROM unnest($1::int[], $2::text[], $3::text[], $4::text[], $5::text[], $6::jsonb[])
+    `INSERT INTO questions (id, text, answer, ref, kind, wrong, theme, level, active)
+     SELECT *, true FROM unnest($1::int[], $2::text[], $3::text[], $4::text[], $5::text[], $6::jsonb[], $7::text[], $8::smallint[])
      ON CONFLICT (id) DO UPDATE
        SET text = EXCLUDED.text, answer = EXCLUDED.answer, ref = EXCLUDED.ref, kind = EXCLUDED.kind,
-           wrong = EXCLUDED.wrong, active = true`,
+           wrong = EXCLUDED.wrong, theme = EXCLUDED.theme, level = EXCLUDED.level, active = true`,
     [
       ids,
       pool.map((p) => p.q),
       pool.map((p) => p.a),
       pool.map((p) => p.ref),
       pool.map((p) => p.t),
-      pool.map((p) => JSON.stringify(p.wrong ?? []))
+      pool.map((p) => JSON.stringify(p.wrong ?? [])),
+      pool.map((p) => p.theme ?? ''),
+      pool.map((p) => ([1, 2, 3].includes(p.level ?? 0) ? p.level : 2))
     ]
   );
   await db.query('UPDATE questions SET active = false WHERE id >= $1', [pool.length]);

@@ -221,7 +221,13 @@ async function request<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: strin
   const text = await response.text();
   const data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
   if (!response.ok) {
-    const message = typeof data.error === 'string' ? data.error : 'Une erreur est survenue. Réessaie dans un instant.';
+    // 404 de Fastify (route absente) : serveur pas encore à jour pour cette fonction.
+    const missingRoute = response.status === 404 && data.error === 'Not Found';
+    const message = missingRoute
+      ? "Cette fonction n'est pas encore disponible sur le serveur du quiz. Réessaie plus tard."
+      : typeof data.error === 'string'
+        ? data.error
+        : 'Une erreur est survenue. Réessaie dans un instant.';
     throw new QuizApiError(
       response.status,
       message,
@@ -312,6 +318,35 @@ export const sendAnswer = (index: number, pick: number, text?: string) =>
 export const fetchReview = () => request<QuizReview>('GET', '/quiz/today/review');
 export const fetchLeaderboard = (period: LeaderboardPeriod) =>
   request<Leaderboard>('GET', `/leaderboard?period=${period}`);
+
+// --- Apprendre : entraînement par thème, sans classement --------------------
+
+export type PracticeLevel = 'debutant' | 'fidele' | 'erudit';
+
+/** Question d'une séance d'entraînement, avec sa réponse (l'app corrige elle-même). */
+export interface PracticeItem {
+  id: number;
+  q: string;
+  choices: string[];
+  good: number;
+  answer: string;
+  ref: string;
+}
+
+export interface PracticeSession {
+  theme: string;
+  level: PracticeLevel;
+  timeLimit: number;
+  items: PracticeItem[];
+}
+
+/** Nombre de questions de chaque thème d'entraînement. */
+export const fetchPracticeThemes = () =>
+  request<{ themes: { key: string; count: number }[] }>('GET', '/quiz/practice/themes');
+
+/** Nouvelle séance : 10 questions du thème, au niveau choisi. */
+export const startPractice = (theme: string, level: PracticeLevel) =>
+  request<PracticeSession>('POST', '/quiz/practice', { theme, level });
 
 /** Signale une erreur sur une question déjà répondue (`day` : jour du quiz, `index` : rang de la question). */
 export const sendReport = (day: string, index: number, reason: ReportReason, note: string) =>

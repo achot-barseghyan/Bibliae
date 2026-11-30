@@ -5,6 +5,7 @@ import type { QuizAnswerResult, QuizQuestion, ReportReason } from '../../service
 import { CloseIcon } from '../../components/nav/icons';
 import { ROMAN, fmt, openPhrase, useTicker } from './quizFormat';
 import QuizReportSheet from './QuizReportSheet';
+import { parseQuizRef } from './quizRef';
 import { QuizStars } from './quizShared';
 
 export interface Verdict {
@@ -31,9 +32,13 @@ interface Props {
   onNext: () => void;
   onQuit: () => void;
   /** Question en cours déjà signalée par le joueur. */
-  reported: boolean;
-  /** Signale une erreur sur la question en cours (après la réponse). */
-  onReport: (reason: ReportReason, note: string) => Promise<void>;
+  reported?: boolean;
+  /** Signale une erreur sur la question en cours (après la réponse) ; absent : pas de bouton. */
+  onReport?: (reason: ReportReason, note: string) => Promise<void>;
+  /** Ouvre le passage biblique cité par la réponse. */
+  onPassage?: (ref: string) => void;
+  /** Entraînement : titre de la séance (« Évangiles »), bonnes réponses au lieu des points. */
+  practice?: { title: string; lastLabel: string };
 }
 
 /** Une question : vitraux de progression, médaillon-minuteur, propositions, verdict. */
@@ -48,8 +53,10 @@ const QuizPlay: React.FC<Props> = ({
   onPick,
   onNext,
   onQuit,
-  reported,
-  onReport
+  reported = false,
+  onReport,
+  onPassage,
+  practice
 }) => {
   const now = useTicker(100);
   const locked = verdict != null || pendingPick != null;
@@ -64,7 +71,8 @@ const QuizPlay: React.FC<Props> = ({
 
   const r = verdict?.result;
   const isLast = question.index + 1 >= question.total;
-  const showGain = r && r.gain > 0 && now - verdict.at < 1300;
+  const showGain = !practice && r && r.gain > 0 && now - verdict.at < 1300;
+  const canRead = !!(r?.ref && onPassage && parseQuizRef(r.ref));
 
   // Question ouverte : mot en cours de saisie, vidé à chaque question.
   // Le champ reste le même d'une question à l'autre et n'est jamais désactivé : il garde
@@ -102,10 +110,11 @@ const QuizPlay: React.FC<Props> = ({
           <CloseIcon size={12} />
         </button>
         <span className="qz-kicker">
-          {question.open ? 'Question ouverte' : 'Question'} {question.index + 1} / {question.total}
+          {practice ? `${practice.title} ·` : question.open ? 'Question ouverte' : 'Question'} {question.index + 1} /{' '}
+          {question.total}
         </span>
-        <span className="qz-play-score qz-tabular">
-          {fmt(score)}
+        <span className="qz-play-score qz-tabular" aria-label={practice ? `${score} bonnes réponses` : undefined}>
+          {practice ? `✓ ${score}` : fmt(score)}
           {showGain && <span className="qz-play-gain">+{r.gain}</span>}
         </span>
       </div>
@@ -253,7 +262,7 @@ const QuizPlay: React.FC<Props> = ({
             <span className="qz-verdict-title">
               {r.correct ? 'Juste !' : verdict.pick === -1 || r.late ? 'Temps écoulé' : 'Pas cette fois'}
             </span>
-            <span className="qz-verdict-pts">{r.correct ? `+${r.gain} pts` : '0 pt'}</span>
+            {!practice && <span className="qz-verdict-pts">{r.correct ? `+${r.gain} pts` : '0 pt'}</span>}
           </div>
           <p className="qz-verdict-answer">
             {r.correct ? (r.fuzzy ? 'Accepté malgré une petite faute. On écrit : ' : '') : 'La bonne réponse : '}
@@ -267,20 +276,38 @@ const QuizPlay: React.FC<Props> = ({
             onPointerDown={isLast ? undefined : keepKeyboard}
             onMouseDown={isLast ? undefined : keepKeyboard}
           >
-            {isLast ? 'Voir mon résultat' : 'Question suivante →'}
+            {isLast ? (practice?.lastLabel ?? 'Voir mon résultat') : 'Question suivante →'}
           </button>
-          <button
-            type="button"
-            className={`qz-flag-btn${reported ? ' is-done' : ''}`}
-            disabled={reported}
-            onClick={() => setReporting(true)}
-          >
-            <span aria-hidden="true">⚑</span>
-            {reported ? 'Signalé, merci' : 'Signaler une erreur'}
-          </button>
+          {(canRead || onReport) && (
+            <div className="qz-verdict-links">
+              {canRead && (
+                <button
+                  type="button"
+                  className="qz-passage-btn"
+                  onClick={() => onPassage?.(r.ref)}
+                  onPointerDown={keepKeyboard}
+                  onMouseDown={keepKeyboard}
+                >
+                  <span aria-hidden="true">✚</span>
+                  Lire le passage
+                </button>
+              )}
+              {onReport && (
+                <button
+                  type="button"
+                  className={`qz-flag-btn${reported ? ' is-done' : ''}`}
+                  disabled={reported}
+                  onClick={() => setReporting(true)}
+                >
+                  <span aria-hidden="true">⚑</span>
+                  {reported ? 'Signalé, merci' : 'Signaler une erreur'}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
-      {r && reporting && (
+      {r && reporting && onReport && (
         <QuizReportSheet
           question={question.text}
           open={!!question.open}

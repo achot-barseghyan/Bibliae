@@ -5,8 +5,16 @@ import { ROMAN, fmt, monthOfLabel, ord } from './quizFormat';
 import { Medallion, QuizStars } from './quizShared';
 import QuizAvatarSheet from './QuizAvatarSheet';
 import QuizContestCard from './QuizContestCard';
+import QuizLearnCard from './QuizLearnCard';
+import type { LearnLevel } from './quizLearn';
 
 const MEDAL_INK = ['#B5892E', '#6F7686', '#A2643A'];
+
+export type HubTab = 'jour' | 'learn';
+const TABS: [HubTab, string][] = [
+  ['jour', 'Quiz du jour'],
+  ['learn', 'Apprendre']
+];
 
 interface Props {
   user: QuizUser;
@@ -34,6 +42,14 @@ interface Props {
   onDeleteAccount: () => void;
   onChangeAvatar: (avatar: number) => Promise<void>;
   onClose: () => void;
+  /** Onglet affiché : quiz du jour (classé) ou Apprendre (sans classement). */
+  tab: HubTab;
+  onTab: (tab: HubTab) => void;
+  /** Apprendre : niveau, carnet (à revoir / en tout) et accès aux écrans. */
+  learn: { level: LearnLevel; due: number; total: number };
+  onLevel: (level: LearnLevel) => void;
+  onThemes: () => void;
+  onCarnet: () => void;
 }
 
 /** Page du joueur connecté : quiz du jour à lancer ou déjà joué, podium du jour. */
@@ -59,7 +75,13 @@ const QuizHub: React.FC<Props> = ({
   onLogout,
   onDeleteAccount,
   onChangeAvatar,
-  onClose
+  onClose,
+  tab,
+  onTab,
+  learn,
+  onLevel,
+  onThemes,
+  onCarnet
 }) => {
   const [avatarSheet, setAvatarSheet] = useState(false);
   const { attempt, streak } = today;
@@ -99,21 +121,59 @@ const QuizHub: React.FC<Props> = ({
             Déconnexion
           </button>
         </div>
+        <div className="qz-hub-tabs" role="tablist" aria-label="Sections du quiz">
+          {TABS.map(([key, label]) => {
+            const on = tab === key;
+            const badge = key === 'learn' && !on ? learn.due : 0;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                id={`qz-hub-tab-${key}`}
+                aria-selected={on}
+                aria-controls="qz-hub-panel"
+                className={`qz-hub-tab${on ? ' is-on' : ''}`}
+                aria-label={badge > 0 ? `${label}, ${badge} à revoir` : undefined}
+                onClick={() => !on && onTab(key)}
+              >
+                {label}
+                {badge > 0 && (
+                  <span className="qz-hub-tab-badge" aria-hidden="true">
+                    {badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
         <div className="qz-hub-head">
-          <span className="qz-live">
-            <span className="qz-live-dot" aria-hidden="true" />
-            {players === 0
-              ? 'Sois le premier aujourd’hui'
-              : `${fmt(players)} joueur${players > 1 ? 's' : ''} aujourd’hui`}
-          </span>
-          <h1 className="qz-title qz-title--hub qz-in">
-            Le quiz <em>du jour</em>
-          </h1>
-          <p className="qz-hub-date">{dateLong}</p>
-          {today.open && (
-            <p className="qz-open-tag qz-in">
-              <span aria-hidden="true">✎</span>Aujourd'hui : questions ouvertes
-            </p>
+          {tab === 'learn' ? (
+            <div key="learn" className="qz-in">
+              <span className="qz-live">Sans classement</span>
+              <h1 className="qz-title qz-title--hub">
+                Apprendre <em>à ton rythme</em>
+              </h1>
+              <p className="qz-hub-date">Thèmes, niveaux et carnet de révision</p>
+            </div>
+          ) : (
+            <div key="jour" className="qz-in">
+              <span className="qz-live">
+                <span className="qz-live-dot" aria-hidden="true" />
+                {players === 0
+                  ? 'Sois le premier aujourd’hui'
+                  : `${fmt(players)} joueur${players > 1 ? 's' : ''} aujourd’hui`}
+              </span>
+              <h1 className="qz-title qz-title--hub qz-in">
+                Le quiz <em>du jour</em>
+              </h1>
+              <p className="qz-hub-date">{dateLong}</p>
+              {today.open && (
+                <p className="qz-open-tag qz-in">
+                  <span aria-hidden="true">✎</span>Aujourd'hui : questions ouvertes
+                </p>
+              )}
+            </div>
           )}
           {win?.status === 'pending' && (
             <button type="button" className="qz-win-banner" onClick={onWin}>
@@ -149,108 +209,127 @@ const QuizHub: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="qz-hub-card qz-in" style={{ animationDelay: '100ms' }}>
-        <div className="qz-vitrail-band" aria-hidden="true" />
-        {!played ? (
-          <div className="qz-hub-card-body">
-            <div className="qz-facts">
-              {[
-                [String(today.total), today.open ? 'questions ouvertes' : 'questions'],
-                [`${today.timeLimit} s`, 'par question'],
-                ['1', 'seul essai']
-              ].map(([big, small]) => (
-                <div key={small} className="qz-fact">
-                  <div className="qz-fact-big">{big}</div>
-                  <div className="qz-fact-small">{small}</div>
-                </div>
-              ))}
-            </div>
-            <p className="qz-hub-rule">
-              Une bonne réponse rapporte 100 points, plus un bonus de vitesse jusqu'à 50 points. Trois bonnes réponses
-              d'affilée ajoutent 20 points.
-              {today.open &&
-                " Aujourd'hui, tape un seul mot par question : les accents et les majuscules ne comptent pas, et une petite faute est tolérée sur les mots longs."}
-            </p>
-            {inProgress && (
-              <p className="qz-hub-resume">
-                Partie en cours : question {attempt.index + 1} / {today.total} · {fmt(attempt.score)} points. Le chrono
-                de la question en cours continue de tourner.
-              </p>
-            )}
-            <button type="button" className="qz-btn qz-btn--oxblood" onClick={onStart} disabled={busy}>
-              {busy ? 'Chargement…' : inProgress ? 'Reprendre le quiz' : 'Commencer le quiz'}
-              <span className="qz-shine qz-shine--soft" aria-hidden="true" />
-            </button>
-            <p className="qz-hub-ends">
-              Fin du quiz dans <span className="qz-tabular">{countdown}</span>
-            </p>
-          </div>
-        ) : (
-          <div className="qz-hub-card-body is-done">
-            <p className="qz-kicker qz-kicker--or">Quiz terminé</p>
-            <p className="qz-hub-score qz-tabular">{fmt(attempt.score)}</p>
-            <p className="qz-hub-score-sub">
-              points · {attempt.correct} / {today.total}
-              {attempt.rank ? ` · ${ord(attempt.rank)} sur ${fmt(players)}` : ''}
-            </p>
-            <div className="qz-hub-next">
-              <p>Prochain quiz dans</p>
-              <p className="qz-hub-next-time qz-tabular">{countdown}</p>
-            </div>
-            <button type="button" className="qz-btn qz-btn--outline" onClick={onResult}>
-              Mes réponses
-            </button>
-          </div>
-        )}
-      </div>
-
-      {contest ? (
-        <QuizContestCard
-          contest={contest}
-          monthOf={monthOf}
-          monthRank={monthRank}
-          monthLeft={monthLeft}
-          onBoardMonth={onBoardMonth}
-        />
-      ) : (
-        nextContest && (
-          <QuizContestCard
-            contest={nextContest.contest}
-            monthOf={nextContest.monthOf}
-            monthRank={null}
-            monthLeft=""
-            upcoming={{ startsIn: nextContest.startsIn }}
-            onBoardMonth={onBoardMonth}
+      <div id="qz-hub-panel" role="tabpanel" aria-labelledby={`qz-hub-tab-${tab}`}>
+        {tab === 'learn' ? (
+          <QuizLearnCard
+            level={learn.level}
+            due={learn.due}
+            total={learn.total}
+            onLevel={onLevel}
+            onThemes={onThemes}
+            onCarnet={onCarnet}
           />
-        )
-      )}
-
-      <div className="qz-hub-podium-head">
-        <div>
-          <p className="qz-kicker qz-kicker--or">Classement du jour</p>
-          <h2 className="qz-h3">Le podium</h2>
-        </div>
-        <button type="button" className="qz-pill qz-pill--light" onClick={onBoard}>
-          Tout voir →
-        </button>
-      </div>
-      <div className="qz-hub-podium">
-        {top3.length === 0 ? (
-          <p className="qz-hub-empty">Personne n'a encore terminé le quiz du jour.</p>
         ) : (
-          top3.map((p, i) => (
-            <div key={`${p.rank}-${p.pseudo}`} className="qz-top-row qz-row" style={{ animationDelay: `${300 + i * 90}ms` }}>
-              <span className="qz-top-rank" style={{ color: MEDAL_INK[p.rank - 1] ?? MEDAL_INK[2] }}>
-                {ROMAN[p.rank - 1] ?? p.rank}
-              </span>
-              <Medallion avatar={p.avatar} size={34} />
-              <span className="qz-top-pseudo">
-                {p.pseudo}
-                {p.me ? ' (toi)' : ''}
-              </span>
-              <span className="qz-top-score qz-tabular">{fmt(p.score)}</span>
+          <>
+            <div className="qz-hub-card qz-in" style={{ animationDelay: '100ms' }}>
+              <div className="qz-vitrail-band" aria-hidden="true" />
+              {!played ? (
+                <div className="qz-hub-card-body">
+                  <div className="qz-facts">
+                    {[
+                      [String(today.total), today.open ? 'questions ouvertes' : 'questions'],
+                      [`${today.timeLimit} s`, 'par question'],
+                      ['1', 'seul essai']
+                    ].map(([big, small]) => (
+                      <div key={small} className="qz-fact">
+                        <div className="qz-fact-big">{big}</div>
+                        <div className="qz-fact-small">{small}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="qz-hub-rule">
+                    Une bonne réponse rapporte 100 points, plus un bonus de vitesse jusqu'à 50 points. Trois bonnes
+                    réponses d'affilée ajoutent 20 points.
+                    {today.open &&
+                      " Aujourd'hui, tape un seul mot par question : les accents et les majuscules ne comptent pas, et une petite faute est tolérée sur les mots longs."}
+                  </p>
+                  {inProgress && (
+                    <p className="qz-hub-resume">
+                      Partie en cours : question {attempt.index + 1} / {today.total} · {fmt(attempt.score)} points. Le
+                      chrono de la question en cours continue de tourner.
+                    </p>
+                  )}
+                  <button type="button" className="qz-btn qz-btn--oxblood" onClick={onStart} disabled={busy}>
+                    {busy ? 'Chargement…' : inProgress ? 'Reprendre le quiz' : 'Commencer le quiz'}
+                    <span className="qz-shine qz-shine--soft" aria-hidden="true" />
+                  </button>
+                  <p className="qz-hub-ends">
+                    Fin du quiz dans <span className="qz-tabular">{countdown}</span>
+                  </p>
+                </div>
+              ) : (
+                <div className="qz-hub-card-body is-done">
+                  <p className="qz-kicker qz-kicker--or">Quiz terminé</p>
+                  <p className="qz-hub-score qz-tabular">{fmt(attempt.score)}</p>
+                  <p className="qz-hub-score-sub">
+                    points · {attempt.correct} / {today.total}
+                    {attempt.rank ? ` · ${ord(attempt.rank)} sur ${fmt(players)}` : ''}
+                  </p>
+                  <div className="qz-hub-next">
+                    <p>Prochain quiz dans</p>
+                    <p className="qz-hub-next-time qz-tabular">{countdown}</p>
+                  </div>
+                  <button type="button" className="qz-btn qz-btn--outline" onClick={onResult}>
+                    Mes réponses
+                  </button>
+                </div>
+              )}
             </div>
-          ))
+
+            {contest ? (
+              <QuizContestCard
+                contest={contest}
+                monthOf={monthOf}
+                monthRank={monthRank}
+                monthLeft={monthLeft}
+                onBoardMonth={onBoardMonth}
+              />
+            ) : (
+              nextContest && (
+                <QuizContestCard
+                  contest={nextContest.contest}
+                  monthOf={nextContest.monthOf}
+                  monthRank={null}
+                  monthLeft=""
+                  upcoming={{ startsIn: nextContest.startsIn }}
+                  onBoardMonth={onBoardMonth}
+                />
+              )
+            )}
+
+            <div className="qz-hub-podium-head">
+              <div>
+                <p className="qz-kicker qz-kicker--or">Classement du jour</p>
+                <h2 className="qz-h3">Le podium</h2>
+              </div>
+              <button type="button" className="qz-pill qz-pill--light" onClick={onBoard}>
+                Tout voir →
+              </button>
+            </div>
+            <div className="qz-hub-podium">
+              {top3.length === 0 ? (
+                <p className="qz-hub-empty">Personne n'a encore terminé le quiz du jour.</p>
+              ) : (
+                top3.map((p, i) => (
+                  <div
+                    key={`${p.rank}-${p.pseudo}`}
+                    className="qz-top-row qz-row"
+                    style={{ animationDelay: `${300 + i * 90}ms` }}
+                  >
+                    <span className="qz-top-rank" style={{ color: MEDAL_INK[p.rank - 1] ?? MEDAL_INK[2] }}>
+                      {ROMAN[p.rank - 1] ?? p.rank}
+                    </span>
+                    <Medallion avatar={p.avatar} size={34} />
+                    <span className="qz-top-pseudo">
+                      {p.pseudo}
+                      {p.me ? ' (toi)' : ''}
+                    </span>
+                    <span className="qz-top-score qz-tabular">{fmt(p.score)}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </>
         )}
       </div>
       <div className="qz-hub-foot">

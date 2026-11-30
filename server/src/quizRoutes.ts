@@ -8,7 +8,12 @@ import {
   drawDailyOpen,
   drawDailyQuiz,
   gainFor,
+  PRACTICE_LEVELS,
+  PRACTICE_THEMES,
+  drawPractice,
   isOpenDay,
+  isPracticeLevel,
+  isPracticeTheme,
   judgeAnswer,
   monthStart,
   quizDay,
@@ -408,6 +413,42 @@ export async function quizRoutes(app: FastifyInstance): Promise<void> {
       }))
     };
   });
+
+  // --- Apprendre : entraînement par thème, sans classement ------------------
+
+  /** Nombre de questions de chaque thème d'entraînement. */
+  app.get('/quiz/practice/themes', { preHandler: requireVerified }, async () => {
+    const { rows } = await db.query<{ theme: string; n: number }>(
+      "SELECT theme, count(*)::int AS n FROM questions WHERE active AND theme <> '' GROUP BY theme"
+    );
+    const count = new Map(rows.map((r) => [r.theme, r.n]));
+    return { themes: PRACTICE_THEMES.map((key) => ({ key, count: count.get(key) ?? 0 })) };
+  });
+
+  /**
+   * Séance d'entraînement : 10 questions d'un thème au niveau choisi, avec leurs
+   * réponses (rien ne compte au classement, l'app corrige elle-même).
+   */
+  app.post(
+    '/quiz/practice',
+    { preHandler: requireVerified, config: { rateLimit: { max: 60, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      const { theme, level } = (req.body ?? {}) as { theme?: unknown; level?: unknown };
+      if (!isPracticeTheme(theme)) return reply.code(400).send({ error: 'Thème inconnu.' });
+      if (!isPracticeLevel(level)) return reply.code(400).send({ error: 'Niveau inconnu.' });
+      const { rows } = await db.query<{ id: number; text: string; answer: string; ref: string; kind: string; wrong: string[]; theme: string; level: number }>(
+        'SELECT id, text, answer, ref, kind, wrong, theme, level FROM questions WHERE active ORDER BY id'
+      );
+      const pool: PoolQuestion[] = rows.map((r) => ({ q: r.text, a: r.answer, ref: r.ref, t: r.kind, wrong: r.wrong, theme: r.theme, level: r.level }));
+      const items = drawPractice(pool, theme, level, Math.floor(Math.random() * 2 ** 31));
+      return {
+        theme,
+        level,
+        timeLimit: PRACTICE_LEVELS[level].time,
+        items: items.map((q) => ({ id: rows[q.id].id, q: q.q, choices: q.choices, good: q.good, answer: q.answer, ref: q.ref }))
+      };
+    }
+  );
 
   /** Classement du jour, des 7 derniers jours, du mois en cours ou depuis toujours. */
   app.get('/leaderboard', async (req, reply) => {

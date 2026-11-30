@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  PRACTICE_LEVELS,
+  PRACTICE_THEMES,
   drawDailyQuiz,
+  drawPractice,
   gainFor,
   judgeAnswer,
   monthOf,
@@ -207,4 +210,45 @@ test('recalcul d’une partie : mêmes points qu’en jeu, série comprise', () 
   assert.equal(cancelled.correct, 3);
   assert.equal(cancelled.combo, 3);
   assert.deepEqual(cancelled.answers.map((a) => a.gain), [138, 138, 0, 158]);
+});
+
+test('chaque thème d’entraînement a de quoi remplir une séance à chaque niveau', () => {
+  for (const theme of PRACTICE_THEMES) {
+    for (const level of Object.keys(PRACTICE_LEVELS) as (keyof typeof PRACTICE_LEVELS)[]) {
+      const items = drawPractice(pool, theme, level, 42);
+      assert.equal(items.length, 10, `${theme}/${level}`);
+      assert.equal(new Set(items.map((q) => q.id)).size, 10, `${theme}/${level}`);
+      for (const q of items) {
+        assert.equal(pool[q.id].theme, theme, q.q);
+        assert.ok(q.good >= 0 && q.good < q.choices.length, q.q);
+        assert.equal(new Set(q.choices.map((c) => c.toLowerCase())).size, q.choices.length, q.q);
+        const n = PRACTICE_LEVELS[level].choices;
+        assert.ok(q.choices.length === 2 || q.choices.length === n, `${q.q} : ${q.choices.length} propositions`);
+      }
+    }
+  }
+});
+
+test('le niveau oriente la difficulté des questions tirées', () => {
+  const avg = (level: keyof typeof PRACTICE_LEVELS) => {
+    let sum = 0;
+    let n = 0;
+    for (let seed = 0; seed < 30; seed++) {
+      for (const q of drawPractice(pool, 'gen', level, seed)) {
+        sum += pool[q.id].level ?? 2;
+        n++;
+      }
+    }
+    return sum / n;
+  };
+  assert.ok(avg('debutant') < avg('fidele'));
+  assert.ok(avg('fidele') < avg('erudit'));
+  // Débutant : jamais de question difficile tant qu'il y a assez de faciles et moyennes.
+  for (const q of drawPractice(pool, 'gen', 'debutant', 7)) assert.notEqual(pool[q.id].level, 3, q.q);
+});
+
+test('deux séances du même thème ne servent pas les mêmes questions', () => {
+  const a = drawPractice(pool, 'apo', 'fidele', 1).map((q) => q.id);
+  const b = drawPractice(pool, 'apo', 'fidele', 2).map((q) => q.id);
+  assert.notDeepEqual(a, b);
 });

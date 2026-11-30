@@ -22,6 +22,8 @@ import {
   sendReport,
   sendVerificationCode,
   signup,
+  fetchPracticeThemes,
+  startPractice,
   submitWinAddress,
   verifyEmail,
   type Leaderboard,
@@ -39,13 +41,34 @@ import { tapHaptic } from '../utils/haptics';
 import QuizAdmin from './quiz/QuizAdmin';
 import QuizAuth, { type AuthForm } from './quiz/QuizAuth';
 import QuizBoard from './quiz/QuizBoard';
-import QuizHub from './quiz/QuizHub';
+import QuizHub, { type HubTab } from './quiz/QuizHub';
 import QuizPassword, { type PasswordView } from './quiz/QuizPassword';
 import QuizPlay, { type Verdict } from './quiz/QuizPlay';
 import QuizResult from './quiz/QuizResult';
 import QuizVerify from './quiz/QuizVerify';
 import QuizWelcome from './quiz/QuizWelcome';
 import QuizWin from './quiz/QuizWin';
+import QuizCarnet from './quiz/QuizCarnet';
+import QuizPassageSheet from './quiz/QuizPassageSheet';
+import QuizPracticeEnd from './quiz/QuizPracticeEnd';
+import QuizThemes from './quiz/QuizThemes';
+import {
+  EMPTY_LEARN,
+  REVIEW_TIME_S,
+  carnetEntries,
+  clearLearn,
+  countThemeAnswer,
+  dueEntries,
+  loadLearn,
+  recordAnswer,
+  reviewItems,
+  saveLearn,
+  themeTitle,
+  type LearnItem,
+  type LearnLevel,
+  type LearnState
+} from './quiz/quizLearn';
+import { parseQuizRef, passagePath, type QuizPassage } from './quiz/quizRef';
 import {
   dayLabels,
   fmt,
@@ -71,7 +94,11 @@ type Screen =
   | 'result'
   | 'board'
   | 'admin'
-  | 'win';
+  | 'win'
+  | 'themes'
+  | 'carnet'
+  | 'practice'
+  | 'practiceEnd';
 
 const RESEND_DELAY_MS = 60_000;
 
@@ -82,6 +109,22 @@ interface PlayState {
   verdict: Verdict | null;
   results: boolean[];
   score: number;
+}
+
+/** Séance « Apprendre » : 10 questions d'un thème, ou révision du carnet. Corrigée sur l'appareil. */
+interface PracticeState {
+  mode: 'theme' | 'review';
+  /** Thème d'entraînement ('' en révision). */
+  theme: string;
+  title: string;
+  time: number;
+  items: LearnItem[];
+  index: number;
+  results: boolean[];
+  deadline: number;
+  verdict: Verdict | null;
+  /** Révision : questions acquises pendant la séance. */
+  mastered: number;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -108,6 +151,8 @@ const Quiz: React.FC = () => {
   const now = useTicker(1000);
 
   const [screen, setScreen] = useState<Screen>('loading');
+  /** Onglet du tableau de bord ; on y revient en quittant Thèmes ou Carnet. */
+  const [hubTab, setHubTab] = useState<HubTab>('jour');
   const [user, setUser] = useState<QuizUser | null>(null);
   const [today, setToday] = useState<QuizToday | null>(null);
   const [endsAt, setEndsAt] = useState(0);
@@ -140,6 +185,14 @@ const Quiz: React.FC = () => {
   const [loginEmail, setLoginEmail] = useState('');
   /** Lien qui a ouvert le quiz : un lien de réinitialisation passe avant la reprise de session. */
   const launchSearch = useRef(location.search);
+  /** Apprendre : niveau, carnet et réussite par thème, gardés sur l'appareil pour le compte connecté. */
+  const [learn, setLearn] = useState<LearnState>(EMPTY_LEARN);
+  const learnOwner = useRef<number | null>(null);
+  const [practice, setPractice] = useState<PracticeState | null>(null);
+  const [themeCounts, setThemeCounts] = useState<Record<string, number> | null>(null);
+  const [startingTheme, setStartingTheme] = useState<string | null>(null);
+  const [learnError, setLearnError] = useState('');
+  const [passage, setPassage] = useState<QuizPassage | null>(null);
 
   const close = () => {
     tapHaptic();
@@ -161,6 +214,28 @@ const Quiz: React.FC = () => {
       return true;
     }
     return false;
+  }, []);
+
+  // Données « Apprendre » du compte connecté.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    learnOwner.current = null;
+    setLearn(EMPTY_LEARN);
+    if (userId == null) return;
+    let cancelled = false;
+    void loadLearn(userId).then((state) => {
+      if (cancelled) return;
+      learnOwner.current = userId;
+      setLearn(state);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const commitLearn = useCallback((next: LearnState) => {
+    setLearn(next);
+    if (learnOwner.current != null) void saveLearn(learnOwner.current, next);
   }, []);
 
   const loadHub = useCallback(async () => {
@@ -400,8 +475,10 @@ const Quiz: React.FC = () => {
           text: 'Supprimer',
           role: 'destructive',
           handler: () => {
+            const id = user?.id;
             deleteAccount()
               .then(() => {
+                if (id != null) void clearLearn(id);
                 setUser(null);
                 setToday(null);
                 setWin(null);
@@ -466,6 +543,19 @@ const Quiz: React.FC = () => {
       setPlay((p) => (p ? { ...p, pendingPick: choice } : p));
       try {
         const result = await sendAnswer(play.question.index, choice, play.question.open && choice >= 0 ? text : undefined);
+        // Question à choix ratée : elle part dans le carnet de révision.
+        const q = play.question;
+        if (!q.open && q.choices[result.good] != null) {
+          const item: LearnItem = {
+            q: q.text,
+            choices: q.choices,
+            good: q.choices[result.good],
+            answer: result.answer,
+            ref: result.ref,
+            theme: ''
+          };
+          commitLearn(recordAnswer(learn, item, result.correct, { review: false, now: Date.now() }).state);
+        }
         setPlay((p) =>
           p
             ? {
@@ -491,7 +581,7 @@ const Quiz: React.FC = () => {
         if (choice >= 0) sending.current = false;
       }
     },
-    [play, handleAuthLoss, serveQuestion]
+    [play, handleAuthLoss, serveQuestion, learn, commitLearn]
   );
 
   /** Signale une erreur sur une question déjà répondue ; rejette avec un message à afficher. */
@@ -522,6 +612,118 @@ const Quiz: React.FC = () => {
     setScreen('hub');
     void loadHub();
   };
+
+  // --- Apprendre --------------------------------------------------------------
+
+  const setLevel = (level: LearnLevel) => {
+    tapHaptic();
+    commitLearn({ ...learn, level });
+  };
+
+  const openThemes = () => {
+    tapHaptic();
+    setPractice(null);
+    setLearnError('');
+    setHubTab('learn');
+    setScreen('themes');
+    fetchPracticeThemes()
+      .then((res) => setThemeCounts(Object.fromEntries(res.themes.map((t) => [t.key, t.count]))))
+      .catch((err) => {
+        if (!handleAuthLoss(err)) setLearnError(messageOf(err));
+      });
+  };
+
+  const openCarnet = () => {
+    tapHaptic();
+    setPractice(null);
+    setHubTab('learn');
+    setScreen('carnet');
+  };
+
+  const beginPractice = (mode: PracticeState['mode'], theme: string, title: string, time: number, items: LearnItem[]) => {
+    setPractice({ mode, theme, title, time, items, index: 0, results: [], deadline: Date.now() + time * 1000, verdict: null, mastered: 0 });
+    setScreen('practice');
+  };
+
+  const startTheme = async (theme: string) => {
+    if (startingTheme) return;
+    tapHaptic();
+    setStartingTheme(theme);
+    setLearnError('');
+    try {
+      const s = await startPractice(theme, learn.level);
+      const items = s.items.map((it) => ({ q: it.q, choices: it.choices, good: it.choices[it.good], answer: it.answer, ref: it.ref, theme }));
+      if (!items.length) {
+        setLearnError('Ce thème n’a pas encore de questions.');
+        setScreen('themes');
+      } else beginPractice('theme', theme, themeTitle(theme), s.timeLimit, items);
+    } catch (err) {
+      if (!handleAuthLoss(err)) {
+        setLearnError(messageOf(err));
+        setScreen('themes');
+      }
+    } finally {
+      setStartingTheme(null);
+    }
+  };
+
+  const startReview = () => {
+    const items = reviewItems(learn, Date.now());
+    if (!items.length) return;
+    tapHaptic();
+    beginPractice('review', '', 'Révision', REVIEW_TIME_S, items);
+  };
+
+  /** Réponse d'entraînement : indice choisi, ou -1 (temps écoulé). Corrigée ici, rangée au carnet. */
+  const practicePick = useCallback(
+    (choice: number) => {
+      if (!practice || practice.verdict) return;
+      if (choice >= 0) tapHaptic();
+      const item = practice.items[practice.index];
+      const ok = choice >= 0 && item.choices[choice] === item.good;
+      const review = practice.mode === 'review';
+      const rec = recordAnswer(learn, item, ok, { review, now: Date.now() });
+      commitLearn(review ? rec.state : countThemeAnswer(rec.state, practice.theme, ok));
+      const results = [...practice.results, ok];
+      const correct = results.filter(Boolean).length;
+      setPractice({
+        ...practice,
+        results,
+        mastered: practice.mastered + (rec.mastered ? 1 : 0),
+        verdict: {
+          pick: choice,
+          at: Date.now(),
+          result: {
+            correct: ok,
+            late: false,
+            gain: 0,
+            good: item.choices.indexOf(item.good),
+            answer: item.answer,
+            ref: item.ref,
+            score: correct,
+            correctCount: correct,
+            finished: practice.index + 1 >= practice.items.length
+          }
+        }
+      });
+    },
+    [practice, learn, commitLearn]
+  );
+
+  const practiceNext = () => {
+    if (!practice) return;
+    tapHaptic();
+    if (practice.index + 1 >= practice.items.length) return setScreen('practiceEnd');
+    setPractice({ ...practice, index: practice.index + 1, deadline: Date.now() + practice.time * 1000, verdict: null });
+  };
+
+  const openPassage = useCallback((ref: string) => {
+    const p = parseQuizRef(ref);
+    if (!p) return;
+    tapHaptic();
+    setPassage(p);
+  }, []);
+  const closePassage = useCallback(() => setPassage(null), []);
 
   // --- Classement ------------------------------------------------------------
 
@@ -718,6 +920,15 @@ const Quiz: React.FC = () => {
           }
         }}
         onClose={close}
+        learn={{ level: learn.level, due: dueEntries(learn, now).length, total: carnetEntries(learn).length }}
+        tab={hubTab}
+        onTab={(t) => {
+          tapHaptic();
+          setHubTab(t);
+        }}
+        onLevel={setLevel}
+        onThemes={openThemes}
+        onCarnet={openCarnet}
       />
     ) : (
       <div className="qz-screen qz-loading">
@@ -749,6 +960,7 @@ const Quiz: React.FC = () => {
         onQuit={quit}
         reported={reportedOn(play.question.day).includes(play.question.index)}
         onReport={(reason, note) => report(play.question.day, play.question.index, reason, note)}
+        onPassage={openPassage}
       />
     );
   } else if (screen === 'result' && review) {
@@ -758,6 +970,7 @@ const Quiz: React.FC = () => {
         rankLabel={rankLabel}
         reported={reportedOn(review.day)}
         onReport={(index, reason, note) => report(review.day, index, reason, note)}
+        onPassage={openPassage}
         onBoard={() => openBoard('day')}
         onHub={() => {
           tapHaptic();
@@ -826,11 +1039,102 @@ const Quiz: React.FC = () => {
         }}
       />
     );
+  } else if (screen === 'themes' && user) {
+    content = (
+      <QuizThemes
+        level={learn.level}
+        stats={learn.stats}
+        counts={themeCounts}
+        starting={startingTheme}
+        error={learnError}
+        onLevel={setLevel}
+        onPick={(t) => void startTheme(t)}
+        onBack={() => {
+          tapHaptic();
+          setScreen('hub');
+        }}
+      />
+    );
+  } else if (screen === 'carnet' && user) {
+    content = (
+      <QuizCarnet
+        learn={learn}
+        now={now}
+        onReview={startReview}
+        onBack={() => {
+          tapHaptic();
+          setScreen('hub');
+        }}
+      />
+    );
+  } else if (screen === 'practice' && practice) {
+    const item = practice.items[practice.index];
+    const correct = practice.results.filter(Boolean).length;
+    content = (
+      <QuizPlay
+        question={{
+          day: '',
+          index: practice.index,
+          total: practice.items.length,
+          text: item.q,
+          choices: item.choices,
+          timeLimit: practice.time,
+          remaining: practice.time,
+          score: correct,
+          correct,
+          answers: practice.results
+        }}
+        deadline={practice.deadline}
+        pendingPick={null}
+        verdict={practice.verdict}
+        results={practice.results}
+        score={correct}
+        error=""
+        onPick={practicePick}
+        onNext={practiceNext}
+        onQuit={() => {
+          tapHaptic();
+          setScreen(practice.mode === 'review' ? 'carnet' : 'themes');
+          setPractice(null);
+        }}
+        onPassage={openPassage}
+        practice={{ title: practice.title, lastLabel: 'Terminer' }}
+      />
+    );
+  } else if (screen === 'practiceEnd' && practice) {
+    content = (
+      <QuizPracticeEnd
+        title={practice.title}
+        review={practice.mode === 'review'}
+        results={practice.results}
+        mastered={practice.mastered}
+        onAgain={() => {
+          if (practice.mode === 'review') openCarnet();
+          else void startTheme(practice.theme);
+        }}
+        onCarnet={openCarnet}
+        onHub={() => {
+          tapHaptic();
+          setPractice(null);
+          setScreen('hub');
+        }}
+      />
+    );
   }
 
   return (
     <IonPage className="qz-page">
       {content}
+      {passage && (
+        <QuizPassageSheet
+          passage={passage}
+          onClose={closePassage}
+          onOpenBible={() => {
+            setPassage(null);
+            navigate(passagePath(passage));
+          }}
+        />
+      )}
       {screen === 'hub' && today && error && (
         <p role="alert" className="qz-toast">
           {error}

@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { fmt, openPhrase } from './quizFormat';
 import { QuizStars } from './quizShared';
 import QuizReportSheet from './QuizReportSheet';
+import { parseQuizRef } from './quizRef';
 
 interface Props {
   review: QuizReview;
@@ -13,6 +14,8 @@ interface Props {
   /** Rangs des questions déjà signalées par le joueur. */
   reported: number[];
   onReport: (index: number, reason: ReportReason, note: string) => Promise<void>;
+  /** Ouvre le passage biblique cité par une réponse. */
+  onPassage: (ref: string) => void;
 }
 
 function verdictFor(correct: number): string {
@@ -24,7 +27,7 @@ function verdictFor(correct: number): string {
 }
 
 /** Rosace de résultat (un pétale par question), score et correction. */
-const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub, reported, onReport }) => {
+const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub, reported, onReport, onPassage }) => {
   const reduced = usePrefersReducedMotion();
   const [shown, setShown] = useState(reduced ? review.score : 0);
 
@@ -141,6 +144,12 @@ const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub, report
                 {it.pick === -1 && <p className="qz-corrige-late">Pas de réponse, le temps était écoulé</p>}
                 <p className="qz-corrige-good">{it.open ? it.answer : it.choices[it.good]}</p>
                 {it.ref && <p className="qz-corrige-ref">{it.ref}</p>}
+                {it.ref && parseQuizRef(it.ref) && (
+                  <button type="button" className="qz-corrige-passage" onClick={() => onPassage(it.ref)}>
+                    <span aria-hidden="true">✚</span>
+                    Lire le passage
+                  </button>
+                )}
                 {it.cancelled && <p className="qz-corrige-late">Question annulée après un signalement : elle ne compte pour personne</p>}
                 <button
                   type="button"
