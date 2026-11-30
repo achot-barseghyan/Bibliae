@@ -1,66 +1,45 @@
 import type { CSSProperties } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import FiguresIcon from '../../assets/icons/fluent_people-community-20-regular.svg?react';
-import BibleIcon from '../../assets/icons/at-icons_book.svg?react';
-import { SettingsIcon, BookmarkIcon, CalendarIcon } from './icons';
+import { useLocation } from 'react-router-dom';
+import { useIonRouter } from '@ionic/react';
+import compendiumImg from '../../assets/menu/compendium.png';
+import bibleImg from '../../assets/menu/bible.png';
+import rosaireImg from '../../assets/menu/rosaire.png';
+import prierImg from '../../assets/menu/prier.png';
+import quizImg from '../../assets/menu/quiz.png';
 import { tapHaptic } from '../../utils/haptics';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
 import './RosaceMenu.css';
 
-type WorldKey = 'compendium' | 'bible' | 'rosaire' | 'prier';
-
-type IconComponent = React.FC<{ width?: number; height?: number; className?: string }>;
-
-/** Chapelet : anneau de 6 grains et petite croix pendante. */
-const ChapeletIcon: IconComponent = ({ width = 14, height = 14, className }) => (
-  <svg width={width} height={height} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={className} aria-hidden="true">
-    {Array.from({ length: 6 }, (_, i) => {
-      const a = (i * Math.PI) / 3;
-      return <circle key={i} cx={12 + 5.5 * Math.sin(a)} cy={8.5 - 5.5 * Math.cos(a)} r="1.5" />;
-    })}
-    <path d="M12 16v6M9.8 18.2h4.4" />
-  </svg>
-);
-
-/** Accueil : maison à toit en pointe. */
-const AccueilIcon: React.FC = () => (
-  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3.5 11 12 3.5l8.5 7.5" />
-    <path d="M6 9v11.5h12V9" />
-    <path d="M10 20.5v-6h4v6" />
-  </svg>
-);
-
-/** Bougie : corps, mèche et flamme. */
-const BougieIcon: IconComponent = ({ width = 14, height = 14, className }) => (
-  <svg width={width} height={height} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-    <path d="M12 2.5c1.8 2.2 2.3 3.8 0 5.8-2.3-2-1.8-3.6 0-5.8z" />
-    <path d="M12 8.3v2" />
-    <rect x="8.5" y="10.5" width="7" height="11" rx="0.6" />
-  </svg>
-);
+type WorldKey = 'compendium' | 'bible' | 'rosaire' | 'prier' | 'quiz';
 
 interface World {
   key: WorldKey;
   label: string;
   subtitle: string;
   path: string;
-  Icon: IconComponent;
+  img: string;
+  badge?: string;
 }
 
 const worlds: World[] = [
-  { key: 'compendium', label: 'Compendium', subtitle: 'Figures, événements, frise, Église', path: '/compendium/accueil', Icon: FiguresIcon },
-  { key: 'bible', label: 'La Bible', subtitle: '73 livres', path: '/bible', Icon: BibleIcon },
-  { key: 'rosaire', label: 'Le Rosaire', subtitle: 'Prière du Rosaire', path: '/rosaire', Icon: ChapeletIcon },
-  { key: 'prier', label: 'Prier', subtitle: 'Prières et intercession des saints', path: '/prier', Icon: BougieIcon }
+  { key: 'compendium', label: 'Compendium', subtitle: 'Figures, événements, frise, Église', path: '/compendium/accueil', img: compendiumImg },
+  { key: 'bible', label: 'La Bible', subtitle: '73 livres', path: '/bible', img: bibleImg },
+  { key: 'rosaire', label: 'Le Rosaire', subtitle: 'Prière du Rosaire', path: '/rosaire', img: rosaireImg },
+  { key: 'prier', label: 'Prier', subtitle: 'Prières et intercession des saints', path: '/prier', img: prierImg },
+  { key: 'quiz', label: 'Le Quiz', subtitle: '20 questions par jour · classement', path: '/quiz', img: quizImg, badge: 'Nouveau' }
 ];
 
+/** Raccourcis : pictogrammes 20×20 au trait (design « Menu rosace v3 »). */
 const shortcuts = [
-  { label: 'Accueil', path: '/compendium/accueil', icon: <AccueilIcon /> },
-  { label: 'Liturgie', path: '/liturgie', icon: <CalendarIcon size={14} /> },
-  { label: 'Favoris', path: '/favoris', icon: <BookmarkIcon size={14} filled /> },
-  { label: 'Réglages', path: '/reglages', icon: <SettingsIcon size={14} /> }
+  { label: 'Accueil', path: '/compendium/accueil', d: 'M3 17V9l7-6 7 6v8H3zM8 17v-5h4v5' },
+  { label: 'Liturgie', path: '/liturgie', d: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4' },
+  { label: 'Favoris', path: '/favoris', d: 'M5 2.5h10v15l-5-3.5-5 3.5z' },
+  {
+    label: 'Réglages',
+    path: '/reglages',
+    d: 'M10 7a3 3 0 100 6 3 3 0 000-6zM10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2 2M14 14l2 2M4 16l2-2M14 6l2-2'
+  }
 ];
 
 function activeWorldFromPath(pathname: string): WorldKey | null {
@@ -68,6 +47,7 @@ function activeWorldFromPath(pathname: string): WorldKey | null {
   if (pathname.startsWith('/rosaire')) return 'rosaire';
   if (pathname.startsWith('/prier')) return 'prier';
   if (pathname.startsWith('/compendium')) return 'compendium';
+  if (pathname.startsWith('/quiz')) return 'quiz';
   return null;
 }
 
@@ -112,7 +92,7 @@ interface RosaceMenuProps {
  * la classe `.is-open` de l'ancêtre `.rosace-nav`.
  */
 const RosaceMenu: React.FC<RosaceMenuProps> = ({ isOpen, onClose }) => {
-  const navigate = useNavigate();
+  const router = useIonRouter();
   const location = useLocation();
   const activeWorld = activeWorldFromPath(location.pathname);
   const [sheetRef, width] = useElementWidth<HTMLDivElement>(402);
@@ -120,11 +100,13 @@ const RosaceMenu: React.FC<RosaceMenuProps> = ({ isOpen, onClose }) => {
   useSheetDrag(sheetRef, onClose, isOpen);
 
   // Le monde courant ne fait que refermer le menu ; l'accueil de l'app a son
-  // propre bouton (« Accueil »).
+  // propre bouton (« Accueil »). Ailleurs, la page change sous le menu, sans
+  // glissement (direction 'none') : la barre reste en place et le menu,
+  // encore ouvert sur la nouvelle page, s'y referme (RosaceMenuHost).
   const go = (path: string, isCurrent = false) => {
     tapHaptic();
-    onClose();
-    if (!isCurrent && location.pathname !== path) navigate(path);
+    if (isCurrent || location.pathname === path) onClose();
+    else router.push(path, 'none');
   };
 
   return (
@@ -180,6 +162,7 @@ const RosaceMenu: React.FC<RosaceMenuProps> = ({ isOpen, onClose }) => {
           <ul className="rosace-menu-entries">
             {worlds.map((world, i) => {
               const isCurrent = world.key === activeWorld;
+              const badge = isCurrent ? 'Ici' : world.badge;
               return (
                 <li key={world.key} className="rosace-menu-entry-item" style={delay(i)}>
                   <button
@@ -188,17 +171,17 @@ const RosaceMenu: React.FC<RosaceMenuProps> = ({ isOpen, onClose }) => {
                     onClick={() => go(world.path, isCurrent)}
                     aria-current={isCurrent ? 'page' : undefined}
                   >
-                    <span className="rosace-menu-lancet" aria-hidden="true">
-                      <svg width="26" height="32" viewBox="0 0 26 32">
-                        <path d="M2 31V13A17 17 0 0 1 13 1A17 17 0 0 1 24 13V31Z" strokeWidth="0.8" />
-                      </svg>
-                      <world.Icon width={13} height={13} className="rosace-menu-lancet-icon" />
-                    </span>
+                    <img className="rosace-menu-entry-img" src={world.img} alt="" width={46} height={54} />
                     <span className="rosace-menu-entry-text">
-                      <span className="rosace-menu-entry-title">{world.label}</span>
+                      <span className="rosace-menu-entry-head">
+                        <span className="rosace-menu-entry-title">{world.label}</span>
+                        {badge && <span className="rosace-menu-entry-badge">{badge}</span>}
+                      </span>
                       <span className="rosace-menu-entry-subtitle">{world.subtitle}</span>
                     </span>
-                    {isCurrent && <span className="rosace-menu-entry-here">Ici</span>}
+                    <span className="rosace-menu-entry-chevron" aria-hidden="true">
+                      ›
+                    </span>
                   </button>
                 </li>
               );
@@ -214,7 +197,9 @@ const RosaceMenu: React.FC<RosaceMenuProps> = ({ isOpen, onClose }) => {
                 style={delay(i)}
                 onClick={() => go(s.path)}
               >
-                {s.icon}
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d={s.d} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
                 <span>{s.label}</span>
               </button>
             ))}

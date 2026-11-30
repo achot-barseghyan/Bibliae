@@ -135,7 +135,7 @@ html[data-reduce-motion='true'] .rosace-menu-rays {
 
 .rosace-menu-content {
   position: absolute;
-  top: 146px;
+  top: 140px;
   left: 30px;
   right: 30px;
 }
@@ -161,14 +161,27 @@ html[data-reduce-motion='true'] .rosace-menu-rays {
   transition: opacity 0.6s ease 420ms;
 }
 
-.rosace-menu-entries {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Entrées et raccourcis (design « Menu rosace v3 ») : cartes illustrées.
+   Elles débordent de 8px de chaque côté du contenu (22px du bord, comme la
+   maquette) sans toucher au mot « Bibliae ». Hauteurs resserrées pour que
+   5 cartes + raccourcis tiennent dans les 560px de la feuille, et que les
+   raccourcis restent au-dessus du fronton de la barre (qui monte de 36px
+   au centre). */
+
+.rosace-menu-entries,
+.rosace-menu-shortcuts {
+  margin-left: -8px;
+  margin-right: -8px;
 }
 
-.rosace-menu-entry-item + .rosace-menu-entry-item {
-  border-top: 0.5px solid var(--filet-barres);
+.rosace-menu-entries {
+  list-style: none;
+  margin-top: 8px;
+  margin-bottom: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .rosace-menu-entry-item,
@@ -200,55 +213,44 @@ html[data-reduce-motion='true'] .rosace-menu-rays {
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 13px 10px;
-  background: none;
+  min-height: 56px;
+  padding: 1px 12px 1px 4px;
   border: none;
+  border-radius: 14px;
+  background: var(--color-rosaire);
+  box-shadow: inset 0 0 0 1px var(--filet-tableaux);
   text-align: left;
   cursor: pointer;
   color: var(--color-encre);
-  transition: background 0.2s ease;
+  transition: filter 0.2s ease;
 }
 
 .rosace-menu-entry:active {
-  background: rgba(107, 30, 35, 0.04);
+  filter: brightness(0.96);
 }
 
 .rosace-menu-entry:focus-visible {
   outline: 2px solid var(--color-oxblood);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
+/* Monde courant : carte bordeaux. Couleurs fixes (comme la rosace), pour
+   garder le contraste dans tous les thèmes de lecture. */
 .rosace-menu-entry.is-current {
-  background: rgba(107, 30, 35, 0.06);
+  background: #6B1E23;
+  box-shadow: 0 8px 20px rgba(107, 30, 35, 0.25);
 }
 
-.rosace-menu-lancet {
-  position: relative;
+.rosace-menu-entry-img {
   flex: 0 0 auto;
-  width: 26px;
-  height: 32px;
+  width: 46px;
+  height: 54px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(35, 32, 26, 0.25));
 }
 
-.rosace-menu-lancet svg {
-  display: block;
-  fill: none;
-  stroke: var(--filet-barres);
-}
-
-.rosace-menu-lancet-icon {
-  position: absolute;
-  left: 6.5px;
-  top: 14px;
-  color: var(--color-oxblood);
-}
-
-.rosace-menu-entry.is-current .rosace-menu-lancet svg {
-  fill: var(--color-oxblood);
-  stroke: var(--color-or);
-}
-
-.rosace-menu-entry.is-current .rosace-menu-lancet-icon {
-  color: #F0D58E;
+.rosace-menu-entry.is-current .rosace-menu-entry-img {
+  filter: drop-shadow(0 0 6px rgba(240, 213, 142, 0.7));
 }
 
 .rosace-menu-entry-text {
@@ -258,59 +260,92 @@ html[data-reduce-motion='true'] .rosace-menu-rays {
   flex-direction: column;
 }
 
+.rosace-menu-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .rosace-menu-entry-title {
   font-family: var(--font-cormorant);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 1.15;
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1.05;
   color: var(--color-encre);
 }
 
-.rosace-menu-entry-subtitle {
-  font-family: var(--font-eb-garamond);
-  font-style: italic;
-  font-size: 14.5px;
-  line-height: 1.3;
-  color: var(--encre-60);
+.rosace-menu-entry.is-current .rosace-menu-entry-title {
+  color: #FBF7EC;
 }
 
-.rosace-menu-entry-here {
+.rosace-menu-entry-badge {
   flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: #6B1E23;
   font-family: var(--font-inter);
-  font-weight: 600;
-  font-size: 8.5px;
-  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: #F0D58E;
+}
+
+.rosace-menu-entry.is-current .rosace-menu-entry-badge {
+  background: #F0D58E;
+  color: #23201A;
+}
+
+.rosace-menu-entry-subtitle {
+  margin-top: 2px;
+  font-family: var(--font-inter);
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--encre-72);
+}
+
+.rosace-menu-entry.is-current .rosace-menu-entry-subtitle {
+  color: rgba(251, 247, 236, 0.85);
+}
+
+.rosace-menu-entry-chevron {
+  flex: 0 0 auto;
+  font-family: var(--font-cormorant);
+  font-size: 28px;
+  line-height: 1;
   color: var(--color-oxblood);
 }
 
+.rosace-menu-entry.is-current .rosace-menu-entry-chevron {
+  color: #F0D58E;
+}
+
 .rosace-menu-shortcuts {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 8px;
 }
 
 .rosace-menu-shortcut {
-  flex: 1 1 0;
-  min-width: 0;
-  /* Icône au-dessus du libellé : 4 boutons tiennent sur une ligne dès 360px. */
-  flex-direction: column;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 44px;
+  min-width: 0;
+  height: 50px;
   padding: 0 2px;
-  border: 0.5px solid var(--filet-barres);
-  /* Petite arcade */
-  border-radius: 22px 22px 4px 4px;
-  background: none;
+  border: none;
+  border-radius: 14px;
+  background: var(--color-rosaire);
+  box-shadow: inset 0 0 0 1px var(--filet-barres);
   color: var(--color-oxblood);
   cursor: pointer;
 }
 
 .rosace-menu-shortcut:active {
-  background: rgba(107, 30, 35, 0.06);
+  filter: brightness(0.96);
 }
 
 .rosace-menu-shortcut:focus-visible {
@@ -320,9 +355,7 @@ html[data-reduce-motion='true'] .rosace-menu-rays {
 
 .rosace-menu-shortcut span {
   font-family: var(--font-inter);
-  font-weight: 500;
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 12px;
   color: var(--color-encre);
 }

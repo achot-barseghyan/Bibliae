@@ -4,6 +4,7 @@ import { IonReactRouter } from '@ionic/react-router';
 import { useApplyReducedMotion } from './hooks/useReducedMotion';
 import UpdateSheet from './components/UpdateSheet';
 import DeepLinks from './components/DeepLinks';
+import RosaceMenuHost from './components/nav/RosaceMenuHost';
 import GlobalSearch from './pages/accueil/GlobalSearch';
 import { BibleReadingPrefsProvider } from './hooks/useBibleReadingPrefs';
 import CompendiumTabs from './navigation/CompendiumTabs';
@@ -110,6 +111,7 @@ const App: React.FC = () => {
               <LieuxOpeningNotice />
               <UpdateSheet />
               <DeepLinks />
+              <RosaceMenuHost />
             </GlobalSearch>
           </IonReactRouter>
         </BibleReadingPrefsProvider>

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Rosace from './Rosace';
 import RosaceMenu from './RosaceMenu';
+import { closeRosaceMenu, openRosaceMenu, useRosaceMenuPhase } from './rosaceMenuStore';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { tapHaptic } from '../../utils/haptics';
 import { activeTabIndex, type NavTab } from './compendiumTabs';
@@ -11,7 +12,6 @@ import './RosaceNavBar.css';
 // collées aux bords, le fronton au centre, et seuls les filets s'allongent ;
 // sur un écran plus étroit, le dessin entier est légèrement resserré.
 const BASE_WIDTH = 402;
-const CLOSE_MS = 550;
 
 const VITRAIL = ['#2F4A7A', '#8A2E33', '#B5892E'];
 const LEFT_X = [10, 32, 54, 76, 98, 120];
@@ -54,42 +54,14 @@ const RosaceNavBar: React.FC<RosaceNavBarProps> = ({ tabs }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [barRef, measured] = useElementWidth<HTMLDivElement>(BASE_WIDTH);
-  const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  // État commun à toutes les barres (voir rosaceMenuStore et RosaceMenuHost).
+  const phase = useRosaceMenuPhase();
   const [drawIn] = useState(() => !barHasBeenDrawn);
   const isOpen = phase === 'open';
-
-  const close = () => setPhase((p) => (p === 'open' ? 'closing' : p));
 
   useEffect(() => {
     barHasBeenDrawn = true;
   }, []);
-
-  useEffect(() => {
-    if (phase !== 'closing') return;
-    const timer = window.setTimeout(() => setPhase('closed'), CLOSE_MS);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
-
-  // Échap et bouton retour Android referment le menu.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    const onBack = (e: Event) => {
-      (e as CustomEvent<{ register: (priority: number, handler: () => void) => void }>).detail.register(110, close);
-    };
-    window.addEventListener('keydown', onKey);
-    document.addEventListener('ionBackButton', onBack);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.removeEventListener('ionBackButton', onBack);
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    close();
-  }, [location.pathname]);
 
   const w = Math.max(measured, BASE_WIDTH);
   const c = w / 2;
@@ -121,7 +93,7 @@ const RosaceNavBar: React.FC<RosaceNavBarProps> = ({ tabs }) => {
     <div
       className={`rosace-nav${tabs ? ' rosace-nav--tabs' : ''}${isOpen ? ' is-open' : ''}${phase === 'closing' ? ' is-closing' : ''}${drawIn ? ' is-drawing' : ''}`}
     >
-      <RosaceMenu isOpen={isOpen} onClose={close} />
+      <RosaceMenu isOpen={isOpen} onClose={closeRosaceMenu} />
 
       <div className="rosace-bar" ref={barRef}>
         <svg
@@ -203,8 +175,8 @@ const RosaceNavBar: React.FC<RosaceNavBarProps> = ({ tabs }) => {
           className="rosace-button"
           onClick={() => {
             tapHaptic();
-            if (isOpen) close();
-            else setPhase('open');
+            if (isOpen) closeRosaceMenu();
+            else openRosaceMenu();
           }}
           aria-label="Menu"
           aria-haspopup="dialog"
