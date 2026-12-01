@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
 import type { QuizProgress } from '../../services/quizApi';
-import { frameOf, prestigeName } from './quizLevels';
+import { frameOf, jubileeName } from './quizLevels';
 import { Medallion, QuizStars } from './quizShared';
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
@@ -22,7 +22,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Panneau du bas « Passer Prestige N ? », puis « Prestige N ! » une fois le choix fait. */
+/** Panneau du bas « Entrer dans le Jubilé N ? », puis « Jubilé N ! » une fois le choix fait. */
 const QuizPrestigeSheet: React.FC<Props> = ({ progress, onConfirm, onClose }) => {
   const [done, setDone] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -51,7 +51,7 @@ const QuizPrestigeSheet: React.FC<Props> = ({ progress, onConfirm, onClose }) =>
 
   // Avant : le prestige à venir ; après : celui que le joueur vient de prendre.
   const shown = done ? progress.prestige : progress.prestige + 1;
-  const name = prestigeName(shown);
+  const name = jubileeName(shown);
 
   const confirm = async () => {
     if (saving) return;
@@ -84,12 +84,12 @@ const QuizPrestigeSheet: React.FC<Props> = ({ progress, onConfirm, onClose }) =>
           <span className="qz-pres-rays" />
           <Medallion key={shown} level={1} prestige={shown} size={150} className="qz-pres-medal" />
         </div>
-        <p className="qz-kicker qz-pres-kicker">{done ? 'Bienvenue' : 'Prestige'}</p>
-        <h3 id="qz-pres-title">{done ? `${name} !` : `Passer ${name} ?`}</h3>
+        <p className="qz-kicker qz-pres-kicker">{done ? 'Bienvenue' : 'Niveau 50 atteint'}</p>
+        <h3 id="qz-pres-title">{done ? `${name} !` : `Entrer dans le ${name} ?`}</h3>
         <p className="qz-pres-text" aria-live="polite">
           {done
             ? `Tu repars au niveau 1. Ton cadre ${frameOf(shown)?.of ?? ''} t'accompagne désormais dans le classement.`
-            : 'Ton niveau et ton médaillon reviennent au niveau 1. Ton score, ta série et tes classements ne changent pas. Ce choix est définitif.'}
+            : 'Comme à la cinquantième année du jubilé, où chacun revenait à son patrimoine (Lv 25, 10), ton niveau et ton médaillon reviennent au niveau 1. Ton score, ta série et tes classements ne changent pas. Ce choix est définitif.'}
         </p>
         {error && (
           <p role="alert" className="qz-error">
@@ -103,7 +103,7 @@ const QuizPrestigeSheet: React.FC<Props> = ({ progress, onConfirm, onClose }) =>
         ) : (
           <>
             <button type="button" className="qz-btn qz-btn--gold qz-pres-confirm" onClick={() => void confirm()} disabled={saving}>
-              {saving ? 'Un instant…' : `Je passe ${name}`}
+              {saving ? 'Un instant…' : `J'entre dans le ${name}`}
               <span className="qz-shine" aria-hidden="true" />
             </button>
             <button type="button" className="qz-pres-later" onClick={onClose} disabled={saving}>

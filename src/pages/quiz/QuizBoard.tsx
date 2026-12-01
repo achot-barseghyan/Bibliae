@@ -2,7 +2,7 @@ import type { Leaderboard, LeaderboardPeriod, QuizContest, QuizUser } from '../.
 import { fmt, ord } from './quizFormat';
 import { Medallion, QuizStars } from './quizShared';
 import { QuizPrizeBanner } from './QuizContestCard';
-import { prestigeName } from './quizLevels';
+import { jubileeName } from './quizLevels';
 
 const TABS: [LeaderboardPeriod, string][] = [
   ['day', 'Jour'],
@@ -61,7 +61,7 @@ const QuizBoard: React.FC<Props> = ({
     : error || 'Chargement…';
   const detail = (p: { level: number; prestige: number; correct: number; played: number }) =>
     [
-      ...(p.prestige ? [prestigeName(p.prestige)] : []),
+      ...(p.prestige ? [jubileeName(p.prestige)] : []),
       `Niv. ${p.level}`,
       period === 'day' ? `${p.correct} / ${totalQuestions}` : `${p.played} quiz · ${p.correct} bonnes réponses`
     ].join(' · ');
@@ -152,7 +152,7 @@ const QuizBoard: React.FC<Props> = ({
         <span className="qz-board-who">
           <span className="qz-board-pseudo">Toi · {user.pseudo}</span>
           <span className="qz-board-detail">
-            {mine.prestige ? `${prestigeName(mine.prestige)} · ` : ''}Niv. {mine.level} ·{' '}
+            {mine.prestige ? `${jubileeName(mine.prestige)} · ` : ''}Niv. {mine.level} ·{' '}
             {me ? `sur ${fmt(board!.total)} joueur${board!.total > 1 ? 's' : ''}` : 'joue le quiz du jour pour être classé'}
           </span>
         </span>

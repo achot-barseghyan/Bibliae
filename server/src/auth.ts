@@ -409,7 +409,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       if (!rows[0]) return reply.code(401).send({ error: 'Compte introuvable.' });
       const xp = (await xpTotals([userId], client)).get(String(userId)) ?? 0;
       if (ownUser(rows[0], xp).progress.level < MAX_LEVEL) {
-        return reply.code(409).send({ error: `Le prestige s'ouvre au niveau ${MAX_LEVEL}.`, code: 'prestige_locked' });
+        return reply.code(409).send({ error: `Le jubilé s'ouvre au niveau ${MAX_LEVEL}.`, code: 'prestige_locked' });
       }
       const { rows: updated } = await client.query<UserRow>(
         `UPDATE users SET prestige = prestige + 1, xp_offset = $2 WHERE id = $1 RETURNING ${USER_COLUMNS}`,

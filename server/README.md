@@ -65,7 +65,7 @@ d'envoi configuré (SPF, DKIM), sinon les messages finissent en indésirables.
   score corrigé après un signalement la corrige aussi. Le niveau N demande 100 + 20 × (N − 1) XP, jusqu'au niveau 50.
 - Médaillon : il dépend du niveau (10 médaillons, des niveaux 1, 5, 10… 40 et 50) et ne se choisit plus.
 - Prestige : au niveau 50, le joueur peut repartir au niveau 1 (`users.prestige` + 1, `users.xp_offset` = XP totale du
-  moment). Il garde un cadre autour du médaillon (argent, or, vitrail à partir du 3e) et la mention « Prestige N » au
+  moment). Il garde un cadre autour du médaillon (argent, or, vitrail à partir du 3e) et la mention « Jubilé N » au
   classement. Score, série et classements ne changent pas.
 - Concours du mois : le 1er du classement du mois gagne le lot configuré pour ce mois (table `contests`). Sans concours actif, l'app garde le classement du mois mais n'affiche aucun lot.
 - Gagnant : une tâche (au démarrage, puis toutes les heures) désigne le 1er du mois écoulé à partir du 1er à 1 h (les parties lancées le dernier soir ont le temps de finir), une seule fois par mois (table `contest_winners`, lot recopié). Il reçoit l'e-mail « Tu as gagné » (`templates/winner.html`), puis une relance au bout de 7 jours sans adresse. Un e-mail qui échoue est retenté l'heure suivante.

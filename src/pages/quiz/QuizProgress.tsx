@@ -9,7 +9,7 @@ import {
   frameOf,
   levelRatio,
   nextRank,
-  prestigeName,
+  jubileeName,
   rankOf
 } from './quizLevels';
 import { Medallion, QuizStars } from './quizShared';
@@ -22,7 +22,7 @@ interface Props {
   onPrestige: () => Promise<void>;
 }
 
-/** Progression : niveau et barre d'XP, prestige, médaillons gagnés et barème de l'expérience. */
+/** Progression : niveau et barre d'XP, jubilé (prestige), médaillons gagnés et barème de l'expérience. */
 const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
   const [sheet, setSheet] = useState(false);
   const { level, levelXp, levelNeed, prestige } = progress;
@@ -64,7 +64,7 @@ const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
         </div>
         <div className="qz-prog-title qz-in" style={{ animationDelay: '300ms' }}>
           <p className="qz-kicker">
-            {prestige ? `${prestigeName(prestige)} · ` : ''}Niveau {level}
+            {prestige ? `${jubileeName(prestige)} · ` : ''}Niveau {level}
           </p>
           <h1>{rank.name}</h1>
         </div>
@@ -92,13 +92,13 @@ const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
       {atMax && (
         <div className="qz-prog-up">
           <p className="qz-prog-up-kicker">Niveau maximum atteint</p>
-          <p className="qz-prog-up-title">Passer {prestigeName(prestige + 1)}</p>
+          <p className="qz-prog-up-title">Entrer dans le {jubileeName(prestige + 1)}</p>
           <p className="qz-prog-up-text">
             Tu repars au niveau 1 avec le médaillon de la Bible. Tu gardes pour toujours le cadre {nextFrame.of} autour de
-            ton médaillon et la mention {prestigeName(prestige + 1)} dans le classement.
+            ton médaillon et la mention {jubileeName(prestige + 1)} dans le classement.
           </p>
           <button type="button" className="qz-prog-up-btn" aria-haspopup="dialog" onClick={() => setSheet(true)}>
-            Passer {prestigeName(prestige + 1)}
+            Entrer dans le {jubileeName(prestige + 1)}
           </button>
         </div>
       )}
@@ -141,8 +141,8 @@ const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
       </ul>
 
       <div className="qz-prog-head">
-        <p className="qz-kicker qz-kicker--or">Prestige</p>
-        <h2 className="qz-h3">{prestige ? `${prestigeName(prestige)} obtenu` : `Au niveau ${MAX_LEVEL}, repars au niveau 1`}</h2>
+        <p className="qz-kicker qz-kicker--or">Les jubilés</p>
+        <h2 className="qz-h3">{prestige ? `${jubileeName(prestige)} célébré` : `Au niveau ${MAX_LEVEL}, le jubilé te fait repartir au niveau 1`}</h2>
       </div>
       <ul className="qz-prog-card qz-prog-frames">
         {FRAMES.map((f, i) => {
@@ -151,7 +151,7 @@ const QuizProgress: React.FC<Props> = ({ progress, onBack, onPrestige }) => {
           return (
             <li key={f.of} className={`qz-prog-frame-tile${got ? ' is-got' : ''}`}>
               <Medallion level={MAX_LEVEL} prestige={i + 1} size={76} />
-              <span className="qz-prog-tile-name">{prestigeName(i + 1)}</span>
+              <span className="qz-prog-tile-name">{jubileeName(i + 1)}</span>
               <span className="qz-prog-tile-desc">Cadre {f.of}</span>
               <span className={`qz-prog-tag is-${got ? (tag === 'Actuel' ? 'current' : 'got') : i === prestige ? 'next' : 'locked'}`}>
                 {tag}

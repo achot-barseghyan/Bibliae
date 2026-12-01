@@ -1,4 +1,5 @@
 // Progression du quiz : le médaillon dépend du niveau, le prestige ajoute un cadre.
+// Le prestige s'affiche « Jubilé » : la 50e année où chacun revient à son point de départ (Lv 25, 10-13).
 // Le serveur calcule l'XP et le niveau ; l'app n'en garde que l'affichage.
 
 export const MAX_LEVEL = 50;
@@ -59,7 +60,7 @@ export const frameOf = (prestige: number): Frame | null => (prestige > 0 ? FRAME
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export const roman = (n: number) => ROMAN[n] ?? String(n);
-export const prestigeName = (n: number) => (n > 0 ? `Prestige ${roman(n)}` : '');
+export const jubileeName = (n: number) => (n > 0 ? `Jubilé ${roman(n)}` : '');
 
 /** Règles affichées sur l'écran Progression (même barème que le serveur). */
 export const XP_RULES: { text: string; value: string; none?: boolean }[] = [
