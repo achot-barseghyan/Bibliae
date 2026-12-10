@@ -189,3 +189,9 @@ export async function sendMail(to: string, mail: Mail): Promise<void> {
   if (!transport) throw new Error('SMTP_URL manquant : impossible d’envoyer des e-mails.');
   await transport.sendMail({ from: MAIL_FROM, to, ...mail });
 }
+
+/** Message interne en texte brut (alerte pour l'équipe), avec une adresse de réponse facultative. */
+export async function sendNotice(to: string, subject: string, text: string, replyTo?: string): Promise<void> {
+  if (!transport) throw new Error('SMTP_URL manquant : impossible d’envoyer des e-mails.');
+  await transport.sendMail({ from: MAIL_FROM, to, subject, text, ...(replyTo ? { replyTo } : {}) });
+}

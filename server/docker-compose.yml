@@ -47,6 +47,11 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       CONTENT_REPO: ${CONTENT_REPO:-achot-barseghyan/bibliae-content}
       CONTENT_BRANCH: ${CONTENT_BRANCH:-main}
+      # Test fermé Google Play : clé partagée avec le site (variable TESTERS_API_KEY sur Vercel) et nombre de places.
+      SITE_API_KEY: ${SITE_API_KEY:-}
+      TESTER_SEATS: ${TESTER_SEATS:-20}
+      # Destinataire de l'alerte « nouveau testeur » (envoyée par SMTP_URL).
+      TESTER_NOTIFY_EMAIL: ${TESTER_NOTIFY_EMAIL:-contact@bibliae.app}
       PORT: 3000
     ports:
       - "3000:3000"

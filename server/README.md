@@ -34,6 +34,26 @@ Sauvegarde quotidienne de la base (`crontab -e`) :
 0 3 * * * cd ~/bibliae/server && docker compose exec -T db pg_dump -U bibliae bibliae | gzip > ~/backups/bibliae-$(date +\%F).sql.gz
 ```
 
+## Testeurs Android (test fermé Google Play)
+
+Le site bibliae.app inscrit les testeurs dans la table `testers` (`src/testerRoutes.ts`). Les routes publiques exigent
+l'en-tête `X-Site-Key` = `SITE_API_KEY` (même valeur que `TESTERS_API_KEY` sur Vercel) ; nombre de places : `TESTER_SEATS`
+(20). Chaque nouvelle inscription envoie une alerte par `SMTP_URL` à `TESTER_NOTIFY_EMAIL` (contact@bibliae.app).
+Une place est prise par chaque ligne au statut `new` ou `invited` ; `removed` la libère.
+
+| Méthode | Route | |
+|---|---|---|
+| GET | `/testers/seats` | clé du site → `{ seats, taken }` |
+| POST | `/testers` | clé du site, `{ firstName, email, device: 'phone' \| 'tablet' }` → `{ ok, already, seats, taken }`, 409 si complet |
+| GET | `/admin/testers` | admin → `{ seats, taken, testers }` |
+| PUT | `/admin/testers/:id` | admin, `{ status: 'new' \| 'invited' \| 'removed' }` |
+
+Liste rapide des adresses à coller dans la Play Console :
+
+```
+docker compose exec -T db psql -U bibliae bibliae -Atc "SELECT email FROM testers WHERE status <> 'removed' ORDER BY created_at"
+```
+
 ## E-mails
 
 Les codes de vérification partent par SMTP (`SMTP_URL`, `MAIL_FROM` dans `.env`).

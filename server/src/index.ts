@@ -8,6 +8,7 @@ import { db, migrate, syncOpenQuestions, syncQuestions } from './db.ts';
 import { quizRoutes } from './quizRoutes.ts';
 import { reportRoutes } from './reportRoutes.ts';
 import { startWinnerJob, winnerRoutes } from './winnerRoutes.ts';
+import { testerRoutes } from './testerRoutes.ts';
 
 // Origines de l'app : Capacitor Android (https://localhost), iOS
 // (capacitor://localhost), le serveur Vite en développement, et le back-office
@@ -49,6 +50,7 @@ await app.register(reportRoutes);
 await app.register(contestRoutes);
 await app.register(contentRoutes);
 await app.register(winnerRoutes);
+await app.register(testerRoutes);
 
 await migrate();
 const count = await syncQuestions();
