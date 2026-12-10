@@ -4,3 +4,9 @@ api.bibliae.app {
 	encode gzip
 	reverse_proxy api:3000
 }
+
+# Back-office : conteneur lancé par deploy.sh (dépôt bibliae-backoffice), branché sur ce réseau.
+admin.bibliae.app {
+	encode gzip
+	reverse_proxy bibliae-backoffice:80
+}
