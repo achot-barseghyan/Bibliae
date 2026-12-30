@@ -84,11 +84,6 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes ffBreath {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.1); }
-}
-
 @keyframes ffRule {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -97,11 +92,6 @@
 @keyframes ffCreditIn {
   from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
   to { opacity: 1; transform: none; filter: none; }
-}
-
-@keyframes ffSheen {
-  0%, 70% { background-position: -120% 0; }
-  100% { background-position: 220% 0; }
 }
 
 @keyframes ffIn {
@@ -319,7 +309,7 @@
   margin: -180px 0 0 -180px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.42), transparent 62%);
-  animation: ffBreath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .ff-portrait-ticks {
@@ -448,18 +438,28 @@
   font-weight: 500;
   font-size: 15px;
   text-decoration: none;
-  color: transparent;
-  background: linear-gradient(100deg, #D9B66A 0 40%, #FFF3CF 50%, #D9B66A 60% 100%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #D9B66A;
   border-bottom: 0.5px solid rgba(240, 213, 142, 0.35);
-  animation: ffSheen 5s ease-in-out 2600ms infinite;
 }
 
 .ff-credit-link svg {
   width: 10px;
   height: 10px;
+  color: #D9B66A;
+}
+
+/* Portrait généré par IA : mention sur deux lignes, sans lien. */
+.ff-credit-text--ai {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ff-credit-ai {
+  font-family: var(--font-cormorant);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 14px;
   color: #D9B66A;
 }
 
@@ -632,7 +632,7 @@
 .ff-paragraph {
   margin: 0;
   font-family: var(--font-eb-garamond);
-  font-size: calc(17.5px * var(--a11y-scale));
+  font-size: calc(17.5px * var(--a11y-scale-lecture));
   line-height: calc(1.56 * var(--a11y-leading));
   color: var(--color-encre);
   text-wrap: pretty;
@@ -1131,7 +1131,7 @@
   position: relative;
   margin: 0;
   font-family: var(--font-cormorant);
-  font-size: calc(21px * var(--a11y-scale));
+  font-size: calc(21px * var(--a11y-scale-lecture));
   line-height: 1.42;
   color: var(--ff-velin);
   text-wrap: pretty;
@@ -1217,7 +1217,7 @@
   margin: -50px 0 0 -50px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.45), transparent 66%);
-  animation: ffBreath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .ff-related-arch img {

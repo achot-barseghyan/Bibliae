@@ -162,7 +162,7 @@
   margin: -150px 0 0 -150px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--ev-glow) 0%, transparent 65%);
-  animation: ev-breathe 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .ev-card-numeral {
@@ -231,7 +231,6 @@
   height: 6px;
   border-radius: 50%;
   background: var(--ev-gold);
-  animation: ev-pulse 2s ease-in-out infinite;
 }
 
 .ev-card-caption {
@@ -424,7 +423,6 @@
   border: 1px solid var(--color-or);
   box-shadow: 0 0 0 4px rgba(181, 137, 46, 0.12);
   box-sizing: border-box;
-  animation: ev-breathe-ring 3s ease-in-out infinite;
 }
 
 .ev-frise-labels {
@@ -463,30 +461,6 @@
   }
 }
 
-@keyframes ev-breathe {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes ev-breathe-ring {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.14);
-    opacity: 0.7;
-  }
-}
-
 @keyframes ev-twinkle {
   0%,
   100% {
@@ -496,18 +470,6 @@
   50% {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes ev-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.4;
-    transform: scale(0.7);
   }
 }
 

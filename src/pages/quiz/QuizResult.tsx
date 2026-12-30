@@ -160,7 +160,6 @@ const QuizResult: React.FC<Props> = ({ review, rankLabel, onBoard, onHub, report
       <div className="qz-result-actions qz-in" style={{ animationDelay: '1100ms' }}>
         <button type="button" className="qz-btn qz-btn--gold" onClick={onBoard}>
           Classement
-          <span className="qz-shine" aria-hidden="true" />
         </button>
         <button type="button" className="qz-btn qz-btn--ghost" onClick={onHub}>
           Accueil

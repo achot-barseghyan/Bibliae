@@ -76,7 +76,7 @@
   inset: -20px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.3), transparent 66%);
-  animation: bible-breath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .bible-book-ring-rays {
@@ -175,16 +175,6 @@
   gap: 12px;
   cursor: pointer;
   box-shadow: 0 14px 24px -14px rgba(0, 0, 0, 0.6);
-}
-
-.bible-book-cta-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 34%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  animation: bible-shine 5s ease-in-out infinite;
 }
 
 .bible-book-cta-label {
@@ -306,10 +296,6 @@
   box-shadow: 0 8px 16px -8px rgba(107, 30, 35, 0.8);
   color: var(--bible-on-accent);
   font-weight: 600;
-}
-
-.bible-chapter-cell.is-current {
-  animation: bible-pulse 2.4s ease-in-out infinite;
 }
 
 /* --- Lu dans un autre parcours : petit carré de sa couleur --- */

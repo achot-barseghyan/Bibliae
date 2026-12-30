@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { IonContent, IonPage } from '@ionic/react';
 import { useNavigate } from 'react-router-dom';
 import { EVENTS, TESTAMENT_SPLIT_X, eventImageUrl, eventPath, setEventCardRect, type BibleEvent } from '../data/events';
-import { FEAST_LABELS, daysUntilFeast, feastCountdownLabel, type FeastId } from '../services/liturgicalFeasts';
+import { FEAST_LABELS, feastCountdownLabel, type FeastId } from '../services/liturgicalFeasts';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { tapHaptic } from '../utils/haptics';
@@ -36,18 +36,9 @@ let sessionIndex: number | null = null;
 let entrancePlayed = false;
 
 /** Événement dont la fête est la plus proche. */
-function nearestFeastIndex(): number {
-  let best = 0;
-  let bestDays = Infinity;
-  EVENTS.forEach((event, i) => {
-    if (!event.feast) return;
-    const days = daysUntilFeast(event.feast);
-    if (days < bestDays) {
-      bestDays = days;
-      best = i;
-    }
-  });
-  return best;
+/** Carte sélectionnée à l'ouverture : la Création, premier épisode. */
+function defaultIndex(): number {
+  return Math.max(0, EVENTS.findIndex((e) => e.id === 'creation'));
 }
 
 const clampIndex = (i: number) => Math.min(EVENTS.length - 1, Math.max(0, i));
@@ -189,7 +180,7 @@ const Evenements: React.FC = () => {
   const prefersReduced = usePrefersReducedMotion();
   const reduceMotion = settings.reduceMotion || prefersReduced;
 
-  const [active, setActive] = useState(() => sessionIndex ?? nearestFeastIndex());
+  const [active, setActive] = useState(() => sessionIndex ?? defaultIndex());
   const [entering] = useState(() => !entrancePlayed && !reduceMotion);
   const [entryIndex] = useState(active);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -499,7 +490,7 @@ const Evenements: React.FC = () => {
                 {event.tableaux !== null && (
                   <>
                     <span className="ev-open-sep" aria-hidden="true" />
-                    <span className="ev-open-count">{event.tableaux} tableaux</span>
+                    <span className="ev-open-count">{event.tableaux} {event.tableauxLabel ?? 'tableaux'}</span>
                   </>
                 )}
               </button>

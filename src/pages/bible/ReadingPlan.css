@@ -396,7 +396,7 @@
   inset: -26px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.26), transparent 64%);
-  animation: bible-breath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 /* Une graduation par jour (360° / 365 ≈ 0,9863°). */
@@ -847,7 +847,7 @@
   inset: -18px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.28), transparent 64%);
-  animation: bible-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .plan-day-ring-rays {
@@ -1130,7 +1130,7 @@
   inset: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.45), transparent 66%);
-  animation: bible-breath 4s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .plan-finale-kicker {
@@ -1404,16 +1404,6 @@
   gap: 12px;
   cursor: pointer;
   box-shadow: 0 14px 24px -14px rgba(0, 0, 0, 0.6);
-}
-
-.plan-card-cta-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 34%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  animation: bible-shine 5s ease-in-out infinite;
 }
 
 .plan-card-cta-label {

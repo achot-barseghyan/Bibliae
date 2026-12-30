@@ -36,7 +36,7 @@ export const BibleReadingPrefsProvider: React.FC<{ children: ReactNode }> = ({ c
   const prefs = appData.settings.bibleReading;
 
   // La police et le thème choisis ici s'appliquent à toute l'app (voir
-  // theme/variables.css) : posés sur <html>, comme data-text-scale
+  // theme/variables.css) : posés sur <html>, comme data-line-spacing
   // (useAccessibility), pas seulement sur le conteneur .bible-world.
   useEffect(() => {
     const root = document.documentElement;

@@ -57,7 +57,7 @@
 .jour-detail-paragraph {
   font-family: var(--font-lecture);
   font-weight: 400;
-  font-size: calc(21px * var(--a11y-scale));
+  font-size: calc(21px * var(--a11y-scale-lecture));
   line-height: calc(1.7 * var(--a11y-leading));
   color: var(--color-encre);
   margin: 18px 0 0;
@@ -297,24 +297,9 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes jlBreath {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
-
-@keyframes jlPing {
-  0% { box-shadow: 0 0 0 0 rgba(240, 213, 142, 0.7); }
-  100% { box-shadow: 0 0 0 12px rgba(240, 213, 142, 0); }
-}
-
 @keyframes jlShimmer {
   0% { background-position: -200px 0; }
   100% { background-position: 200px 0; }
-}
-
-@keyframes jlSun {
-  0%, 100% { box-shadow: 0 0 18px 4px rgba(240, 213, 142, 0.75); }
-  50% { box-shadow: 0 0 30px 10px rgba(240, 213, 142, 0.95); }
 }
 
 @keyframes jlIn {
@@ -499,7 +484,7 @@
   inset: -20px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.22), transparent 62%);
-  animation: jlBreath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .jl-wheel-svg {
@@ -528,9 +513,19 @@
   font-size: 7.5px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Un mot par ligne : « Temps ordinaire » déborderait à gauche de l'écran. */
+  width: min-content;
+  line-height: 1.35;
+  text-align: center;
   color: rgba(244, 237, 220, 0.65);
   pointer-events: none;
+}
+
+/* Très petits écrans : la roue et ses libellés rentrent dans la largeur. */
+@media (max-width: 359px) {
+  .jl-wheel {
+    zoom: 0.86;
+  }
 }
 
 .jl-wheel-marker {
@@ -561,8 +556,7 @@
   border-radius: 50%;
   background: var(--jl-or-clair);
   animation:
-    jlFade 1200ms ease 600ms backwards,
-    jlPing 2.2s ease-out infinite;
+    jlFade 1200ms ease 600ms backwards;
 }
 
 .jl-wheel-center {
@@ -588,7 +582,8 @@
 }
 
 .jl-wheel-month {
-  margin-top: 6px;
+  /* Dégage le bas des chiffres elzéviriens (3, 4, 5, 7, 9). */
+  margin-top: 20px;
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: 9px;
@@ -971,7 +966,7 @@
   display: block;
   margin-top: 8px;
   font-family: var(--font-cormorant);
-  font-size: calc(20px * var(--a11y-scale));
+  font-size: calc(20px * var(--a11y-scale-lecture));
   line-height: 1.4;
   color: var(--color-encre);
   text-wrap: pretty;
@@ -1049,7 +1044,7 @@
   flex-wrap: wrap;
   column-gap: 0.26em;
   font-family: var(--font-cormorant);
-  font-size: calc(23px * var(--a11y-scale));
+  font-size: calc(23px * var(--a11y-scale-lecture));
   line-height: 1.38;
   color: var(--jl-velin);
 }
@@ -1226,7 +1221,7 @@
   height: 22px;
   border-radius: 50%;
   background: radial-gradient(circle, #FFF6DE, #F0D58E 60%, #B5892E);
-  animation: jlSun 3s ease-in-out infinite;
+  box-shadow: 0 0 18px 4px rgba(240, 213, 142, 0.6);
 }
 
 .jl-dial-center {

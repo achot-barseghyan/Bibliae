@@ -188,7 +188,6 @@ const QuizPlay: React.FC<Props> = ({
               </span>
               {question.post && <span>{question.post}</span>}
             </div>
-            {r?.correct && <span className="qz-shine qz-shine--once" aria-hidden="true" />}
           </div>
           <p className="qz-open-hint">
             <span aria-hidden="true" />
@@ -244,7 +243,6 @@ const QuizPlay: React.FC<Props> = ({
               <span className="qz-choice-lines" aria-hidden="true" />
               <span className="qz-choice-mark">{mark}</span>
               <span className="qz-choice-label">{label}</span>
-              {r && i === r.good && <span className="qz-shine qz-shine--once" aria-hidden="true" />}
             </button>
           );
         })}

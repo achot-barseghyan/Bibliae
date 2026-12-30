@@ -176,12 +176,6 @@
   margin: -3px 0 0 -3px;
   border-radius: 50%;
   background: #f0d58e;
-  animation: parcours-plan-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes parcours-plan-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.6); opacity: 0.4; }
 }
 
 .parcours-selector-plan-text {

@@ -237,8 +237,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-oxblood);
-  animation: rubrique-dot 2.2s ease-out infinite;
+  background: var(--color-oxblood);
 }
 
 .rubrique-tip-text {
@@ -966,14 +965,6 @@
   background: var(--color-papier);
 }
 
-.rubrique-step-pulse {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  animation: rubrique-dot 3s ease-out infinite;
-  animation-delay: var(--rb-delay);
-}
-
 .rubrique-step-photo {
   position: absolute;
   inset: 0;
@@ -1034,157 +1025,6 @@
   color: rgba(35, 32, 26, 0.74);
 }
 
-/* Chemin vers le baptême */
-
-.rubrique-chemin {
-  margin-top: 16px;
-  padding: 20px 12px 18px;
-  border-radius: 18px;
-  background: #F7F1E2;
-  box-shadow: inset 0 0 0 0.5px rgba(35, 32, 26, 0.22), 0 10px 18px -16px rgba(20, 16, 12, 0.5);
-}
-
-.rubrique-arc {
-  position: relative;
-  width: 300px;
-  height: 176px;
-  margin: 10px auto 0;
-}
-
-.rubrique-arc svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-.rubrique-arc-progress {
-  transition: stroke-dashoffset 1100ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.rubrique-content .rubrique-arc-stop {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-}
-
-.rubrique-arc-stop span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: rgba(35, 32, 26, 0.25);
-  box-shadow: 0 0 0 3px var(--color-papier);
-  transition: background 500ms;
-}
-
-.rubrique-arc-stop.is-reached span {
-  background: var(--color-or);
-}
-
-.rubrique-pilgrim {
-  position: absolute;
-  left: 150px;
-  top: 150px;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  transition: transform 1100ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.rubrique-pilgrim span {
-  position: absolute;
-  left: -141px;
-  top: -11px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--color-oxblood);
-  animation: rubrique-dot 2.4s ease-out infinite;
-}
-
-.rubrique-arc-center {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 96px;
-  text-align: center;
-}
-
-.rubrique-arc-roman {
-  display: block;
-  font-family: var(--font-cormorant);
-  font-weight: 300;
-  font-size: 46px;
-  line-height: 1;
-  color: var(--color-oxblood);
-}
-
-.rubrique-arc-label {
-  display: block;
-  margin-top: 4px;
-  font-family: var(--font-inter);
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(35, 32, 26, 0.55);
-}
-
-.rubrique-stage {
-  min-height: 118px;
-  margin-top: 20px;
-  text-align: center;
-}
-
-.rubrique-stage-title {
-  font-family: var(--font-cormorant);
-  font-weight: 500;
-  font-size: calc(26px * var(--a11y-scale));
-  line-height: 1.15;
-  color: var(--color-encre);
-}
-
-.rubrique-stage-text {
-  max-width: 300px;
-  margin: 10px auto 0 !important;
-  font-family: var(--font-eb-garamond);
-  font-size: calc(16.5px * var(--a11y-scale));
-  line-height: 1.45;
-  color: rgba(35, 32, 26, 0.76);
-  text-wrap: pretty;
-}
-
-.rubrique-stage-bars {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-/* Trait de 4 px dans une zone de toucher de 44 px. */
-.rubrique-content .rubrique-stage-bar {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  margin: -20px 0;
-}
-
-.rubrique-stage-bar span {
-  display: block;
-  width: 10px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(35, 32, 26, 0.2);
-  transition: width 500ms cubic-bezier(0.2, 0.7, 0.2, 1), background 500ms;
-}
-
-.rubrique-stage-bar.is-current span {
-  width: 28px;
-  background: var(--color-oxblood);
-}
-
 /* Parler à une paroisse */
 
 .rubrique-contact {
@@ -1213,7 +1053,7 @@
   margin: -100px 0 0 -100px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.45), rgba(240, 213, 142, 0.08) 45%, transparent 70%);
-  animation: rubrique-breath 3.2s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .rubrique-candle-flame {
@@ -1382,31 +1222,11 @@
   color: var(--color-oxblood);
 }
 
-/* L'arc mesure 300 px : il garde sa place sur les très petits écrans. */
-@media (max-width: 359px) {
-  .rubrique-chemin {
-    margin-left: -10px;
-    margin-right: -10px;
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-}
-
 /* --- Animations --- */
 
 @keyframes rubrique-zoom {
   0% { transform: scale(1); }
   100% { transform: scale(1.1); }
-}
-
-@keyframes rubrique-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(181, 137, 46, 0.6); }
-  50% { box-shadow: 0 0 0 9px rgba(181, 137, 46, 0); }
-}
-
-@keyframes rubrique-breath {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.95; transform: scale(1.08); }
 }
 
 @keyframes rubrique-flame {
@@ -1419,9 +1239,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rubrique-banner-photo,
   .rubrique-pulse,
-  .rubrique-step-pulse,
   .rubrique-step-photo span,
-  .rubrique-pilgrim span,
   .rubrique-candle-halo,
   .rubrique-candle-flame {
     animation: none;

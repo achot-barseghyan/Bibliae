@@ -159,7 +159,7 @@
   margin: -130px 0 0 -130px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.35), transparent 62%);
-  animation: am-breath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .am-window-frame {
@@ -867,11 +867,6 @@
 @keyframes am-twinkle {
   0%, 100% { opacity: 0.15; }
   50% { opacity: 1; }
-}
-
-@keyframes am-breath {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.12); }
 }
 
 @media (prefers-reduced-motion: reduce) {

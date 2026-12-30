@@ -192,7 +192,6 @@ const UpdateSheet: React.FC = () => {
 
         <div className="us-actions">
           <button type="button" className="us-store" onClick={goStore}>
-            <span className="us-store-shine" aria-hidden="true" />
             {prompt.platform === 'android' ? <PlayIcon /> : <AppStoreIcon />}
             <span className="us-store-text">
               <span className="us-store-pre">{store.pre}</span>

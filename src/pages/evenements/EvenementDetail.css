@@ -39,6 +39,10 @@
   transform: scaleX(-1);
 }
 
+.evd-art.is-cover {
+  object-fit: cover;
+}
+
 /* --- Étoiles --- */
 
 .evd-stars {
@@ -94,7 +98,7 @@
   margin: -110px 0 0 -110px;
   transform: none;
   background: radial-gradient(circle, rgba(255, 244, 214, 0.55) 0%, rgba(240, 213, 142, 0.2) 35%, transparent 68%);
-  animation: evd-pulse 5.5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .evd-hero-glow.is-warm {
@@ -103,7 +107,7 @@
   margin: -60px 0 0 -100px;
   transform: none;
   background: radial-gradient(closest-side, rgba(255, 190, 110, 0.55), transparent);
-  animation: evd-pulse 3.2s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .evd-hero-fade {
@@ -114,6 +118,52 @@
   height: 90px;
   background: linear-gradient(to bottom, rgba(239, 231, 211, 0), var(--evd-papier));
   pointer-events: none;
+}
+
+/* Lueur blanche qui respire (la lumière qui sort des ténèbres). */
+.evd-hero-glow.is-light {
+  width: 260px;
+  height: 200px;
+  margin: -100px 0 0 -130px;
+  transform: none;
+  background: radial-gradient(ellipse, rgba(255, 246, 214, 0.95) 0%, rgba(255, 226, 150, 0.35) 40%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0.75;
+}
+
+.evd-hero-stars {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.evd-hero-fade.is-night {
+  height: 120px;
+  background: linear-gradient(to bottom, transparent, rgba(27, 38, 64, 0.55));
+}
+
+.evd-hero-caption {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-cormorant);
+  font-style: italic;
+  font-size: calc(22px * var(--a11y-scale));
+  line-height: 1.25;
+  color: #f4eddc;
+  text-shadow: 0 2px 14px rgba(20, 28, 48, 0.6);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 1600ms ease 400ms, transform 1600ms var(--evd-ease) 400ms;
+}
+
+.evd-hero-caption.is-in {
+  opacity: 1;
+  transform: none;
 }
 
 /* Agrandissement de la carte de la liste : son illustration s'efface au
@@ -264,6 +314,14 @@
   margin: 4px 0 0;
 }
 
+.evd-section-title.is-dark h2 {
+  color: #f4eddc;
+}
+
+.evd-section-title.is-dark p {
+  color: var(--evd-or-clair);
+}
+
 /* --- 3. Titre --- */
 
 .evd-title-block {
@@ -271,6 +329,10 @@
   margin-top: -36px;
   padding: 0 28px;
   text-align: center;
+}
+
+.evd-title-block.is-below-night {
+  margin-top: 22px;
 }
 
 .evd-kicker {
@@ -324,6 +386,16 @@
 
 .evd-rule.is-in .evd-rule-star {
   transform: none;
+}
+
+.evd-rule-star.is-circle circle:first-child {
+  fill: none;
+  stroke: var(--evd-or);
+  stroke-width: 0.9;
+}
+
+.evd-rule-star.is-circle circle:last-child {
+  fill: var(--evd-or);
 }
 
 /* --- 4. Repères --- */
@@ -472,6 +544,13 @@
   transform: none;
 }
 
+/* Halo libre de la maquette : cadre resserré, flou doux. */
+.evd-glow.is-free {
+  inset: 10px;
+  border-radius: 0;
+  filter: blur(14px);
+}
+
 .evd-layers {
   position: absolute;
   inset: 0;
@@ -499,6 +578,49 @@
 
 .evd-enter-float {
   transform: translateY(16px);
+}
+
+.evd-enter-down {
+  transform: translateY(-20px);
+}
+
+.evd-enter-grow {
+  transform: scale(0.6);
+}
+
+/* Boucles d'ambiance des illustrations. */
+.evd-loop {
+  width: 100%;
+  height: 100%;
+  animation-duration: 6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.evd-loop.is-sway {
+  animation-name: evd-sway;
+  transform-origin: 50% 100%;
+}
+
+.evd-loop.is-spin {
+  animation-name: evd-spin;
+  animation-timing-function: linear;
+}
+
+.evd-loop.is-float {
+  animation-name: evd-float;
+}
+
+.evd-loop.is-drift {
+  animation-name: evd-drift;
+}
+
+.evd-loop.is-twinkle {
+  animation-name: evd-twinkle-soft;
+}
+
+.evd-loop.is-swim {
+  animation-name: evd-swim;
 }
 
 .is-in .evd-layer {
@@ -579,6 +701,21 @@
   color: var(--evd-or-pale);
 }
 
+.evd-ref-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.evd-refrain {
+  font-family: var(--font-eb-garamond);
+  font-style: italic;
+  font-size: calc(13.5px * var(--a11y-scale));
+  color: rgba(35, 32, 26, 0.55);
+}
+
 /* --- 6. Chant des anges --- */
 
 .evd-chorus {
@@ -615,7 +752,7 @@
   inset: -20%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(240, 213, 142, 0.45), rgba(240, 213, 142, 0.12) 55%, transparent);
-  animation: evd-pulse 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .evd-float {
@@ -650,6 +787,309 @@
 
 .evd-word.is-lit {
   opacity: 1;
+}
+
+.evd-spin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: evd-spin 90s linear infinite;
+}
+
+/* Bande dorée : le regard de Dieu sur la Création. */
+.evd-chorus.is-gold {
+  padding: 64px 32px 70px 44px;
+  color: var(--evd-encre);
+  background: linear-gradient(
+    to bottom,
+    var(--evd-papier) 0%,
+    #f3dfa6 16%,
+    #e9c36f 55%,
+    #f3dfa6 86%,
+    var(--evd-papier) 100%
+  );
+}
+
+.evd-chorus.is-gold .evd-chorus-angel {
+  width: 170px;
+  height: 170px;
+  margin-bottom: 22px;
+}
+
+.evd-chorus.is-gold .evd-chorus-halo {
+  inset: -40px;
+  background: radial-gradient(circle, rgba(255, 250, 232, 0.95), transparent 66%);
+  animation-duration: 4.6s;
+}
+
+.evd-chorus.is-gold .evd-chorus-label {
+  color: var(--evd-oxblood);
+}
+
+.evd-chorus.is-gold .evd-chorus-quote {
+  font-weight: 500;
+  font-size: calc(29px * var(--a11y-scale));
+  line-height: 1.26;
+  text-wrap: balance;
+}
+
+.evd-chorus-note {
+  max-width: 300px;
+  margin: 18px auto 0;
+  font-family: var(--font-eb-garamond);
+  font-size: calc(15px * var(--a11y-scale));
+  line-height: 1.5;
+  color: rgba(35, 32, 26, 0.78);
+}
+
+/* --- 3 bis. Prologue --- */
+
+.evd-prologue {
+  padding: 26px 30px 0;
+  text-align: center;
+}
+
+.evd-prologue-art {
+  position: relative;
+  width: 150px;
+  height: 96px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 1600ms ease, transform 1800ms var(--evd-ease);
+}
+
+.evd-prologue-art.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.evd-prologue-halo {
+  position: absolute;
+  inset: -18px -30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 240, 205, 0.9), transparent 68%);
+  opacity: 0.75;
+}
+
+.evd-prologue-quote {
+  margin: 16px 0 14px;
+  font-family: var(--font-cormorant);
+  font-style: italic;
+  font-size: calc(25px * var(--a11y-scale));
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+/* --- 6 bis. Comprendre le récit (en miroir) --- */
+
+.evd-mirror {
+  margin-top: 30px;
+  padding: 46px 20px 44px;
+  background: var(--evd-nuit);
+}
+
+.evd-mirror .evd-section-title {
+  margin-bottom: 12px;
+}
+
+.evd-mirror-intro {
+  max-width: 320px;
+  margin: 0 auto 22px;
+  text-align: center;
+  font-family: var(--font-eb-garamond);
+  font-size: calc(15.5px * var(--a11y-scale));
+  line-height: 1.5;
+  color: rgba(244, 237, 220, 0.78);
+}
+
+.evd-mirror-row {
+  display: grid;
+  grid-template-columns: 1fr 30px 1fr;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.evd-mirror-head {
+  text-align: center;
+  font-family: var(--font-inter);
+  font-size: calc(9px * var(--a11y-scale));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--evd-or-clair);
+}
+
+.evd-mirror-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(244, 237, 220, 0.07);
+  box-shadow: inset 0 0 0 0.5px rgba(240, 213, 142, 0.35);
+  opacity: 0;
+  transition: opacity 900ms ease, transform 1000ms var(--evd-ease);
+}
+
+.evd-mirror-tile.is-from-left {
+  transform: translateX(-24px);
+}
+
+.evd-mirror-tile.is-from-right {
+  transform: translateX(24px);
+  transition-delay: 220ms;
+}
+
+.evd-mirror-row.is-in .evd-mirror-tile {
+  opacity: 1;
+  transform: none;
+}
+
+.evd-mirror-thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--evd-carte);
+}
+
+.evd-mirror-thumb.is-wide {
+  width: 56px;
+  background: none;
+}
+
+.evd-mirror-thumb.is-wide .evd-art {
+  transform: scale(1.4);
+}
+
+.evd-mirror-text {
+  min-width: 0;
+}
+
+.evd-mirror-day {
+  display: block;
+  font-family: var(--font-cormorant);
+  font-weight: 600;
+  font-size: calc(13px * var(--a11y-scale));
+  color: var(--evd-or-clair);
+}
+
+.evd-mirror-label {
+  display: block;
+  font-family: var(--font-cormorant);
+  font-size: calc(15.5px * var(--a11y-scale));
+  line-height: 1.1;
+  color: #f4eddc;
+}
+
+.evd-mirror-arrow {
+  justify-self: center;
+  overflow: visible;
+}
+
+.evd-mirror-arrow path {
+  stroke: var(--evd-or-clair);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition-duration: 1200ms;
+  transition-delay: 300ms;
+}
+
+.evd-mirror-last {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(240, 213, 142, 0.22), rgba(240, 213, 142, 0.08));
+  box-shadow: inset 0 0 0 0.5px rgba(240, 213, 142, 0.6);
+}
+
+.evd-mirror-last .evd-mirror-day {
+  color: var(--evd-or-pale);
+}
+
+.evd-mirror-last .evd-mirror-label {
+  font-size: calc(16px * var(--a11y-scale));
+  line-height: 1.15;
+}
+
+.evd-mirror-note {
+  margin: 18px 4px 0;
+  text-align: center;
+  font-family: var(--font-eb-garamond);
+  font-style: italic;
+  font-size: calc(14.5px * var(--a11y-scale));
+  line-height: 1.5;
+  color: rgba(244, 237, 220, 0.7);
+}
+
+/* --- 6 ter. Les créatures --- */
+
+.evd-animals-section {
+  padding: 54px 22px 0;
+}
+
+.evd-animals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 10px;
+}
+
+.evd-animal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(22px) scale(0.92);
+  transition: opacity 900ms ease, transform 1100ms var(--evd-ease);
+}
+
+.evd-animals.is-in .evd-animal {
+  opacity: 1;
+  transform: none;
+}
+
+.evd-animal-frame {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  border-radius: 14px;
+  background: var(--evd-carte);
+  box-shadow: inset 0 0 0 1px rgba(181, 137, 46, 0.35);
+  overflow: hidden;
+}
+
+.evd-animal-art {
+  position: absolute;
+  inset: 8px;
+}
+
+/* Le nom s'écrit de gauche à droite, comme donné par l'homme. */
+.evd-animal-name {
+  margin-top: 8px;
+  font-family: var(--font-cormorant);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(17px * var(--a11y-scale));
+  line-height: 1;
+  color: var(--evd-oxblood);
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 900ms var(--evd-draw-ease);
+}
+
+.evd-animals.is-in .evd-animal-name {
+  clip-path: inset(0 0 0 0);
+}
+
+.evd-animals-text {
+  margin-top: 20px;
+  text-align: center;
 }
 
 /* --- 7. Personnages --- */
@@ -745,6 +1185,22 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(35, 32, 26, 0.6);
+}
+
+.evd-character-text {
+  margin-top: 11px;
+  font-family: var(--font-eb-garamond);
+  font-size: calc(14px * var(--a11y-scale));
+  line-height: 1.45;
+  color: rgba(35, 32, 26, 0.75);
+}
+
+.evd-character-ref {
+  margin-top: 8px;
+  font-family: var(--font-inter);
+  font-size: calc(10px * var(--a11y-scale));
+  letter-spacing: 0.1em;
+  color: var(--evd-oxblood);
 }
 
 /* --- 8. Le chemin --- */
@@ -886,6 +1342,137 @@
   text-align: center;
 }
 
+/* Décor bord à bord (le jardin d'Éden). */
+.evd-scene-section.is-bleed {
+  padding: 54px 0 0;
+}
+
+.evd-scene-section.is-bleed .evd-scene {
+  overflow: hidden;
+}
+
+.evd-scene-section.is-bleed .evd-scene-text {
+  margin-top: 18px;
+  padding: 0 26px;
+}
+
+.evd-scene-bg {
+  position: absolute;
+  inset: 0 -4px;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1600ms ease, transform 2400ms var(--evd-ease);
+}
+
+.evd-scene.is-in > .evd-scene-bg {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- 9 bis. La foi de l'Église --- */
+
+.evd-faith-section {
+  padding: 54px 22px 0;
+}
+
+.evd-faith {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.evd-faith-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--evd-carte);
+  box-shadow: inset 0 0 0 1px rgba(181, 137, 46, 0.4);
+}
+
+.evd-faith-num {
+  flex: none;
+  min-width: 26px;
+  font-family: var(--font-cormorant);
+  font-weight: 300;
+  font-size: 34px;
+  line-height: 0.9;
+  color: var(--evd-or);
+}
+
+.evd-faith-body {
+  min-width: 0;
+}
+
+.evd-faith-title {
+  display: block;
+  font-family: var(--font-cormorant);
+  font-weight: 600;
+  font-size: calc(20px * var(--a11y-scale));
+  line-height: 1.1;
+}
+
+.evd-faith-text {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-eb-garamond);
+  font-size: calc(15px * var(--a11y-scale));
+  line-height: 1.48;
+  color: rgba(35, 32, 26, 0.82);
+}
+
+.evd-faith-ref {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-inter);
+  font-size: calc(10px * var(--a11y-scale));
+  letter-spacing: 0.1em;
+  color: var(--evd-oxblood);
+}
+
+.evd-aside {
+  position: relative;
+  margin-top: 14px;
+  padding: 16px 16px 16px 58px;
+  border-radius: 16px;
+  background: var(--evd-nuit);
+  overflow: hidden;
+}
+
+.evd-aside-mark {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff0c4, var(--evd-or-clair));
+  font-family: var(--font-cormorant);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 30px;
+  text-align: center;
+  color: var(--evd-oxblood);
+}
+
+.evd-aside-label {
+  margin: 0;
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: calc(9.5px * var(--a11y-scale));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--evd-or-clair);
+}
+
+.evd-aside-text {
+  margin: 6px 0 0;
+  font-family: var(--font-eb-garamond);
+  font-size: calc(15px * var(--a11y-scale));
+  line-height: 1.5;
+  color: rgba(244, 237, 220, 0.88);
+}
+
 /* --- 10. Dans la liturgie --- */
 
 .evd-liturgy-section {
@@ -964,6 +1551,34 @@
   font-weight: 600;
 }
 
+/* Trois colonnes égales quand chaque date porte une note. */
+.evd-liturgy.has-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.evd-liturgy.has-notes .evd-liturgy-day {
+  width: auto;
+}
+
+.evd-liturgy-pill.is-word strong {
+  font-size: 22px;
+}
+
+.evd-liturgy-pill.is-word span {
+  font-size: 8px;
+}
+
+.evd-liturgy-note {
+  margin-top: 4px;
+  font-family: var(--font-eb-garamond);
+  font-style: italic;
+  font-size: calc(12.5px * var(--a11y-scale));
+  line-height: 1.35;
+  color: rgba(35, 32, 26, 0.6);
+}
+
 /* --- 11. Pied de page --- */
 
 .evd-footer {
@@ -1003,18 +1618,6 @@
   }
 }
 
-@keyframes evd-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
 @keyframes evd-twinkle {
   0%,
   100% {
@@ -1034,6 +1637,52 @@
   }
   50% {
     transform: translateY(-8px);
+  }
+}
+
+@keyframes evd-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes evd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes evd-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(10px, -6px) rotate(-3deg);
+  }
+}
+
+@keyframes evd-twinkle-soft {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes evd-swim {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-10px);
   }
 }
 

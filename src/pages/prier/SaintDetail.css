@@ -37,7 +37,7 @@
   inset: -22px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.32), transparent 64%);
-  animation: bible-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .saint-detail-medallion-rays {
@@ -105,7 +105,7 @@
   margin: 0;
   padding: 26px 26px 0;
   font-family: var(--font-cormorant);
-  font-size: calc(20px * var(--a11y-scale));
+  font-size: calc(20px * var(--a11y-scale-lecture));
   line-height: calc(1.52 * var(--a11y-leading, 1));
   color: var(--color-encre);
   text-wrap: pretty;
@@ -136,7 +136,7 @@
   margin-left: -110px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.18), transparent 66%);
-  animation: bible-breath 6s ease-in-out infinite;
+  opacity: 0.75;
   pointer-events: none;
 }
 
@@ -172,7 +172,7 @@
   position: relative;
   margin: 14px 0 0;
   font-family: var(--font-cormorant);
-  font-size: calc(21px * var(--a11y-scale));
+  font-size: calc(21px * var(--a11y-scale-lecture));
   line-height: calc(1.54 * var(--a11y-leading, 1));
   color: #f4eddc;
   white-space: pre-line;

@@ -224,7 +224,7 @@
   height: 150px;
   margin: -75px 0 0 -75px;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.55), transparent 65%);
-  animation: pc-breath 3.6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .pc-light {
@@ -1196,7 +1196,7 @@
   font-size: 44px;
   line-height: 1.05;
   color: var(--pc-or-clair);
-  animation: pc-glow 4s ease-in-out infinite;
+  text-shadow: 0 0 18px rgba(240, 213, 142, 0.35);
 }
 
 .pc-thomas-rule {
@@ -1276,19 +1276,9 @@
   50% { opacity: 1; }
 }
 
-@keyframes pc-breath {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.25); }
-}
-
 @keyframes pc-drop {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(100%); }
-}
-
-@keyframes pc-glow {
-  0%, 100% { text-shadow: 0 0 18px rgba(240, 213, 142, 0.35); }
-  50% { text-shadow: 0 0 34px rgba(240, 213, 142, 0.85); }
 }
 
 @media (prefers-reduced-motion: reduce) {

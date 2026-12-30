@@ -456,7 +456,17 @@ const LiturgieLecture: React.FC = () => {
           </div>
 
           {useSegments && n > 1 && (
-            <div className="lec-segments" role="tablist" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+            <div
+              className="lec-segments"
+              role="tablist"
+              style={
+                {
+                  gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`,
+                  '--segments': n,
+                  '--longest-word': Math.max(...parts.flatMap((p) => p.short.split(/\s+/).map((word) => word.length)))
+                } as CSSProperties
+              }
+            >
               <span
                 className="lec-segments-thumb"
                 aria-hidden="true"

@@ -51,7 +51,6 @@ const QuizPracticeEnd: React.FC<Props> = ({ title, review, results, mastered, on
       <div className="qz-pend-actions">
         <button type="button" className="qz-btn qz-btn--gold" onClick={onAgain}>
           {review ? 'Retour au carnet' : 'Encore 10 questions'}
-          <span className="qz-shine" aria-hidden="true" />
         </button>
         {!review && (
           <button type="button" className="qz-btn qz-btn--ghost" onClick={onCarnet}>

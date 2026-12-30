@@ -12,7 +12,7 @@ import './LieuxOpeningNotice.css';
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
 /**
- * Annonce de l'ouverture de la section Lieux, montrée une seule fois au
+ * Annonce de l'ouverture de l'Atlas biblique (section Lieux), montrée une seule fois au
  * lancement aux utilisateurs qui avaient demandé « Me prévenir à
  * l'ouverture ». Remplace une notification push (sans serveur) : elle
  * n'apparaît qu'à l'ouverture de l'app, une fois la section livrée.
@@ -41,7 +41,7 @@ const LieuxOpeningNotice: React.FC = () => {
     tapHaptic();
     markLieuxNoticeShown();
     setIsOpen(false);
-    if (discover) navigate('/compendium/lieux');
+    if (discover) navigate('/atlas');
   };
 
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -77,14 +77,14 @@ const LieuxOpeningNotice: React.FC = () => {
             <CompassRose className="lieux-notice-compass" />
             <p className="lieux-notice-kicker">Nouveau</p>
             <h2 id="lieux-notice-title" className="lieux-notice-title">
-              Les lieux de la Bible sont ouverts
+              L'Atlas biblique est ouvert
             </h2>
             <p className="lieux-notice-text">
-              Vous nous aviez demandé de vous prévenir : la section Lieux est maintenant disponible
-              dans le Compendium.
+              Vous nous aviez demandé de vous prévenir : onze cartes et les lieux de la Bible vous
+              attendent, à retrouver aussi depuis La Bible et pendant la lecture.
             </p>
             <button type="button" className="lieux-notice-discover" onClick={() => close(true)}>
-              Découvrir les lieux
+              Ouvrir l'Atlas
             </button>
             <button type="button" className="lieux-notice-later" onClick={() => close(false)}>
               Plus tard

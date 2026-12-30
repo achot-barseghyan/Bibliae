@@ -39,6 +39,8 @@ import ChapterNotesSheet from './ChapterNotesSheet';
 import ParcoursCompletionSheet from './ParcoursCompletionSheet';
 import ParcoursCreateSheet from './ParcoursCreateSheet';
 import ChapterPickerSheet from './ChapterPickerSheet';
+import ChapterPlacesSheet from './ChapterPlacesSheet';
+import { CHAPTER_ROUTES, PLACE_LINK, chapterPlaces, placeOf } from '../../data/atlasMentions';
 import { BIBLE_EASE, RISE_IN, stagger, useBibleReducedMotion, useRevealOnce } from './bibleMotion';
 import { liturgicalPsalmLabel, psalmNumberingDiffers } from '../../utils/psalmNumbering';
 import './BibleChapter.css';
@@ -196,17 +198,27 @@ const BibleChapter: React.FC = () => {
   const wordsByVerse = useMemo(() => new Map(verses.map((v) => [v.number, tokenizeWords(v.text)])), [verses]);
   const textOf = useCallback((verse: number) => textByVerse.get(verse) ?? '', [textByVerse]);
 
-  const openFigure = useCallback(
-    (figureId: string) => {
+  // Lieux de l'Atlas cités par le chapitre : feuille « Lieux du chapitre »,
+  // ouverte par le bouton sous le titre ou en touchant un lieu souligné.
+  // `undefined` : fermée ; sinon le lieu touché (ou null depuis le bouton).
+  const [placesFocus, setPlacesFocus] = useState<string | null | undefined>(undefined);
+  const places = useMemo(() => chapterPlaces(verses, bookId, chapterNumber), [verses, bookId, chapterNumber]);
+  const chapterRoute = CHAPTER_ROUTES[`${bookId}:${chapterNumber}`];
+  const closePlaces = useCallback(() => setPlacesFocus(undefined), []);
+
+  // Un nom souligné : figure (vers sa fiche) ou lieu (« lieu:carte/lieu », vers la carte du chapitre).
+  const openLink = useCallback(
+    (target: string) => {
       tapHaptic();
-      navigate(`/figures/${figureId}`);
+      if (target.startsWith(PLACE_LINK)) setPlacesFocus(target.slice(PLACE_LINK.length));
+      else navigate(`/figures/${target}`);
     },
     [navigate]
   );
   const { selection, setSelection, clearSelection, isDragging } = useWordSelection(
     versesContainerRef,
     wordsByVerse,
-    openFigure
+    openLink
   );
 
   // Annotations du chapitre, rangées par verset (références stables pour que
@@ -717,6 +729,35 @@ const BibleChapter: React.FC = () => {
               Texte basé sur la Bible Crampon 1923, adapté et modernisé pour cette application
             </p>
           </div>
+          {places.length > 0 && (
+            <button
+              type="button"
+              className="chapter-places-open"
+              aria-haspopup="dialog"
+              onClick={() => {
+                tapHaptic();
+                setPlacesFocus(null);
+              }}
+            >
+              <span className="chapter-places-open-icon" aria-hidden="true">
+                <svg width="14" height="16" viewBox="0 0 10 13" fill="none">
+                  <path d="M5 12s4-4.2 4-7A4 4 0 001 5c0 2.8 4 7 4 7z" stroke="currentColor" strokeWidth="1.2" />
+                  <circle cx="5" cy="5" r="1.4" fill="currentColor" />
+                </svg>
+              </span>
+              <span className="chapter-places-open-text">
+                <span className="chapter-places-open-count">
+                  {places.length === 1 ? '1 lieu dans ce chapitre' : `${places.length} lieux dans ce chapitre`}
+                </span>
+                <span className="chapter-places-open-names">
+                  {places.map((p) => placeOf(p)?.name).join(' · ')}
+                </span>
+              </span>
+              <span className="chapter-places-open-go" aria-hidden="true">
+                Carte →
+              </span>
+            </button>
+          )}
           <div className="bible-chapter-rule" ref={ruleRef} />
 
           {verses.length > 0 ? (
@@ -1031,6 +1072,20 @@ const BibleChapter: React.FC = () => {
           )}
         </AnimatePresence>
         <WorldButton spacer={false} />
+        <AnimatePresence>
+          {placesFocus !== undefined && places.length > 0 && (
+            <ChapterPlacesSheet
+              bookName={book.name}
+              bookAbbreviation={book.abbreviation}
+              chapterNumber={chapterNumber}
+              places={places}
+              route={chapterRoute}
+              focusKey={placesFocus}
+              reduceMotion={reduceMotion}
+              onClose={closePlaces}
+            />
+          )}
+        </AnimatePresence>
       </IonContent>
     </IonPage>
   );

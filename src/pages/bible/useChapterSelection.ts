@@ -187,18 +187,24 @@ export function useChapterSelection(book: Book | undefined, { onOpen, onComplete
     setToast(null);
   };
 
+  /** Marque des chapitres d'un livre quelconque, avec le toast d'annulation. */
+  const markChapters = (target: Book, chapters: number[], read: boolean, message: string) => {
+    if (!activeParcours || chapters.length === 0) return;
+    tapHaptic();
+    const { snapshot, justCompleted } = markManyRead(activeParcours.id, target.id, chapters, read);
+    if (justCompleted) pendingCompletionRef.current = activeParcours.id;
+    window.clearTimeout(toastTimer.current);
+    setToast({ message, snapshot });
+    toastTimer.current = window.setTimeout(dismissToast, UNDO_TOAST_MS);
+  };
+
   const applyMark = (read: boolean) => {
     if (!book || !activeParcours || !selection || selection.size === 0) return;
-    tapHaptic();
     const chapters = Array.from(selection).sort((a, b) => a - b);
-    const { snapshot, justCompleted } = markManyRead(activeParcours.id, book.id, chapters, read);
-    exitSelection();
-    if (justCompleted) pendingCompletionRef.current = activeParcours.id;
     const plural = chapters.length > 1;
     const verb = read ? (plural ? 'marqués lus' : 'marqué lu') : plural ? 'marqués non lus' : 'marqué non lu';
-    window.clearTimeout(toastTimer.current);
-    setToast({ message: `${book.name} ${formatRanges(chapters)} · ${verb}`, snapshot });
-    toastTimer.current = window.setTimeout(dismissToast, UNDO_TOAST_MS);
+    markChapters(book, chapters, read, `${book.name} ${formatRanges(chapters)} · ${verb}`);
+    exitSelection();
   };
 
   return {
@@ -207,6 +213,7 @@ export function useChapterSelection(book: Book | undefined, { onOpen, onComplete
     exitSelection,
     toggleSelection,
     applyMark,
+    markChapters,
     toast,
     undo,
     dismissToast,

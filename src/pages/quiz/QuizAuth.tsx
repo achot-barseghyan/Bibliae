@@ -140,7 +140,6 @@ const QuizAuth: React.FC<Props> = ({ mode, initialEmail = '', busy, error, onSub
         )}
         <button type="submit" className="qz-btn qz-btn--gold qz-auth-submit" disabled={busy}>
           {busy ? 'Un instant…' : signup ? 'Créer mon compte' : 'Me connecter'}
-          <span className="qz-shine" aria-hidden="true" />
         </button>
       </form>
       <div className="qz-auth-swap">

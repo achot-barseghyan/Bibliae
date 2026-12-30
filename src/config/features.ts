@@ -2,8 +2,9 @@
 // version de l'app qui apporte la section.
 
 /**
- * Section Lieux disponible. À son passage à `true`, les utilisateurs qui
- * ont demandé à être prévenus (bouton de la page « En préparation ») voient
- * une annonce au lancement suivant — voir LieuxOpeningNotice.
+ * Section Lieux disponible : c'est l'Atlas biblique. Les utilisateurs qui
+ * avaient demandé à être prévenus (bouton de l'ancienne page « En
+ * préparation ») voient une annonce au lancement suivant — voir
+ * LieuxOpeningNotice.
  */
-export const LIEUX_AVAILABLE = false;
+export const LIEUX_AVAILABLE = true;

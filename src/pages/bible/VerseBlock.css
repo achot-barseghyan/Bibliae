@@ -263,3 +263,13 @@
   outline: 2px solid var(--bible-accent);
   outline-offset: 2px;
 }
+
+/* Lieu de l'Atlas : souligné d'or, il ouvre la carte du chapitre. */
+.place-link {
+  font-weight: 600;
+  color: var(--bible-accent);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--bible-gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}

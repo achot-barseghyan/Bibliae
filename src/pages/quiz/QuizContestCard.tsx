@@ -93,7 +93,6 @@ const QuizContestCard: React.FC<Props> = ({
         {!upcoming && (
           <button type="button" className="qz-btn qz-btn--gold qz-contest-board" onClick={onBoardMonth} tabIndex={tab}>
             Classement du mois
-            <span className="qz-shine" aria-hidden="true" />
           </button>
         )}
         <button

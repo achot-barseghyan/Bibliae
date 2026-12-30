@@ -93,7 +93,7 @@ html[data-reading-theme='nuit'] .fg {
     rgba(240, 213, 142, 0.16) 38deg,
     transparent 44deg
   );
-  animation: fg-beam 8s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .fg-halo {
@@ -105,7 +105,7 @@ html[data-reading-theme='nuit'] .fg {
   margin: -140px 0 0 -140px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.28), transparent 64%);
-  animation: fg-breath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .fg-rays {
@@ -228,7 +228,6 @@ html[data-reading-theme='nuit'] .fg {
   border-radius: 50%;
   background: var(--fg-or-clair);
   box-shadow: 0 0 16px rgba(240, 213, 142, 0.9);
-  animation: fg-ping 2s ease-out infinite;
   transition: left 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
   pointer-events: none;
 }
@@ -580,7 +579,7 @@ html[data-reading-theme='nuit'] .fg {
   margin: -85px 0 0 -85px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.38), transparent 65%);
-  animation: fg-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .fg-arch-rays {
@@ -796,7 +795,7 @@ html[data-reading-theme='nuit'] .fg {
   inset: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(181, 137, 46, 0.25), transparent 66%);
-  animation: fg-breath 4s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .fg-empty-rays {
@@ -876,37 +875,6 @@ html[data-reading-theme='nuit'] .fg {
 @keyframes fg-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes fg-breath {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-}
-
-@keyframes fg-beam {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-
-@keyframes fg-ping {
-  0% {
-    box-shadow: 0 0 0 0 rgba(240, 213, 142, 0.7), 0 0 16px rgba(240, 213, 142, 0.9);
-  }
-  100% {
-    box-shadow: 0 0 0 10px rgba(240, 213, 142, 0), 0 0 16px rgba(240, 213, 142, 0.9);
   }
 }
 

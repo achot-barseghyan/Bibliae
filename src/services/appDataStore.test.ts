@@ -60,6 +60,34 @@ describe('versions des données utilisateur', () => {
   });
 });
 
+describe('taille du texte', () => {
+  const load = async (textScale: unknown) => {
+    store.set('bibliae:appdata:migrated', 'true');
+    store.set(
+      'bibliae:appdata',
+      JSON.stringify({ version: APP_DATA_VERSION, bookmarks: [], settings: { accessibility: { textScale } } })
+    );
+    await initAppDataStore();
+    return getAppData().settings.accessibility.textScale;
+  };
+
+  it.each([
+    [1, 90],
+    [2, 100],
+    [3, 115],
+    [4, 130]
+  ])('convertit l’ancien cran %i en %i %%', async (legacy, percent) => {
+    expect(await load(legacy)).toBe(percent);
+  });
+
+  it('conserve un pourcentage, borne les excès et ignore les valeurs invalides', async () => {
+    expect(await load(145)).toBe(145);
+    expect(await load(900)).toBe(160);
+    expect(await load(20)).toBe(80);
+    expect(await load('grand')).toBe(100);
+  });
+});
+
 describe('marquage groupé de chapitres', () => {
   const readsOf = (parcoursId: string, bookId: string) =>
     getAppData()

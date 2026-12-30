@@ -6841,5 +6841,517 @@ export const figureDetails: Record<string, FigureDetail> = {
       { figureId: 'pierre', relation: 'La ressuscite à Jaffa' },
       { figureId: 'lazare', relation: 'Autre résurrection rapportée dans le Nouveau Testament, accomplie par Jésus' },
     ]
+  },
+  auguste: {
+    alternateNames: "Caius Octavius, puis Caius Julius Caesar Octavianus (Octavien) · Imperator Caesar Augustus · Καῖσαρ Αὔγουστος dans l'évangile de Luc",
+    reperes: [
+      { label: 'Période', value: '63 av. J.-C. – 14 apr. J.-C.' },
+      { label: 'Fonction', value: 'Premier empereur romain, de 27 av. à 14 apr. J.-C.' },
+      { label: 'Dans la Bible', value: "Son édit de recensement amène Joseph et Marie à Bethléem (Lc 2, 1)" },
+      { label: 'Successeur', value: 'Tibère, son fils adoptif' },
+      { label: 'Mort', value: 'Nola, en Campanie, 19 août 14 apr. J.-C.' },
+      { label: 'Occurrences', value: '1 verset lié' }
+    ],
+    biography: [
+      [
+        text("L'évangile de Luc ouvre le récit de la Nativité par un décret de l'empereur : « En ces jours-là fut publié un édit de César Auguste, pour le recensement de toute la terre ». C'est pour s'y conformer que Joseph monte de Nazareth à Bethléem, la ville de David, avec Marie, et que Jésus y naît "),
+        ref('Lc 2, 1-7', 'lc', 2, 1, 7),
+        text('.')
+      ],
+      [
+        text("Les historiens romains retracent sa carrière. Petit-neveu de Jules César, adopté par lui par testament, Octavien l'emporte sur Marc Antoine et Cléopâtre à Actium en 31 av. J.-C. En 27 av. J.-C., le Sénat lui décerne le titre d'Auguste (« le vénérable ») : la République devient, sous des formes conservées, un régime impérial. C'est lui qui confirme Hérode le Grand comme roi de Judée, puis partage son royaume entre ses fils à sa mort.")
+      ],
+      [
+        text("Son règne est associé à la « paix romaine » (pax Romana), qui facilite routes et échanges dans tout le bassin méditerranéen. Aucune source extérieure à Luc ne mentionne un recensement de tout l'empire au même moment : les historiens pensent plutôt à une politique de recensements provinciaux menée sous Auguste, dont celui de Judée ne serait qu'un cas.")
+      ],
+      [
+        text("Des Pères de l'Église, dès Méliton de Sardes et Origène, ont vu dans cette paix un temps préparé par la Providence pour la diffusion de l'Évangile : c'est une lecture théologique, pas un constat historique.")
+      ]
+    ],
+    sources: [
+      { title: 'Suétone, Vie des douze Césars, « Auguste »', note: 'Repères biographiques' },
+      { title: 'Catholic Encyclopedia (New Advent), « Augustus »', url: 'https://www.newadvent.org/cathen/02108b.htm', note: 'Compléments historiques, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: '63 av. J.-C.', text: 'Naissance à Rome de Caius Octavius.', placeId: 'rome' },
+      { dateLabel: '31 av. J.-C.', text: "Victoire d'Actium sur Marc Antoine et Cléopâtre." },
+      { dateLabel: '27 av. J.-C.', text: "Le Sénat lui décerne le titre d'Auguste : début de l'Empire.", placeId: 'rome' },
+      { dateLabel: 'Vers 7 – 4 av. J.-C.', text: 'Édit de recensement ; naissance de Jésus à Bethléem (Lc 2, 1-7).', placeId: 'bethleem' },
+      { dateLabel: '4 av. J.-C.', text: "À la mort d'Hérode le Grand, partage son royaume entre ses fils." },
+      { dateLabel: '14 apr. J.-C.', text: 'Meurt à Nola ; Tibère lui succède.' }
+    ],
+    regionLabel: 'Rome',
+    locationsSummary: "Empereur à Rome ; son édit, selon Luc, conduit la Sainte Famille à Bethléem.",
+    places: [
+      { id: 'rome', name: 'Rome', region: 'Italie', role: 'Empire', lat: 41.8925, lng: 12.4853 },
+      { id: 'bethleem', name: 'Bethléem', region: 'Judée', role: 'Recensement', lat: 31.7054, lng: 35.2024 }
+    ],
+    churchTeaching: {
+      text: "Le Catéchisme situe l'Incarnation dans l'histoire : Jésus est « né à Bethléem au temps du roi Hérode le Grand et de l'empereur César Auguste » (Catéchisme § 423). En nommant l'empereur, Luc ancre la naissance du Sauveur dans l'histoire du monde.",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'jesus', relation: 'Né sous son règne' },
+      { figureId: 'quirinius', relation: 'Légat de Syrie chargé du recensement' },
+      { figureId: 'herode-le-grand', relation: 'Roi client de Rome qu’il confirme en Judée' },
+      { figureId: 'tibere', relation: 'Fils adoptif et successeur' },
+      { figureId: 'joseph-epoux-marie', relation: 'Monte à Bethléem pour se faire recenser' }
+    ]
+  },
+
+  tibere: {
+    alternateNames: 'Tiberius Claudius Nero, puis Tiberius Julius Caesar Augustus · Τιβέριος Καῖσαρ dans l’évangile de Luc · le « César » des évangiles',
+    reperes: [
+      { label: 'Période', value: '42 av. J.-C. – 37 apr. J.-C.' },
+      { label: 'Fonction', value: 'Empereur romain, de 14 à 37 apr. J.-C.' },
+      { label: 'Dans la Bible', value: 'Repère de date du début du ministère de Jean-Baptiste (Lc 3, 1)' },
+      { label: 'Prédécesseur', value: 'Auguste, son beau-père et père adoptif' },
+      { label: 'Mort', value: 'Misène, en Campanie, 16 mars 37' },
+      { label: 'Occurrences', value: '1 verset lié' }
+    ],
+    biography: [
+      [
+        text("Luc date avec soin l'entrée en scène de Jean-Baptiste : « la quinzième année du règne de Tibère César, Ponce Pilate étant gouverneur de la Judée ; Hérode, tétrarque de la Galilée… », alors que la parole de Dieu se fait entendre à Jean dans le désert "),
+        ref('Lc 3, 1-2', 'lc', 3, 1, 2),
+        text(". Selon la manière de compter, cette quinzième année correspond à 27-29 apr. J.-C. : c'est l'un des repères les plus précis du Nouveau Testament.")
+      ],
+      [
+        text("Toute la vie publique de Jésus se déroule sous son règne. Le « César » des évangiles, c'est lui : quand on demande à Jésus s'il est permis de payer l'impôt, il fait montrer un denier, demande de qui sont l'effigie et l'inscription, et répond : « Rendez donc à César ce qui est à César, et à Dieu ce qui est à Dieu » "),
+        ref('Mt 22, 17-21', 'mt', 22, 17, 21),
+        text('. Lors du procès, la foule presse Pilate : « Si vous le relâchez, vous n’êtes pas ami de César » '),
+        ref('Jn 19, 12', 'jn', 19, 12),
+        text('.')
+      ],
+      [
+        text("Les historiens romains, Tacite et Suétone, décrivent un général capable devenu un empereur méfiant, qui se retire à Capri à partir de 26 et laisse un temps le pouvoir au préfet du prétoire Séjan. Le lac de Galilée est aussi appelé « mer de Tibériade » d'après la ville qu'Hérode Antipas fonde en son honneur "),
+        ref('Jn 6, 1', 'jn', 6, 1),
+        text('.')
+      ],
+      [
+        text("Tacite rapporte que le Christ « avait été livré au supplice sous le principat de Tibère par le procurateur Ponce Pilate » (Annales, XV, 44). Tertullien, puis Eusèbe, racontent que Tibère, informé par Pilate, aurait proposé de reconnaître le Christ comme dieu : ce récit est jugé légendaire par les historiens.")
+      ]
+    ],
+    sources: [
+      { title: 'Tacite, Annales, XV, 44', note: 'Mention de la mort du Christ sous Tibère' },
+      { title: 'Catholic Encyclopedia (New Advent), « Tiberius »', url: 'https://www.newadvent.org/cathen/14715a.htm', note: 'Compléments historiques, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: '42 av. J.-C.', text: 'Naissance à Rome.', placeId: 'rome' },
+      { dateLabel: '4 apr. J.-C.', text: 'Adopté par Auguste, qui en fait son héritier.' },
+      { dateLabel: '14', text: "Succède à Auguste à la tête de l'Empire.", placeId: 'rome' },
+      { dateLabel: 'Vers 20', text: "Hérode Antipas fonde Tibériade en son honneur.", placeId: 'tiberiade' },
+      { dateLabel: '26', text: 'Se retire à Capri ; Pilate devient préfet de Judée.', placeId: 'capri' },
+      { dateLabel: '27 – 29', text: 'Quinzième année de son règne : prédication de Jean-Baptiste (Lc 3, 1).' },
+      { dateLabel: 'Vers 30', text: 'Crucifixion de Jésus sous Ponce Pilate.' },
+      { dateLabel: '37', text: 'Meurt à Misène ; Caligula lui succède.' }
+    ],
+    regionLabel: 'Rome et Capri',
+    locationsSummary: "Empereur à Rome puis retiré à Capri ; la ville de Tibériade, en Galilée, porte son nom.",
+    places: [
+      { id: 'rome', name: 'Rome', region: 'Italie', role: 'Empire', lat: 41.8925, lng: 12.4853 },
+      { id: 'capri', name: 'Capri', region: 'Campanie', role: 'Retraite', lat: 40.5532, lng: 14.2222 },
+      { id: 'tiberiade', name: 'Tibériade', region: 'Galilée', role: 'Ville fondée en son honneur', lat: 32.7922, lng: 35.5312 }
+    ],
+    churchTeaching: {
+      text: "Le Catéchisme rappelle que Jésus a été « crucifié à Jérusalem sous le procurateur Ponce Pilate pendant le règne de l'empereur Tibère » (Catéchisme § 423). La réponse « Rendez à César ce qui est à César » fonde, dans l'enseignement de l'Église, la distinction entre le pouvoir politique et Dieu, à qui seul l'homme appartient tout entier (Catéchisme § 2242).",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'auguste', relation: 'Père adoptif et prédécesseur' },
+      { figureId: 'ponce-pilate', relation: 'Préfet de Judée sous son règne' },
+      { figureId: 'herode-antipas', relation: 'Tétrarque qui fonde Tibériade en son honneur' },
+      { figureId: 'jean-baptiste', relation: 'Commence sa prédication la 15e année de son règne' },
+      { figureId: 'jesus', relation: 'Mène sa vie publique et meurt sous son règne' }
+    ]
+  },
+
+  quirinius: {
+    alternateNames: 'Publius Sulpicius Quirinius · Κυρήνιος (Kyrēnios) · « Cyrinus » dans d’anciennes traductions',
+    reperes: [
+      { label: 'Période', value: 'Vers 51 av. J.-C. – 21 apr. J.-C.' },
+      { label: 'Fonction', value: 'Consul (12 av. J.-C.), puis légat impérial de Syrie' },
+      { label: 'Dans la Bible', value: 'Associé au premier recensement (Lc 2, 2)' },
+      { label: 'Recensement de Judée', value: '6 apr. J.-C., selon Flavius Josèphe' },
+      { label: 'Mort', value: 'Rome, 21 apr. J.-C.' },
+      { label: 'Occurrences', value: '1 verset lié' }
+    ],
+    biography: [
+      [
+        text("Luc précise que le recensement ordonné par Auguste, qui conduit Joseph et Marie à Bethléem, fut « ce premier recensement », qui « eut lieu pendant que Quirinius commandait la Syrie » "),
+        ref('Lc 2, 2', 'lc', 2, 2),
+        text('.')
+      ],
+      [
+        text("Tacite et Flavius Josèphe le présentent comme un homme nouveau, d'origine modeste, devenu consul en 12 av. J.-C. et proche d'Auguste. Selon Josèphe, il est envoyé comme légat en Syrie en 6 apr. J.-C., lorsque la Judée, après la destitution d'Archélaüs, passe sous administration romaine directe : il y fait recenser les biens. C'est sans doute ce recensement que Gamaliel évoque dans les Actes, à propos de la révolte de Judas le Galiléen "),
+        ref('Ac 5, 37', 'ac', 5, 37),
+        text('.')
+      ],
+      [
+        text("Cette date de 6 apr. J.-C. pose une difficulté connue : Matthieu et Luc placent la naissance de Jésus sous Hérode le Grand, mort en 4 av. J.-C. Plusieurs hypothèses existent : un recensement antérieur dont les sources ne parlent pas, une première mission de Quirinius en Orient, ou une traduction « avant que Quirinius ne gouverne la Syrie ». Aucune ne fait l'unanimité, et la question reste ouverte.")
+      ]
+    ],
+    sources: [
+      { title: 'Flavius Josèphe, Antiquités juives, XVIII, 1', note: 'Recensement de Judée en 6 apr. J.-C.' },
+      { title: 'Catholic Encyclopedia (New Advent), « Quirinius »', url: 'https://www.newadvent.org/cathen/12610a.htm', note: 'Hypothèses sur la chronologie, reformulées' }
+    ],
+    timeline: [
+      { dateLabel: '12 av. J.-C.', text: 'Consul à Rome.', placeId: 'rome' },
+      { dateLabel: 'Avant 4 av. J.-C. ?', text: '« Premier recensement » rattaché à son nom par Luc (Lc 2, 2) ; datation discutée.', placeId: 'bethleem' },
+      { dateLabel: '6 apr. J.-C.', text: 'Légat de Syrie ; recensement de la Judée, révolte de Judas le Galiléen.', placeId: 'antioche' },
+      { dateLabel: '21 apr. J.-C.', text: 'Meurt à Rome ; Tibère demande pour lui des funérailles publiques.', placeId: 'rome' }
+    ],
+    regionLabel: 'Syrie romaine',
+    locationsSummary: "Gouverneur de la province de Syrie, dont la capitale est Antioche, et de qui dépend alors la Judée.",
+    places: [
+      { id: 'rome', name: 'Rome', region: 'Italie', role: 'Consulat', lat: 41.8925, lng: 12.4853 },
+      { id: 'antioche', name: 'Antioche', region: 'Syrie', role: 'Légat', lat: 36.2021, lng: 36.1606 },
+      { id: 'bethleem', name: 'Bethléem', region: 'Judée', role: 'Recensement', lat: 31.7054, lng: 35.2024 }
+    ],
+    churchTeaching: {
+      text: "Pour l'Église, la mention du recensement montre que le Fils de Dieu entre dans l'histoire réelle des hommes : inscrit sur les registres de l'Empire, Jésus naît soumis à la loi commune (voir Catéchisme § 423).",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'auguste', relation: 'Empereur qui ordonne le recensement' },
+      { figureId: 'joseph-epoux-marie', relation: 'Se fait recenser à Bethléem' },
+      { figureId: 'mary', relation: 'Accompagne Joseph à Bethléem' },
+      { figureId: 'hanne', relation: 'Nommé grand prêtre par lui, selon Josèphe' }
+    ]
+  },
+
+  'herode-le-grand': {
+    alternateNames: 'Ἡρῴδης (Hērōdēs) · Hérode Ier · « le roi Hérode » des évangiles de l’enfance',
+    reperes: [
+      { label: 'Période', value: 'Vers 73 – 4 av. J.-C.' },
+      { label: 'Fonction', value: 'Roi de Judée, client de Rome, de 37 à 4 av. J.-C.' },
+      { label: 'Origine', value: 'Iduméen par son père Antipater, juif de religion' },
+      { label: 'Dans la Bible', value: 'Les mages, le massacre des Innocents (Mt 2)' },
+      { label: 'Œuvre', value: 'Reconstruction du Temple de Jérusalem, Césarée, Hérodion, Massada' },
+      { label: 'Mort', value: 'Jéricho, 4 av. J.-C.' },
+      { label: 'Occurrences', value: '10 versets liés' }
+    ],
+    biography: [
+      [
+        text("L'évangile de Luc situe l'annonce faite à Zacharie « aux jours d'Hérode, roi de Judée » "),
+        ref('Lc 1, 5', 'lc', 1, 5),
+        text(". Matthieu raconte que des mages venus d'Orient arrivent à Jérusalem en demandant où est « le roi des Juifs qui vient de naître ». Troublé, Hérode réunit les grands prêtres et les scribes, qui désignent Bethléem, puis demande aux mages de revenir lui dire où est l'enfant "),
+        ref('Mt 2, 1-8', 'mt', 2, 1, 8),
+        text('.')
+      ],
+      [
+        text("Avertis en songe, les mages repartent par un autre chemin. Joseph fuit en Égypte avec l'enfant et sa mère, et Hérode, se voyant joué, fait tuer à Bethléem et aux environs tous les enfants de deux ans et au-dessous "),
+        ref('Mt 2, 13-18', 'mt', 2, 13, 18),
+        text(". À sa mort, la Sainte Famille revient, mais s'établit à Nazareth par crainte de son fils Archélaüs "),
+        ref('Mt 2, 19-23', 'mt', 2, 19, 23),
+        text('.')
+      ],
+      [
+        text("Flavius Josèphe est la principale source sur son règne. Nommé roi par le Sénat romain en 40 av. J.-C., il prend Jérusalem en 37 et règne avec l'appui d'Auguste. Grand bâtisseur, il fait reconstruire et agrandir le Temple à partir de 20-19 av. J.-C., fonde le port de Césarée et élève les forteresses d'Hérodion et de Massada. Josèphe décrit aussi un roi cruel et soupçonneux, qui fait exécuter son épouse Mariamne et trois de ses fils.")
+      ],
+      [
+        text("Le massacre des Innocents n'est rapporté par aucune autre source que Matthieu. Les historiens notent qu'il s'accorde avec ce que Josèphe dit de sa cruauté, et qu'il a pu passer inaperçu dans un village comme Bethléem ; d'autres y voient surtout une relecture de l'histoire de Moïse. Il meurt à Jéricho en 4 av. J.-C. : la naissance de Jésus est donc datée de quelques années « avant Jésus-Christ ».")
+      ]
+    ],
+    sources: [
+      { title: 'Flavius Josèphe, Antiquités juives, XIV-XVII', note: 'Règne, constructions et mort' },
+      { title: 'Catholic Encyclopedia (New Advent), « Herod »', url: 'https://www.newadvent.org/cathen/07289c.htm', note: 'Compléments historiques, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: 'Vers 73 av. J.-C.', text: "Naissance, fils de l'Iduméen Antipater." },
+      { dateLabel: '40 av. J.-C.', text: 'Nommé roi de Judée par le Sénat romain.', placeId: 'rome' },
+      { dateLabel: '37 av. J.-C.', text: 'Prend Jérusalem et commence à régner.', placeId: 'jerusalem' },
+      { dateLabel: '20 – 19 av. J.-C.', text: 'Lance la reconstruction du Temple.', placeId: 'jerusalem' },
+      { dateLabel: 'Vers 7 – 5 av. J.-C.', text: 'Reçoit les mages ; massacre des Innocents (Mt 2).', placeId: 'bethleem' },
+      { dateLabel: '4 av. J.-C.', text: 'Meurt à Jéricho ; inhumé, selon Josèphe, à Hérodion.', placeId: 'jericho' }
+    ],
+    regionLabel: 'Judée',
+    locationsSummary: "Roi de Judée résidant à Jérusalem, dont le pouvoir s'étend à Bethléem ; il meurt dans son palais de Jéricho.",
+    places: [
+      { id: 'jerusalem', name: 'Jérusalem', region: 'Judée', role: 'Capitale et Temple', lat: 31.7683, lng: 35.2137 },
+      { id: 'bethleem', name: 'Bethléem', region: 'Judée', role: 'Massacre des Innocents', lat: 31.7054, lng: 35.2024 },
+      { id: 'herodion', name: 'Hérodion', region: 'Judée', role: 'Forteresse et tombeau', lat: 31.6658, lng: 35.2414 },
+      { id: 'jericho', name: 'Jéricho', region: 'Vallée du Jourdain', role: 'Mort', lat: 31.871, lng: 35.444 },
+      { id: 'rome', name: 'Rome', region: 'Italie', role: 'Investiture', lat: 41.8925, lng: 12.4853 }
+    ],
+    churchTeaching: {
+      text: "L'Église fête les saints Innocents le 28 décembre et les honore comme martyrs, morts à la place du Christ. Le Catéchisme lit dans l'hostilité d'Hérode l'annonce de l'opposition que rencontrera Jésus : « la fuite en Égypte et le massacre des innocents manifestent l'opposition des ténèbres à la lumière » (Catéchisme § 530).",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'jesus', relation: 'Enfant qu’il cherche à faire mourir' },
+      { figureId: 'joseph-epoux-marie', relation: 'Fuit en Égypte pour lui échapper' },
+      { figureId: 'mary', relation: 'Fuit en Égypte avec l’enfant' },
+      { figureId: 'herode-antipas', relation: 'Son fils, tétrarque de Galilée' },
+      { figureId: 'auguste', relation: 'Empereur qui le soutient' },
+      { figureId: 'rachel', relation: '« Rachel pleure ses enfants » : l’oracle appliqué aux Innocents' }
+    ]
+  },
+
+  'herode-antipas': {
+    alternateNames: 'Ἡρῴδης ὁ τετραάρχης (Hérode le tétrarque) · Antipas · « le roi Hérode » chez Marc',
+    reperes: [
+      { label: 'Période', value: 'Vers 20 av. – après 39 apr. J.-C.' },
+      { label: 'Fonction', value: 'Tétrarque de Galilée et de Pérée, de 4 av. à 39 apr. J.-C.' },
+      { label: 'Parents', value: 'Hérode le Grand et Malthacé, une Samaritaine' },
+      { label: 'Épouse', value: 'Hérodiade, après avoir répudié la fille du roi nabatéen Arétas IV' },
+      { label: 'Dans la Bible', value: 'Fait décapiter Jean-Baptiste ; Jésus comparaît devant lui (Lc 23)' },
+      { label: 'Fin', value: 'Exilé en Gaule par Caligula en 39' },
+      { label: 'Occurrences', value: '25 versets liés' }
+    ],
+    biography: [
+      [
+        text("Fils d'Hérode le Grand, il reçoit à la mort de son père la Galilée et la Pérée, avec le titre de tétrarque : c'est donc dans son territoire que Jésus mène l'essentiel de son ministère "),
+        ref('Lc 3, 1', 'lc', 3, 1),
+        text(". Jean-Baptiste lui reproche d'avoir épousé Hérodiade, la femme de son frère : Hérode le fait jeter en prison "),
+        ref('Lc 3, 19-20', 'lc', 3, 19, 20),
+        text('.')
+      ],
+      [
+        text("Lors d'un banquet d'anniversaire, la fille d'Hérodiade danse devant lui ; il lui promet par serment ce qu'elle voudra, et elle réclame, sur le conseil de sa mère, la tête de Jean-Baptiste. Attristé mais tenu par son serment, il le fait décapiter "),
+        ref('Mc 6, 17-29', 'mc', 6, 17, 29),
+        text(". Entendant parler de Jésus, il se demande si ce n'est pas Jean ressuscité et cherche à le voir "),
+        ref('Lc 9, 7-9', 'lc', 9, 7, 9),
+        text('. Des pharisiens avertissent Jésus qu’Hérode veut le tuer ; il répond : « Allez dire à ce renard… » '),
+        ref('Lc 13, 31-32', 'lc', 13, 31, 32),
+        text('.')
+      ],
+      [
+        text("Pendant la Passion, Pilate, apprenant que Jésus est galiléen, le renvoie à Hérode, présent à Jérusalem. Hérode espère un miracle, l'interroge longuement sans obtenir de réponse, puis le traite avec mépris, le revêt d'un habit éclatant et le renvoie à Pilate : « ce jour-là, Hérode et Pilate devinrent amis » "),
+        ref('Lc 23, 6-12', 'lc', 23, 6, 12),
+        text(". La prière de la première communauté le nomme parmi ceux qui se sont ligués contre Jésus "),
+        ref('Ac 4, 27', 'ac', 4, 27),
+        text('.')
+      ],
+      [
+        text("Flavius Josèphe complète le portrait. Antipas rebâtit Sepphoris et fonde vers 20 Tibériade, en l'honneur de l'empereur Tibère. Josèphe situe la mort de Jean à la forteresse de Machéronte et rapporte que beaucoup virent dans la défaite d'Antipas face à Arétas IV, vers 36, un châtiment divin. En 39, accusé auprès de Caligula, il est exilé en Gaule, où il finit ses jours. Marc nomme Philippe le premier mari d'Hérodiade, Josèphe un autre Hérode : les historiens discutent de cette différence.")
+      ]
+    ],
+    sources: [
+      { title: 'Flavius Josèphe, Antiquités juives, XVIII, 5 et 7', note: 'Jean-Baptiste, Arétas, exil' },
+      { title: 'Catholic Encyclopedia (New Advent), « Herod »', url: 'https://www.newadvent.org/cathen/07289c.htm', note: 'Compléments historiques, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: '4 av. J.-C.', text: "À la mort d'Hérode le Grand, devient tétrarque de Galilée et de Pérée." },
+      { dateLabel: 'Vers 20', text: 'Fonde Tibériade sur le lac de Galilée.', placeId: 'tiberiade' },
+      { dateLabel: 'Vers 28', text: 'Fait emprisonner Jean-Baptiste (Lc 3, 19-20).', placeId: 'macheronte' },
+      { dateLabel: 'Vers 29', text: 'Fait décapiter Jean lors d’un banquet (Mc 6, 17-29).', placeId: 'macheronte' },
+      { dateLabel: 'Vers 30', text: 'Jésus comparaît devant lui pendant la Passion (Lc 23, 6-12).', placeId: 'jerusalem' },
+      { dateLabel: 'Vers 36', text: 'Vaincu par Arétas IV, roi des Nabatéens.' },
+      { dateLabel: '39', text: 'Exilé en Gaule par l’empereur Caligula.' }
+    ],
+    regionLabel: 'Galilée et Pérée',
+    locationsSummary: "Gouverne la Galilée depuis Tibériade et la Pérée, où se trouve Machéronte ; il est à Jérusalem pendant la Passion.",
+    places: [
+      { id: 'tiberiade', name: 'Tibériade', region: 'Galilée', role: 'Capitale', lat: 32.7922, lng: 35.5312 },
+      { id: 'macheronte', name: 'Machéronte', region: 'Pérée', role: 'Mort de Jean-Baptiste', lat: 31.5603, lng: 35.6253 },
+      { id: 'jerusalem', name: 'Jérusalem', region: 'Judée', role: 'Passion', lat: 31.7683, lng: 35.2137 }
+    ],
+    churchTeaching: {
+      text: "La liturgie fait mémoire du martyre de saint Jean-Baptiste le 29 août. Le silence de Jésus devant Hérode, qui ne cherche qu'un spectacle, est lu par les Pères comme le refus de donner un signe à la simple curiosité.",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'jean-baptiste', relation: 'Emprisonné et décapité sur son ordre' },
+      { figureId: 'jesus', relation: 'Comparaît devant lui pendant la Passion' },
+      { figureId: 'ponce-pilate', relation: 'Devient son ami le jour du procès' },
+      { figureId: 'herode-le-grand', relation: 'Son père' },
+      { figureId: 'jeanne', relation: 'Épouse de Chouza, son intendant' }
+    ]
+  },
+
+  hanne: {
+    alternateNames: 'Ἅννας (Hannas) · « Anne » dans la Bible Crampon · Ananos, fils de Seth, chez Flavius Josèphe · à ne pas confondre avec le grand prêtre Ananie d’Ac 23',
+    reperes: [
+      { label: 'Période', value: '1er siècle, Jérusalem' },
+      { label: 'Fonction', value: 'Grand prêtre de 6 à 15 apr. J.-C.' },
+      { label: 'Famille', value: 'Beau-père de Caïphe (Jn 18, 13) ; cinq de ses fils deviennent grands prêtres' },
+      { label: 'Dans la Bible', value: 'Interroge Jésus le premier après son arrestation (Jn 18, 13-24)' },
+      { label: 'Occurrences', value: '4 versets liés' }
+    ],
+    biography: [
+      [
+        text("Luc date la prédication de Jean-Baptiste « au temps des grands prêtres Anne et Caïphe » "),
+        ref('Lc 3, 2', 'lc', 3, 2),
+        text(". Après l'arrestation au jardin des Oliviers, Jésus est d'abord conduit chez Hanne, « car il était beau-père de Caïphe, qui était grand prêtre cette année-là » "),
+        ref('Jn 18, 13', 'jn', 18, 13),
+        text('.')
+      ],
+      [
+        text("Hanne interroge Jésus sur ses disciples et sur sa doctrine. Jésus répond qu'il a parlé ouvertement au monde et qu'il faut interroger ceux qui l'ont entendu ; un garde le gifle. Hanne l'envoie alors, lié, à Caïphe "),
+        ref('Jn 18, 19-24', 'jn', 18, 19, 24),
+        text(". On le retrouve, après la Pentecôte, parmi les membres de la famille sacerdotale réunis pour juger Pierre et Jean "),
+        ref('Ac 4, 6', 'ac', 4, 6),
+        text('.')
+      ],
+      [
+        text("Selon Flavius Josèphe, il est nommé grand prêtre en 6 apr. J.-C. par le légat Quirinius, puis destitué par le préfet Valerius Gratus en 15. Il conserve pourtant une influence considérable : cinq de ses fils et son gendre Caïphe exercent après lui le souverain sacerdoce. C'est sans doute ce qui explique que Luc et Jean l'appellent encore grand prêtre et que Jésus lui soit amené en premier. Josèphe rapporte aussi qu'un de ses fils, Anan, fit lapider en 62 « Jacques, le frère de Jésus appelé Christ ».")
+      ]
+    ],
+    sources: [
+      { title: 'Flavius Josèphe, Antiquités juives, XVIII, 2 et XX, 9', note: 'Nomination, destitution, famille' },
+      { title: 'Catholic Encyclopedia (New Advent), « Annas »', url: 'https://www.newadvent.org/cathen/01540b.htm', note: 'Compléments historiques, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: '6 apr. J.-C.', text: 'Nommé grand prêtre par Quirinius, selon Josèphe.', placeId: 'jerusalem' },
+      { dateLabel: '15', text: 'Destitué par le préfet Valerius Gratus ; garde une forte influence.' },
+      { dateLabel: '18', text: 'Son gendre Caïphe devient grand prêtre.' },
+      { dateLabel: 'Vers 30', text: 'Interroge Jésus après son arrestation (Jn 18, 13-24).', placeId: 'jerusalem' },
+      { dateLabel: 'Après la Pentecôte', text: 'Siège au jugement de Pierre et Jean (Ac 4, 6).', placeId: 'jerusalem' }
+    ],
+    regionLabel: 'Jérusalem',
+    locationsSummary: "Membre de l'aristocratie sacerdotale de Jérusalem, où il interroge Jésus la nuit de son arrestation.",
+    places: [
+      { id: 'jerusalem', name: 'Jérusalem', region: 'Judée', role: 'Temple et interrogatoire', lat: 31.7683, lng: 35.2137 }
+    ],
+    churchTeaching: {
+      text: "L'Église refuse d'imputer la mort de Jésus à tous les Juifs de son temps ou d'aujourd'hui : seuls quelques responsables y ont pris part, et leur faute personnelle n'est connue que de Dieu (Catéchisme § 597, déclaration Nostra Aetate 4).",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'caiphe', relation: 'Son gendre, grand prêtre lors de la Passion' },
+      { figureId: 'jesus', relation: 'Interrogé chez lui la nuit de son arrestation' },
+      { figureId: 'quirinius', relation: 'L’a nommé grand prêtre, selon Josèphe' },
+      { figureId: 'pierre', relation: 'Jugé devant lui après la Pentecôte' },
+      { figureId: 'jean-apotre', relation: 'Jugé devant lui ; connu de la maison du grand prêtre (Jn 18, 15)' }
+    ]
+  },
+
+  caiphe: {
+    alternateNames: 'Joseph Caïphe · Καϊάφας (Kaiaphas) · Ἰώσηπος ὁ Καϊάφας chez Flavius Josèphe',
+    reperes: [
+      { label: 'Période', value: '1er siècle, Jérusalem' },
+      { label: 'Fonction', value: 'Grand prêtre de 18 à 36 apr. J.-C. environ' },
+      { label: 'Famille', value: 'Gendre de Hanne (Jn 18, 13)' },
+      { label: 'Dans la Bible', value: 'Préside le Sanhédrin qui condamne Jésus (Mt 26, 57-66)' },
+      { label: 'Parole', value: '« Il vaut mieux qu’un seul homme meure pour le peuple » (Jn 11, 50)' },
+      { label: 'Occurrences', value: '9 versets liés' }
+    ],
+    biography: [
+      [
+        text("Après la résurrection de Lazare, le Sanhédrin s'inquiète du nombre de ceux qui croient en Jésus. Caïphe, « grand prêtre cette année-là », tranche : « il est de votre intérêt qu'un seul homme meure pour le peuple ». Jean y voit une prophétie involontaire : Jésus allait mourir pour rassembler les enfants de Dieu dispersés "),
+        ref('Jn 11, 47-53', 'jn', 11, 47, 53),
+        text('. Peu avant la Pâque, les grands prêtres et les anciens se réunissent dans son palais pour arrêter Jésus par ruse '),
+        ref('Mt 26, 3-5', 'mt', 26, 3, 5),
+        text('.')
+      ],
+      [
+        text("Après son arrestation et son passage chez Hanne, Jésus est conduit chez Caïphe, où se sont réunis les scribes et les anciens. Les faux témoignages ne concordent pas ; Caïphe adjure alors Jésus de dire s'il est le Christ, le Fils de Dieu. « Tu l'as dit », répond Jésus. Le grand prêtre déchire ses vêtements, parle de blasphème, et l'assemblée le déclare digne de mort "),
+        ref('Mt 26, 57-66', 'mt', 26, 57, 66),
+        text('. Au matin, Jésus est livré à Pilate '),
+        ref('Jn 18, 28', 'jn', 18, 28),
+        text('. On retrouve Caïphe au jugement de Pierre et Jean '),
+        ref('Ac 4, 6', 'ac', 4, 6),
+        text('.')
+      ],
+      [
+        text("Selon Flavius Josèphe, il est nommé par le préfet Valerius Gratus vers 18 et destitué en 36 ou 37 par Vitellius, légat de Syrie, peu après le rappel de Pilate : sa longévité exceptionnelle suppose une bonne entente avec l'autorité romaine. En 1990, un ossuaire portant l'inscription « Joseph fils de Caïphe » a été découvert à Jérusalem ; son attribution au grand prêtre est probable, mais discutée.")
+      ]
+    ],
+    sources: [
+      { title: 'Flavius Josèphe, Antiquités juives, XVIII, 2 et 4', note: 'Nomination et destitution' },
+      { title: 'Catholic Encyclopedia (New Advent), « Caiphas »', url: 'https://www.newadvent.org/cathen/03143a.htm', note: 'Compléments historiques, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: 'Vers 18', text: 'Nommé grand prêtre par le préfet Valerius Gratus.', placeId: 'jerusalem' },
+      { dateLabel: 'Vers 30', text: 'Après la résurrection de Lazare, conseille la mort de Jésus (Jn 11, 49-50).', placeId: 'jerusalem' },
+      { dateLabel: 'Vers 30', text: 'Préside l’interrogatoire de Jésus et le livre à Pilate (Mt 26, 57-66).', placeId: 'jerusalem' },
+      { dateLabel: 'Après la Pentecôte', text: 'Juge Pierre et Jean avec le Sanhédrin (Ac 4, 6).', placeId: 'jerusalem' },
+      { dateLabel: '36 – 37', text: 'Destitué par Vitellius, légat de Syrie.' }
+    ],
+    regionLabel: 'Jérusalem',
+    locationsSummary: "Grand prêtre au Temple de Jérusalem ; la tradition situe sa maison sur le mont Sion, à Saint-Pierre-en-Gallicante.",
+    places: [
+      { id: 'jerusalem', name: 'Jérusalem', region: 'Judée', role: 'Temple et procès', lat: 31.7683, lng: 35.2137 }
+    ],
+    churchTeaching: {
+      text: "Le Catéchisme cite la parole de Caïphe comme une prophétie involontaire du sacrifice rédempteur (Catéchisme § 596). Il rappelle aussi que la responsabilité du procès ne peut être imputée à tous les Juifs : « les Juifs ne sont pas collectivement responsables de la mort de Jésus » (Catéchisme § 597).",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'hanne', relation: 'Son beau-père, ancien grand prêtre' },
+      { figureId: 'jesus', relation: 'Interrogé et condamné devant lui' },
+      { figureId: 'ponce-pilate', relation: 'Préfet à qui il livre Jésus' },
+      { figureId: 'pierre', relation: 'Renie Jésus dans la cour de son palais' },
+      { figureId: 'judas-iscariote', relation: 'Livre Jésus aux grands prêtres' },
+      { figureId: 'nicodeme', relation: 'Membre du Sanhédrin qui défend Jésus' }
+    ]
+  },
+
+  'ponce-pilate': {
+    alternateNames: 'Pontius Pilatus · Πόντιος Πιλᾶτος · « le gouverneur » des évangiles',
+    reperes: [
+      { label: 'Période', value: '1er siècle' },
+      { label: 'Fonction', value: 'Préfet romain de Judée, de 26 à 36 apr. J.-C.' },
+      { label: 'Résidence', value: 'Césarée maritime ; à Jérusalem pendant les fêtes' },
+      { label: 'Dans la Bible', value: 'Condamne Jésus à la crucifixion (Jn 19, 16)' },
+      { label: 'Archéologie', value: 'Inscription de Césarée, découverte en 1961' },
+      { label: 'Credo', value: '« Il a souffert sous Ponce Pilate »' },
+      { label: 'Occurrences', value: '57 versets liés' }
+    ],
+    biography: [
+      [
+        text("Luc le cite parmi les repères de date de la prédication de Jean-Baptiste "),
+        ref('Lc 3, 1', 'lc', 3, 1),
+        text(" et rapporte qu'il fit massacrer des Galiléens au moment où ils offraient leurs sacrifices "),
+        ref('Lc 13, 1', 'lc', 13, 1),
+        text(". Au matin de la Passion, les autorités du Temple lui livrent Jésus. Pilate l'interroge : « Es-tu le roi des Juifs ? » Jésus répond que sa royauté n'est pas de ce monde et qu'il est venu rendre témoignage à la vérité. « Qu'est-ce que la vérité ? », réplique Pilate "),
+        ref('Jn 18, 33-38', 'jn', 18, 33, 38),
+        text('.')
+      ],
+      [
+        text("Ne trouvant pas de motif de condamnation, il cherche à le relâcher : il l'envoie à Hérode Antipas "),
+        ref('Lc 23, 6-12', 'lc', 23, 6, 12),
+        text(", propose de libérer Jésus plutôt que Barabbas, tandis que sa femme le fait prévenir d'un songe "),
+        ref('Mt 27, 15-23', 'mt', 27, 15, 23),
+        text(". Il le fait flageller et le présente à la foule : « Voici l'homme ! » "),
+        ref('Jn 19, 1-5', 'jn', 19, 1, 5),
+        text(". Craignant une émeute, il se lave les mains devant la foule "),
+        ref('Mt 27, 24-26', 'mt', 27, 24, 26),
+        text(" et livre Jésus pour être crucifié. Il fait écrire sur la croix « Jésus de Nazareth, roi des Juifs » et refuse d'en changer le texte : « Ce que j'ai écrit, je l'ai écrit » "),
+        ref('Jn 19, 19-22', 'jn', 19, 19, 22),
+        text(". Il accorde ensuite le corps à Joseph d'Arimathie "),
+        ref('Mc 15, 43-45', 'mc', 15, 43, 45),
+        text('.')
+      ],
+      [
+        text("La première lettre à Timothée rappelle que le Christ « a rendu témoignage devant Ponce Pilate » "),
+        ref('1 Tm 6, 13', '1tm', 6, 13),
+        text(". Hors de la Bible, Pilate est l'un des personnages les mieux attestés du Nouveau Testament : Tacite mentionne l'exécution du Christ sous son autorité, Flavius Josèphe et Philon d'Alexandrie décrivent un gouverneur brutal, qui provoque les Juifs (enseignes impériales à Jérusalem, trésor du Temple utilisé pour un aqueduc). En 1961, une pierre découverte à Césarée porte son nom et son titre de « préfet de Judée ».")
+      ],
+      [
+        text("Selon Josèphe, après la répression sanglante d'un rassemblement de Samaritains au mont Garizim, il est renvoyé à Rome en 36 par Vitellius, légat de Syrie. Sa fin est inconnue : Eusèbe rapporte qu'il se serait donné la mort, tandis que des traditions plus tardives en font un converti ; l'Église éthiopienne le vénère avec son épouse, appelée Procula. Ces récits relèvent de la tradition et des apocryphes, non de l'histoire.")
+      ]
+    ],
+    sources: [
+      { title: 'Flavius Josèphe, Antiquités juives, XVIII, 3-4 ; Philon, Légation à Caïus', note: 'Gouvernement de la Judée' },
+      { title: 'Tacite, Annales, XV, 44', note: 'Exécution du Christ sous Pilate' },
+      { title: 'Catholic Encyclopedia (New Advent), « Pontius Pilate »', url: 'https://www.newadvent.org/cathen/12083c.htm', note: 'Compléments historiques et traditions, reformulés' }
+    ],
+    timeline: [
+      { dateLabel: '26', text: 'Nommé préfet de Judée par Tibère.', placeId: 'cesaree' },
+      { dateLabel: 'Vers 28', text: 'Massacre de Galiléens au Temple (Lc 13, 1).', placeId: 'jerusalem' },
+      { dateLabel: 'Vers 30', text: 'Interroge Jésus, le fait flageller et le livre à la crucifixion (Jn 18 – 19).', placeId: 'jerusalem' },
+      { dateLabel: 'Vers 30', text: 'Accorde le corps de Jésus à Joseph d’Arimathie (Mc 15, 43-45).', placeId: 'jerusalem' },
+      { dateLabel: '36', text: 'Rappelé à Rome après la répression des Samaritains au mont Garizim.', placeId: 'rome' },
+      { dateLabel: 'Tradition', text: 'Fin inconnue ; suicide selon Eusèbe, conversion selon des récits tardifs non bibliques.' }
+    ],
+    regionLabel: 'Judée',
+    locationsSummary: "Préfet résidant à Césarée maritime, il monte à Jérusalem pour la Pâque, où il juge Jésus ; il est rappelé à Rome en 36.",
+    places: [
+      { id: 'cesaree', name: 'Césarée maritime', region: 'Judée', role: 'Résidence', lat: 32.5007, lng: 34.8925 },
+      { id: 'jerusalem', name: 'Jérusalem', region: 'Judée', role: 'Procès de Jésus', lat: 31.7683, lng: 35.2137 },
+      { id: 'rome', name: 'Rome', region: 'Italie', role: 'Rappel', lat: 41.8925, lng: 12.4853 }
+    ],
+    churchTeaching: {
+      text: "Le Symbole de Nicée-Constantinople et le Symbole des Apôtres confessent que le Christ « a souffert sous Ponce Pilate » : ce nom ancre la Passion dans l'histoire. Le Catéchisme souligne que Jésus a été « crucifié à Jérusalem sous le procurateur Ponce Pilate pendant le règne de l'empereur Tibère » (Catéchisme § 423) et que les pécheurs eux-mêmes sont les auteurs de sa Passion (Catéchisme § 598).",
+      councilIds: []
+    },
+    relatedFigures: [
+      { figureId: 'jesus', relation: 'Condamné à la crucifixion par lui' },
+      { figureId: 'caiphe', relation: 'Grand prêtre qui lui livre Jésus' },
+      { figureId: 'herode-antipas', relation: 'Tétrarque à qui il renvoie Jésus' },
+      { figureId: 'tibere', relation: 'Empereur qui l’a nommé' },
+      { figureId: 'joseph-arimathie', relation: 'Reçoit de lui le corps de Jésus' }
+    ]
   }
 };

@@ -3,10 +3,6 @@ import { useAccessibility } from '../hooks/useAccessibility';
 import { useBibleReadingPrefs } from '../hooks/useBibleReadingPrefs';
 import './ReadingPreview.css';
 
-// Lignes visibles dans l'aperçu selon la taille (1 à 4) : assez pour que
-// le changement de taille se voie sans faire grandir l'aperçu à l'excès.
-const PREVIEW_LINES = [3, 4, 4, 5];
-
 interface ReadingPreviewProps {
   className?: string;
 }
@@ -22,16 +18,11 @@ const ReadingPreview: React.FC<ReadingPreviewProps> = ({ className }) => {
   const activeFont = READING_FONTS.find((font) => font.key === prefs.font) ?? READING_FONTS[0];
   const activeTheme = READING_THEMES.find((theme) => theme.key === prefs.theme) ?? READING_THEMES[0];
 
-  const scaleIndex = Math.min(Math.max(settings.textScale - 1, 0), 3);
-  const previewLines =
-    PREVIEW_LINES[scaleIndex] + (prefs.font === 'inter' && scaleIndex > 0 ? 1 : 0);
-
   return (
     <div
       className={`reading-preview${className ? ` ${className}` : ''}`}
       style={{ background: activeTheme.bg }}
     >
-      <span className="reading-preview-shine" aria-hidden="true" />
       <div className="reading-preview-top">
         <span className="reading-preview-kicker" style={{ color: activeTheme.accent }}>
           Aperçu
@@ -42,13 +33,10 @@ const ReadingPreview: React.FC<ReadingPreviewProps> = ({ className }) => {
       </div>
       <p
         className="reading-preview-text"
-        style={
-          {
-            fontFamily: activeFont.family,
-            color: settings.contrast ? activeTheme.hi : activeTheme.text,
-            '--pv-lines': previewLines
-          } as React.CSSProperties
-        }
+        style={{
+          fontFamily: activeFont.family,
+          color: settings.contrast ? activeTheme.hi : activeTheme.text
+        }}
       >
         <sup className="reading-preview-verse-number" style={{ color: activeTheme.accent }}>
           1

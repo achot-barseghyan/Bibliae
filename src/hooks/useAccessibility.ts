@@ -16,7 +16,7 @@ export function useAccessibility() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute('data-text-scale', String(settings.textScale));
+    root.style.setProperty('--a11y-scale-lecture', String(settings.textScale / 100));
     root.setAttribute('data-line-spacing', String(settings.lineSpacing));
     root.setAttribute('data-contrast', String(settings.contrast));
     // data-reduce-motion : voir useApplyReducedMotion (monté dans App).

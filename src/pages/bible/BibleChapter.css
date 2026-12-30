@@ -316,7 +316,7 @@
 
 .bible-chapter-verse-number {
   font-family: var(--font-inter);
-  font-size: calc(11px * var(--a11y-scale));
+  font-size: calc(11px * var(--a11y-scale-lecture));
   color: var(--bible-accent);
   vertical-align: super;
   margin-right: 4px;

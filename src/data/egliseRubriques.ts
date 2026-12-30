@@ -1,5 +1,5 @@
 import { EGLISE_DOCUMENTS, type EgliseDocument } from './egliseDocuments';
-import { CHEMIN_BAPTEME, FAQ_BASES, FAQ_PRATIQUES, FOI_RAISON, type RubriqueArgument } from './egliseTextes';
+import { FAQ_BASES, FAQ_PRATIQUES, FOI_RAISON, type RubriqueArgument } from './egliseTextes';
 
 export type RubriqueKey = 'raison' | 'comprendre' | 'documents' | 'personnes' | 'lieux' | 'bapteme';
 
@@ -12,6 +12,33 @@ const glyph = (g: string) => `${g.replace('︎', '')}︎`;
  */
 export const egliseImg = (path: string) => `${import.meta.env.BASE_URL}assets/eglise/${path}.jpg`;
 const img = egliseImg;
+
+/** Cadrage vertical (en %) des vitraux dans les cartes, pour garder leur sujet entier. */
+const IMG_FOCUS: Record<string, number> = {
+  'foi-raison/dieu': 20,
+  'foi-raison/christianisme': 22,
+  'foi-raison/catholicisme': 22,
+  'foi-raison/objections': 28,
+  'foi-raison/miracles': 20,
+  'comprendre/commencer': 10,
+  'comprendre/questions': 50,
+  'personnes/jesus': 10,
+  'personnes/saints': 30,
+  'personnes/ordres': 55,
+  'documents/bougie': 5,
+  'documents/croix': 0,
+  'documents/enluminure': 40,
+  'documents/etagere': 85,
+  'documents/livre': 20,
+  'documents/livres': 45,
+  'documents/parchemin': 40,
+  'documents/plume': 45,
+  'documents/rosace': 0,
+  'documents/sceau': 45
+};
+
+export const egliseImgFocus = (url: string) =>
+  IMG_FOCUS[url.replace(/^.*assets\/eglise\//, '').replace(/\.jpg$/, '')] ?? 30;
 
 export interface PartLink {
   path: string;
@@ -28,7 +55,7 @@ export interface RubriquePart {
   lead: string;
   /** Page existante de l'app : la partie y mène directement. */
   link?: PartLink;
-  /** `jesus` : page complète à part (FicheJesus), sans le gabarit des parties. */
+  /** `jesus`, `chemin` : page complète à part (FicheJesus, CheminBapteme), sans le gabarit des parties. */
   content?: 'args' | 'steps' | 'chemin' | 'contact' | 'jesus' | 'document';
   args?: RubriqueArgument[];
   /** Fiche du document, pour `content: 'document'`. */
@@ -238,7 +265,7 @@ export const RUBRIQUES: Rubrique[] = [
     roman: 'VI',
     title: 'Devenir chrétien',
     desc: 'Le chemin vers le baptême',
-    count: '4 étapes',
+    count: '2 rubriques',
     intro:
       "Pour qui souhaite être baptisé, l'Église propose un parcours appelé catéchuménat, réparti sur plusieurs mois.",
     banner: img('bapteme/banniere'),
@@ -250,10 +277,10 @@ export const RUBRIQUES: Rubrique[] = [
       {
         id: 'chemin',
         title: 'Le chemin du baptême',
-        desc: '4 étapes sur plusieurs mois',
+        desc: 'Le sacrement, les étapes, les questions',
         glyph: glyph('✙'),
         img: img('bapteme/chemin'),
-        lead: "Pour un adulte, l'Église propose un parcours appelé catéchuménat, réparti sur plusieurs mois. Touche une étape pour la découvrir.",
+        lead: "Ce qu'est le baptême, ce qu'il change, et comment un adulte s'y prépare, de la première rencontre à la nuit de Pâques.",
         content: 'chemin'
       },
       {
@@ -287,5 +314,3 @@ export const STARTER_STEPS: { link: PartLink; img: string }[] = [
   { link: { path: '/parcours', state: { stepId: 'eglise' } }, img: img('comprendre/eglise') },
   { link: { path: '/parcours', state: { stepId: 'vivre-sa-foi' } }, img: img('comprendre/vivre') }
 ];
-
-export { CHEMIN_BAPTEME };

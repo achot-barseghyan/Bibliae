@@ -209,7 +209,6 @@ const VerseNoteSheet: React.FC<VerseNoteSheetProps> = ({
               disabled={!canSave}
               onClick={() => onSave(text, color)}
             >
-              <span className="verse-note-sheet-save-shine" aria-hidden="true" />
               <span className="verse-note-sheet-save-label">Enregistrer la note</span>
               <span className="verse-note-sheet-save-fleuron" aria-hidden="true">
                 {FLEURON}

@@ -164,6 +164,7 @@ html[data-reading-theme='nuit'] .lec-page {
   border-radius: 20px;
   background: var(--color-papier-enfonce);
   display: grid;
+  container-type: inline-size;
 }
 
 .lec-segments-thumb {
@@ -186,6 +187,12 @@ html[data-reading-theme='nuit'] .lec-page {
   font-family: var(--font-inter);
   font-weight: 500;
   font-size: calc(9.5px * var(--a11y-scale));
+  /* Réduite au besoin pour que le mot le plus long tienne dans son onglet
+     (environ 0.82em par lettre, interlettrage compris). */
+  font-size: min(
+    calc(9.5px * var(--a11y-scale)),
+    calc((100cqw / var(--segments) - 4px) / (var(--longest-word) * 0.82))
+  );
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--encre-72);
@@ -487,7 +494,7 @@ html[data-reading-theme='nuit'] .lec-page {
 .lec-response {
   margin: 0;
   font-family: var(--font-lecture);
-  font-size: calc(19.5px * var(--a11y-scale));
+  font-size: calc(19.5px * var(--a11y-scale-lecture));
   line-height: calc(1.5 * var(--a11y-leading));
   color: var(--color-encre);
   text-wrap: pretty;

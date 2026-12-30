@@ -180,7 +180,6 @@ const QuizWin: React.FC<Props> = ({ win, onSubmit, onBack }) => {
             )}
             <button type="submit" className="qz-btn qz-btn--oxblood" disabled={busy}>
               {busy ? 'Envoi…' : editing ? 'Enregistrer la nouvelle adresse' : 'Envoyer mon adresse'}
-              <span className="qz-shine qz-shine--soft" aria-hidden="true" />
             </button>
             {editing && (
               <button

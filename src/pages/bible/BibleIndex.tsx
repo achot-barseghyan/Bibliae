@@ -27,7 +27,10 @@ import ChapterSelectionBar from './ChapterSelectionBar';
 import ChapterUndoToast from './ChapterUndoToast';
 import SelectToggle from './SelectToggle';
 import { useChapterSelection } from './useChapterSelection';
+import BookRow from './BookRow';
+import BookActionsSheet from './BookActionsSheet';
 import PlanCard from './PlanCard';
+import AtlasCard from './AtlasCard';
 import ChapterLegend from './ChapterLegend';
 import NightStars from './NightStars';
 import { PSALTER, categoryNumeral } from './bibleSections';
@@ -93,6 +96,8 @@ const BibleIndex: React.FC = () => {
   const plan = useReadingPlan();
   const [tab, setTab] = useState<IndexTab>(() => loadIndexView()?.tab ?? 'ancien');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  /** Livre dont le menu d'appui long est ouvert. */
+  const [menuBook, setMenuBook] = useState<Book | null>(null);
   const [completedParcoursId, setCompletedParcoursId] = useState<string | null>(null);
 
   // Sélection multiple dans le psautier : même geste et même barre que l'écran Livre.
@@ -362,13 +367,13 @@ const BibleIndex: React.FC = () => {
                 <ChevronDownIcon size={9} />
               </button>
             )}
+            <AtlasCard />
           </div>
         ) : (
           <>
             {activeParcours && parcoursProgress && (
               <div className="bible-resume-wrap">
                 <div className="bible-resume" ref={resumeRef}>
-                  <span className="bible-resume-shine" aria-hidden="true" />
                   <button type="button" className="bible-resume-main" onClick={resume}>
                     <span className="bible-resume-ring">
                       <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
@@ -416,6 +421,7 @@ const BibleIndex: React.FC = () => {
             )}
             <div className="bible-index-plan">
               <PlanCard />
+              <AtlasCard />
             </div>
           </>
         )}
@@ -545,7 +551,8 @@ const BibleIndex: React.FC = () => {
               </div>
             </>
           ) : (
-            categoriesByTestament(tab).map((category) => {
+            <>
+            {categoriesByTestament(tab).map((category) => {
                 const books = booksInCategory(category.key);
                 return (
                   <section key={category.key} className="bible-section">
@@ -558,54 +565,28 @@ const BibleIndex: React.FC = () => {
                     </div>
                     <div className="bible-section-books">
                       {books.map((book) => {
-                        const read = readIn(book);
-                        const isComplete = !!activeParcours && read >= book.chapters;
                         return (
-                          <button
+                          <BookRow
                             key={book.id}
-                            type="button"
-                            data-row
-                            className={`bible-book-row${positionBook?.id === book.id ? ' is-current' : ''}`}
-                            onClick={() => openBook(book.id)}
-                          >
-                            <span className="bible-book-abbr">{book.abbreviation}</span>
-                            <span className="bible-book-main">
-                              <span className="bible-book-name">{book.name}</span>
-                              {activeParcours && (
-                                <span className="bible-book-progress">
-                                  <span className="bible-book-progress-track">
-                                    <span
-                                      data-bar
-                                      className="bible-book-progress-fill"
-                                      style={{ width: `${Math.round((read / book.chapters) * 100)}%` }}
-                                    />
-                                  </span>
-                                  <span className={`bible-book-progress-label${isComplete ? ' is-complete' : ''}`}>
-                                    {isComplete ? 'Achevé' : read === 0 ? 'Non commencé' : `${read} / ${book.chapters}`}
-                                  </span>
-                                </span>
-                              )}
-                            </span>
-                            {isComplete ? (
-                              <svg className="bible-book-check" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-label="Achevé">
-                                <path
-                                  d="M1.2 6.4l3.2 3.2 6.4-7.2"
-                                  stroke="currentColor"
-                                  strokeWidth="1.6"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            ) : (
-                              <span className="bible-book-chapters">{book.chapters}</span>
-                            )}
-                          </button>
+                            book={book}
+                            read={activeParcours ? readIn(book) : null}
+                            isCurrent={positionBook?.id === book.id}
+                            isMenuOpen={menuBook?.id === book.id}
+                            onOpen={() => openBook(book.id)}
+                            onMenu={() => setMenuBook(book)}
+                          />
                         );
                       })}
                     </div>
                   </section>
                 );
-              })
+              })}
+            {activeParcours && (
+              <p className="bible-book-hint bible-index-hint">
+                Appui long sur un livre pour le marquer lu en entier ou reprendre sa lecture.
+              </p>
+            )}
+            </>
           )}
         </div>
 
@@ -630,6 +611,35 @@ const BibleIndex: React.FC = () => {
                 navigate(`/bible/ps/${n}`);
               }}
               onClose={exitPsalmSelection}
+            />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {menuBook && activeParcours && (
+            <BookActionsSheet
+              key={menuBook.id}
+              book={menuBook}
+              readChapters={new Set(reads.filter((c) => c.bookId === menuBook.id).map((c) => c.chapter))}
+              positionChapter={position?.bookId === menuBook.id ? position.chapter : null}
+              reduceMotion={reduceMotion}
+              onRead={(n) => {
+                setMenuBook(null);
+                navigate(`/bible/${menuBook.id}/${n}`);
+              }}
+              onOpenBook={() => {
+                setMenuBook(null);
+                openBook(menuBook.id);
+              }}
+              onMark={(chapters, read) => {
+                setMenuBook(null);
+                psalmSelect.markChapters(
+                  menuBook,
+                  chapters,
+                  read,
+                  `${menuBook.name} · livre marqué ${read ? 'lu' : 'non lu'}`
+                );
+              }}
+              onClose={() => setMenuBook(null)}
             />
           )}
         </AnimatePresence>

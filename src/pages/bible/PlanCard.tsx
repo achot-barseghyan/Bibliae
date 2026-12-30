@@ -110,7 +110,6 @@ const PlanCard: React.FC = () => {
                 begin('/bible/plan/1', FROM_BIBLE);
               }}
             >
-              <span className="plan-card-cta-shine" aria-hidden="true" />
               <span className="plan-card-cta-label">Commencer le plan</span>
               <span className="plan-card-cta-arrow" aria-hidden="true">
                 →
@@ -191,7 +190,6 @@ const PlanCard: React.FC = () => {
             navigate(`/bible/plan/${current}`, { state: FROM_BIBLE });
           }}
         >
-          <span className="plan-card-cta-shine" aria-hidden="true" />
           <span className="plan-card-cta-label">Continuer · Jour {current}</span>
           <span className="plan-card-cta-arrow" aria-hidden="true">
             →

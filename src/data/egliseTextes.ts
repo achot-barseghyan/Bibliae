@@ -177,11 +177,3 @@ export const FAQ_PRATIQUES: [string, string][] = [
   ["Je n'ai jamais lu la Bible, par où commencer ?", "L'Évangile selon saint Marc est conseillé en premier, car il est court et direct."],
   ["Dois-je tout comprendre avant de croire ?", "Non. La foi grandit avec le temps et les questions. Beaucoup de croyants continuent d'apprendre toute leur vie."]
 ];
-
-/** Chemin vers le baptême : [étape, titre, texte, position sur l'arc en degrés]. */
-export const CHEMIN_BAPTEME: [string, string, string, number][] = [
-  ["Étape 1", "Entrée en Église", "Premier accueil dans la communauté, à l'automne en général.", 18],
-  ["Étape 2", "Temps de formation", "Rencontres régulières pour découvrir la foi, la Bible et la vie de l'Église.", 66],
-  ["Étape 3", "Appel décisif", "Au début du Carême, l'évêque appelle officiellement les catéchumènes au baptême.", 114],
-  ["Étape 4", "Baptême à Pâques", "Le baptême est célébré lors de la veillée pascale, avec la première communion et la confirmation.", 162]
-];

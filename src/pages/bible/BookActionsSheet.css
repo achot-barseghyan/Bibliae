@@ -1,0 +1,9 @@
+/* Le fond assombri porte déjà la position fixe : la feuille se pose en bas. */
+.book-actions-sheet {
+  position: relative;
+  width: 100%;
+}
+
+.book-actions-sheet .chapter-select-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

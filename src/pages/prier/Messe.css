@@ -10,17 +10,6 @@
   -webkit-text-stroke: 1px rgba(255, 246, 222, 0.35);
 }
 
-.messe-list-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255, 246, 222, 0.16), transparent);
-  animation: bible-shine 7s ease-in-out infinite;
-  pointer-events: none;
-}
-
 .messe-list-hero .night-back,
 .messe-list-hero .prier-hero-icon {
   color: #fff6de;
@@ -243,7 +232,7 @@
 .messe-prayer-text {
   margin: 0;
   font-family: var(--font-cormorant);
-  font-size: calc(20px * var(--a11y-scale));
+  font-size: calc(20px * var(--a11y-scale-lecture));
   line-height: 1.5;
   color: var(--color-encre);
   white-space: pre-line;
@@ -449,7 +438,7 @@
 .messe-line-text {
   margin: 3px 0 0;
   font-family: var(--font-cormorant);
-  font-size: calc(19px * var(--a11y-scale));
+  font-size: calc(19px * var(--a11y-scale-lecture));
   line-height: 1.42;
   color: var(--encre-72);
   white-space: pre-line;
@@ -462,7 +451,7 @@
 
 .messe-line.is-said .messe-line-text {
   font-weight: 500;
-  font-size: calc(21px * var(--a11y-scale));
+  font-size: calc(21px * var(--a11y-scale-lecture));
   color: var(--color-encre);
 }
 

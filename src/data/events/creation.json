@@ -1,0 +1,245 @@
+{
+  "id": "creation",
+  "title": "La Création",
+  "kicker": "Le commencement",
+  "refs": "Genèse 1 – 2",
+  "hero": {
+    "asset": "creation/Hero.webp",
+    "light": { "x": 53, "y": 70 },
+    "stars": { "left": 63, "maxTop": 71 },
+    "focus": "35% 50%",
+    "caption": "« Que la lumière soit ! »",
+    "fade": "night"
+  },
+  "ruleMark": "circle",
+  "prologue": {
+    "asset": "creation/Dove.webp",
+    "alt": "Une colombe, image de l'Esprit",
+    "quote": "Au commencement Dieu créa le ciel et la terre. […] L'Esprit de Dieu se mouvait au-dessus des eaux.",
+    "ref": { "bookId": "gn", "chapter": 1, "verseStart": 1, "verseEnd": 2 }
+  },
+  "facts": [
+    { "label": "Livre", "value": "Genèse, chapitres 1 et 2" },
+    { "label": "Récit", "value": "Sept jours" },
+    { "label": "Lieu", "value": "Le jardin d'Éden" },
+    { "label": "Liturgie", "value": "Veillée pascale, 1re lecture" }
+  ],
+  "storySubtitle": "en sept jours",
+  "tableaux": [
+    {
+      "numeral": "I",
+      "place": "Premier jour",
+      "title": "La lumière",
+      "quote": "Dieu dit : « Que la lumière soit ! » et la lumière fut.",
+      "ref": { "bookId": "gn", "chapter": 1, "verseStart": 3, "verseEnd": 5 },
+      "refrain": "Il y eut un soir, il y eut un matin",
+      "height": 270,
+      "layers": [
+        { "asset": "creation/Day_1.webp", "alt": "La lumière jaillit des ténèbres", "x": 0, "y": 0, "w": 100, "h": 100, "opacity": 1, "enter": "up", "delay": 120 }
+      ],
+      "glow": ["rgba(255, 236, 180, 0.9)", "rgba(46, 63, 96, 0.35)"],
+      "glowCss": "radial-gradient(45% 45% at 34% 50%, rgba(255, 236, 180, 0.9), transparent 70%), radial-gradient(50% 50% at 72% 50%, rgba(46, 63, 96, 0.35), transparent 72%)",
+      "side": "right"
+    },
+    {
+      "numeral": "II",
+      "place": "Deuxième jour",
+      "title": "Le ciel et les eaux",
+      "quote": "Qu'il y ait un firmament entre les eaux, et qu'il sépare les eaux d'avec les eaux.",
+      "ref": { "bookId": "gn", "chapter": 1, "verseStart": 6, "verseEnd": 8 },
+      "refrain": "Il y eut un soir, il y eut un matin",
+      "height": 270,
+      "layers": [
+        { "asset": "creation/Day_2.webp", "alt": "Le ciel au-dessus de la mer", "x": 0, "y": 0, "w": 100, "h": 100, "opacity": 1, "enter": "down", "delay": 120 }
+      ],
+      "glow": ["rgba(168, 160, 200, 0.35)", "rgba(80, 130, 170, 0.3)"],
+      "glowCss": "radial-gradient(55% 40% at 50% 30%, rgba(168, 160, 200, 0.35), transparent 72%), radial-gradient(55% 40% at 50% 72%, rgba(80, 130, 170, 0.3), transparent 72%)",
+      "side": "left"
+    },
+    {
+      "numeral": "III",
+      "place": "Troisième jour",
+      "title": "La terre et les plantes",
+      "quote": "Dieu appela le sec Terre, et il appela Mer l'amas des eaux. Et Dieu vit que cela était bon.",
+      "ref": { "bookId": "gn", "chapter": 1, "verseStart": 9, "verseEnd": 13 },
+      "refrain": "Il y eut un soir, il y eut un matin",
+      "height": 300,
+      "layers": [
+        { "asset": "creation/Day_3.webp", "alt": "La terre, un arbre et la mer", "x": 0, "y": 0, "w": 100, "h": 83.33, "opacity": 1, "enter": "left", "delay": 120, "z": 1 },
+        { "asset": "creation/Fern.webp", "alt": "Une fougère", "x": -5.45, "y": 65.33, "w": 33.33, "h": 34.67, "opacity": 1, "enter": "up", "delay": 520, "z": 2, "loop": "sway", "loopDuration": 6 },
+        { "asset": "creation/Wildflowers.webp", "alt": "Des fleurs des champs", "x": 80.6, "y": 61.33, "w": 22.42, "h": 40, "opacity": 1, "enter": "up", "delay": 700, "z": 2, "loop": "sway", "loopDuration": 7 }
+      ],
+      "glow": ["rgba(140, 160, 70, 0.3)", "rgba(80, 150, 160, 0.25)"],
+      "glowCss": "radial-gradient(50% 50% at 36% 50%, rgba(140, 160, 70, 0.3), transparent 72%), radial-gradient(40% 40% at 74% 56%, rgba(80, 150, 160, 0.25), transparent 72%)",
+      "side": "right"
+    },
+    {
+      "numeral": "IV",
+      "place": "Quatrième jour",
+      "title": "Le soleil, la lune et les étoiles",
+      "quote": "Dieu fit les deux grands luminaires, le plus grand luminaire pour présider au jour, le plus petit luminaire pour présider à la nuit ; il fit aussi les étoiles.",
+      "ref": { "bookId": "gn", "chapter": 1, "verseStart": 14, "verseEnd": 19 },
+      "refrain": "Il y eut un soir, il y eut un matin",
+      "height": 270,
+      "layers": [
+        { "asset": "creation/Sun.webp", "alt": "Le soleil", "x": 1.21, "y": 20.74, "w": 45.45, "h": 55.56, "opacity": 1, "enter": "left", "delay": 150, "z": 2, "loop": "spin", "loopDuration": 80 },
+        { "asset": "creation/Moon.webp", "alt": "La lune", "x": 59.39, "y": 22.96, "w": 33.33, "h": 46.67, "opacity": 1, "enter": "right", "delay": 420, "z": 2, "loop": "float", "loopDuration": 7 },
+        { "asset": "creation/Stars.webp", "alt": "Les étoiles", "x": 42.42, "y": 0, "w": 60.61, "h": 42.96, "opacity": 0.95, "enter": "grow", "delay": 760, "z": 1, "loop": "twinkle", "loopDuration": 4 }
+      ],
+      "glow": ["rgba(255, 226, 150, 0.75)", "rgba(27, 38, 64, 0.8)"],
+      "glowCss": "linear-gradient(90deg, rgba(255, 226, 150, 0.75) 0%, rgba(240, 213, 142, 0.4) 40%, rgba(46, 63, 96, 0.55) 62%, rgba(27, 38, 64, 0.8) 100%)",
+      "side": "left"
+    },
+    {
+      "numeral": "V",
+      "place": "Cinquième jour",
+      "title": "Les poissons et les oiseaux",
+      "quote": "Que les eaux foisonnent d'une multitude d'êtres vivants, et que les oiseaux volent sur la terre, sur la face du firmament du ciel.",
+      "ref": { "bookId": "gn", "chapter": 1, "verseStart": 20, "verseEnd": 23 },
+      "refrain": "Il y eut un soir, il y eut un matin",
+      "height": 290,
+      "layers": [
+        { "asset": "creation/Day_5.webp", "alt": "Les oiseaux dans le ciel, la baleine et les poissons dans la mer", "x": 0, "y": 3.45, "w": 100, "h": 93.1, "opacity": 1, "enter": "up", "delay": 120, "z": 1 },
+        { "asset": "creation/Seagull.webp", "alt": "Un goéland", "x": 67.88, "y": -4.83, "w": 39.39, "h": 21.38, "opacity": 1, "enter": "right", "delay": 640, "z": 3, "loop": "drift", "loopDuration": 6 }
+      ],
+      "glow": ["rgba(190, 210, 230, 0.5)", "rgba(70, 150, 160, 0.3)"],
+      "glowCss": "radial-gradient(50% 40% at 50% 30%, rgba(190, 210, 230, 0.5), transparent 72%), radial-gradient(55% 45% at 50% 72%, rgba(70, 150, 160, 0.3), transparent 72%)",
+      "side": "right"
+    },
+    {
+      "numeral": "VI",
+      "place": "Sixième jour",
+      "title": "Les animaux et l'homme",
+      "quote": "Et Dieu créa l'homme à son image ; il le créa à l'image de Dieu : il les créa mâle et femelle.",
+      "ref": { "bookId": "gn", "chapter": 1, "verseStart": 24, "verseEnd": 31 },
+      "refrain": "Il y eut un soir, il y eut un matin",
+      "height": 280,
+      "layers": [
+        { "asset": "creation/Day_6.webp", "alt": "Adam, Ève, le lion, la biche et le lièvre", "x": 0, "y": 0, "w": 100, "h": 100, "opacity": 1, "enter": "up", "delay": 120 }
+      ],
+      "glow": ["rgba(240, 204, 120, 0.45)", "rgba(140, 160, 70, 0.3)"],
+      "glowCss": "radial-gradient(50% 50% at 50% 50%, rgba(240, 204, 120, 0.45), transparent 72%), radial-gradient(40% 40% at 26% 70%, rgba(140, 160, 70, 0.3), transparent 72%)",
+      "side": "left"
+    },
+    {
+      "numeral": "VII",
+      "place": "Septième jour",
+      "title": "Le repos de Dieu",
+      "quote": "Et Dieu bénit le septième jour et le sanctifia, parce qu'en ce jour-là il s'était reposé de toute l'œuvre qu'il avait créée en la faisant.",
+      "ref": { "bookId": "gn", "chapter": 2, "verseStart": 1, "verseEnd": 3 },
+      "refrain": "« Et Dieu bénit le septième jour »",
+      "mark": "✶",
+      "height": 270,
+      "layers": [
+        { "asset": "creation/Day_7.webp", "alt": "Le jardin en paix, au bord d'une source", "x": 0, "y": 0, "w": 100, "h": 100, "opacity": 1, "enter": "grow", "delay": 120 }
+      ],
+      "glow": ["rgba(255, 240, 190, 0.75)", "rgba(120, 160, 150, 0.25)"],
+      "glowCss": "radial-gradient(50% 50% at 36% 40%, rgba(255, 240, 190, 0.75), transparent 72%), radial-gradient(45% 45% at 66% 64%, rgba(120, 160, 150, 0.25), transparent 72%)",
+      "side": "right"
+    }
+  ],
+  "chorus": {
+    "label": "Le regard de Dieu",
+    "quote": "Et Dieu vit tout ce qu'il avait fait, et voici cela était très bon.",
+    "ref": { "bookId": "gn", "chapter": 1, "verseStart": 31, "verseEnd": 31 },
+    "asset": "creation/Sun.webp",
+    "alt": "Le soleil",
+    "tone": "gold",
+    "motion": "spin",
+    "note": "Six fois, le texte répète « Dieu vit que cela était bon ». Après la création de l'homme, il dit pour la seule fois « très bon »."
+  },
+  "chorusAfter": 5,
+  "mirror": {
+    "title": "Comprendre le récit",
+    "subtitle": "une semaine construite en miroir",
+    "intro": "Les trois premiers jours, Dieu sépare et crée des espaces. Les trois suivants, il les remplit d'habitants.",
+    "heads": ["Dieu sépare", "Dieu remplit"],
+    "pairs": [
+      {
+        "a": { "day": "Jour 1", "label": "La lumière et les ténèbres", "asset": "creation/Hero.webp", "fit": "cover" },
+        "b": { "day": "Jour 4", "label": "Le soleil, la lune, les étoiles", "asset": "creation/Sun.webp", "fit": "contain" }
+      },
+      {
+        "a": { "day": "Jour 2", "label": "Le ciel et les eaux", "asset": "creation/Day_2.webp", "fit": "cover" },
+        "b": { "day": "Jour 5", "label": "Les oiseaux et les poissons", "asset": "creation/Fish.webp", "fit": "contain" }
+      },
+      {
+        "a": { "day": "Jour 3", "label": "La terre et les plantes", "asset": "creation/Fern.webp", "fit": "contain" },
+        "b": { "day": "Jour 6", "label": "Les animaux et l'homme", "asset": "creation/Lion.webp", "fit": "contain" }
+      }
+    ],
+    "last": { "day": "Jour 7", "label": "Dieu se repose, bénit et sanctifie", "asset": "creation/Day_7.webp", "fit": "cover" },
+    "note": "Saint Thomas d'Aquin parle d'« œuvre de distinction » pour les jours 1 à 3, et d'« œuvre d'ornement » pour les jours 4 à 6. Somme théologique, I, q. 70-74."
+  },
+  "animals": {
+    "title": "Les créatures",
+    "subtitle": "l'homme leur donne un nom",
+    "items": [
+      { "name": "Le lion", "asset": "creation/Lion.webp" },
+      { "name": "La biche", "asset": "creation/Deer.webp" },
+      { "name": "Le lièvre", "asset": "creation/Hare.webp" },
+      { "name": "La tourterelle", "asset": "creation/Dove.webp", "loop": "float", "loopDuration": 5 },
+      { "name": "Le poisson", "asset": "creation/Fish.webp", "loop": "swim", "loopDuration": 4 },
+      { "name": "La baleine", "asset": "creation/Whale.webp", "loop": "swim", "loopDuration": 6 }
+    ],
+    "quote": "L'homme donna des noms à tous les animaux domestiques, aux oiseaux du ciel et à tous les animaux des champs.",
+    "ref": { "bookId": "gn", "chapter": 2, "verseStart": 20, "verseEnd": 20 }
+  },
+  "characters": [
+    {
+      "name": "Adam",
+      "role": "Le premier homme",
+      "asset": "creation/Adam.webp",
+      "crop": { "x": 50, "y": 10, "scale": 2.1 },
+      "personId": "adam",
+      "text": "Son nom vient de l'hébreu adamah, « le sol » : Dieu le forme de la poussière et lui donne son souffle.",
+      "refLabel": "Gn 2, 7"
+    },
+    {
+      "name": "Ève",
+      "role": "La mère des vivants",
+      "asset": "creation/Eve.webp",
+      "crop": { "x": 50, "y": 10, "scale": 2.1 },
+      "personId": "eve",
+      "text": "Adam l'accueille comme « os de mes os et chair de ma chair ». En hébreu, Hawwah signifie « la vivante ».",
+      "refLabel": "Gn 2, 23 · 3, 20"
+    }
+  ],
+  "charactersSubtitle": "l'homme et la femme",
+  "route": null,
+  "scene": {
+    "title": "Le jardin",
+    "subtitle": "planté en Éden, du côté de l'Orient",
+    "background": { "asset": "creation/Garden_of_Eden.webp", "alt": "Le jardin d'Éden", "focus": "50% 40%" },
+    "height": 330,
+    "layers": [
+      { "asset": "creation/Tree.webp", "alt": "L'arbre au milieu du jardin", "x": 25.12, "y": 27.27, "w": 49.75, "h": 59.39, "opacity": 1, "enter": "up", "delay": 200, "z": 1, "loop": "sway", "loopDuration": 9 },
+      { "asset": "creation/Adam.webp", "alt": "Adam", "x": 24, "y": 29.7, "w": 16.42, "h": 62.42, "opacity": 1, "enter": "left", "delay": 520, "z": 3 },
+      { "asset": "creation/Eve.webp", "alt": "Ève", "x": 59.58, "y": 29.7, "w": 16.42, "h": 62.42, "opacity": 1, "enter": "right", "delay": 640, "z": 3 },
+      { "asset": "creation/Deer.webp", "alt": "Une biche", "x": 77.11, "y": 50.3, "w": 21.89, "h": 40.61, "opacity": 1, "enter": "right", "delay": 900, "z": 2 },
+      { "asset": "creation/Lion.webp", "alt": "Un lion couché", "x": -1.49, "y": 68.79, "w": 33.83, "h": 25.76, "opacity": 1, "enter": "left", "delay": 1050, "z": 4 },
+      { "asset": "creation/Hare.webp", "alt": "Un lièvre", "x": 66.17, "y": 78.79, "w": 9.95, "h": 16.97, "opacity": 1, "enter": "up", "delay": 1250, "z": 4 },
+      { "asset": "creation/Dove.webp", "alt": "Une tourterelle", "x": 8.96, "y": 6.67, "w": 15.92, "h": 12.12, "opacity": 1, "enter": "down", "delay": 1400, "z": 4, "loop": "drift", "loopDuration": 6 }
+    ],
+    "quote": "Le Seigneur Dieu prit l'homme et le plaça dans le jardin d'Eden pour le cultiver et pour le garder.",
+    "ref": { "bookId": "gn", "chapter": 2, "verseStart": 15, "verseEnd": 15 }
+  },
+  "faith": {
+    "title": "La foi de l'Église",
+    "subtitle": "ce que nous croyons",
+    "items": [
+      { "title": "Créé à partir de rien", "text": "Dieu n'a besoin de rien qui existe avant lui pour créer. Il crée librement, par amour, et tout ce qui existe dépend de lui.", "ref": "CEC § 296-301" },
+      { "title": "À l'image de Dieu", "text": "De toutes les créatures visibles, seul l'homme est capable de connaître et d'aimer son Créateur. C'est le fondement de sa dignité.", "ref": "CEC § 355-357" },
+      { "title": "Un langage symbolique", "text": "L'Écriture présente l'œuvre du Créateur comme une succession de six jours de travail, achevés par le repos du septième jour.", "ref": "CEC § 337" },
+      { "title": "Foi et science", "text": "La foi et la raison ne peuvent jamais se contredire, car le même Dieu révèle les mystères et donne à l'esprit humain la lumière de la raison.", "ref": "CEC § 159 · 283-284" },
+      { "title": "Par le Christ", "text": "« Au commencement était le Verbe […] Tout par lui a été fait. » Le Fils est à l'œuvre dans la Création.", "ref": "Jn 1, 1-3 · CEC § 291" }
+    ],
+    "aside": "La théorie du Big Bang a été proposée en 1927 par Georges Lemaître, un prêtre catholique belge, astronome et professeur à l'université de Louvain."
+  },
+  "liturgy": [
+    { "movable": "easterVigil", "label": "Veillée pascale", "note": "Gn 1 est la première lecture", "highlight": true },
+    { "movable": "sunday", "label": "Le dimanche", "note": "Premier jour, jour de la nouvelle création", "highlight": false },
+    { "day": 1, "month": 9, "label": "Sauvegarde de la Création", "note": "Journée mondiale de prière", "highlight": false }
+  ],
+  "sources": "Bible Crampon · Catéchisme de l'Église catholique"
+}

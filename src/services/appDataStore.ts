@@ -16,7 +16,11 @@ export const APP_DATA_VERSION = 3;
 // Types canoniques des réglages : les hooks (useAccessibility, useBibleReadingPrefs)
 // les ré-exportent pour ne pas casser leurs consommateurs existants, mais ce module
 // est la source de vérité afin d'éviter toute dépendance circulaire avec les hooks.
-export type TextScale = 1 | 2 | 3 | 4;
+/** Taille du texte, en pourcentage de la taille normale (voir TEXT_SCALE_MIN/MAX). */
+export type TextScale = number;
+export const TEXT_SCALE_MIN = 80;
+export const TEXT_SCALE_MAX = 160;
+export const TEXT_SCALE_STEP = 5;
 export type BibleFont = 'cormorant' | 'garamond' | 'inter';
 export type BibleTheme = 'papier' | 'sepia' | 'nuit' | 'contraste';
 
@@ -160,11 +164,24 @@ export interface AppData {
 }
 
 export const defaultAccessibilitySettings: AccessibilitySettings = {
-  textScale: 2,
+  textScale: 100,
   lineSpacing: false,
   contrast: false,
   reduceMotion: false
 };
+
+/** Anciens crans 1 à 4 (avant le curseur), convertis à taille identique. */
+const LEGACY_TEXT_SCALES: Record<number, TextScale> = { 1: 90, 2: 100, 3: 115, 4: 130 };
+
+function sanitizeAccessibility(raw: Partial<AccessibilitySettings> | undefined): AccessibilitySettings {
+  const settings = { ...defaultAccessibilitySettings, ...raw };
+  const scale: unknown = settings.textScale;
+  if (typeof scale !== 'number' || !Number.isFinite(scale)) {
+    return { ...settings, textScale: defaultAccessibilitySettings.textScale };
+  }
+  const percent = LEGACY_TEXT_SCALES[scale] ?? scale;
+  return { ...settings, textScale: Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, percent)) };
+}
 
 export const defaultBibleReadingPrefs: BibleReadingPrefs = {
   font: 'cormorant',
@@ -427,7 +444,7 @@ function sanitize(value: unknown): AppData {
     planReads: sanitizePlanReads(rawPlanReads),
     customPrayers: sanitizeCustomPrayers(rawCustomPrayers),
     settings: {
-      accessibility: { ...defaultAccessibilitySettings, ...settings.accessibility },
+      accessibility: sanitizeAccessibility(settings.accessibility),
       bibleReading: { ...defaultBibleReadingPrefs, ...settings.bibleReading },
       rosaryProgress: sanitizeRosaryProgress(settings.rosaryProgress, rosaryConfig.calendrier),
       rosaryConfig,
@@ -454,7 +471,7 @@ function migrateFromLocalStorage(): AppData {
   try {
     const raw = localStorage.getItem(LEGACY_ACCESSIBILITY_KEY);
     if (raw) {
-      data.settings.accessibility = { ...defaultAccessibilitySettings, ...JSON.parse(raw) };
+      data.settings.accessibility = sanitizeAccessibility(JSON.parse(raw));
     }
   } catch {
     // clé absente ou corrompue : on garde le défaut

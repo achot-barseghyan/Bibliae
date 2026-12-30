@@ -54,7 +54,6 @@ const QuizCarnet: React.FC<Props> = ({ learn, now, onReview, onBack }) => {
             onClick={onReview}
           >
             {due ? `Réviser maintenant (${Math.min(REVIEW_SIZE, due)})` : "Rien à revoir aujourd'hui"}
-            {due > 0 && <span className="qz-shine" aria-hidden="true" />}
           </button>
         </div>
       </div>

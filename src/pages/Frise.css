@@ -334,7 +334,7 @@ html[data-reading-theme='contraste'] .fr {
   width: 28px;
   height: 28px;
   background: radial-gradient(circle, rgba(255, 236, 190, 0.85), transparent 66%);
-  animation: fr-breath 2.6s ease-in-out infinite;
+  opacity: 0.75;
   pointer-events: none;
 }
 
@@ -587,17 +587,5 @@ html[data-reading-theme='contraste'] .fr {
 @keyframes fr-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes fr-breath {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.35);
   }
 }

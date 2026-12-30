@@ -550,7 +550,6 @@ const Accueil: React.FC = () => {
                 data-rv="0"
                 onClick={() => go(`/bible/${readingBook.id}/${readingPosition.chapter}`)}
               >
-                <span className="resume-card-shine" aria-hidden="true" />
                 <div className="resume-ring">
                   <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
                     <circle cx="36" cy="36" r="31" className="resume-ring-track" />

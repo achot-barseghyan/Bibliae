@@ -193,7 +193,6 @@ const BibleBook: React.FC = () => {
                 navigate(`/bible/${book.id}/${cta.chapter}`);
               }}
             >
-              <span className="bible-book-cta-shine" aria-hidden="true" />
               <span className="bible-book-cta-label">{cta.label}</span>
               <span className="bible-book-cta-arrow" aria-hidden="true">
                 →

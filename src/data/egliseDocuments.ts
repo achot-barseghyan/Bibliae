@@ -20,6 +20,9 @@ export interface EgliseDocument {
   id: string;
   title: string;
   desc: string;
+  /** Versions courtes pour la carte de la page Église, quand le texte complet y déborde. */
+  cardTitle?: string;
+  cardDesc?: string;
   img: string;
   type: string;
   author: string;
@@ -34,7 +37,7 @@ export interface EgliseDocument {
 const VAT = 'https://www.vatican.va/';
 
 export const EGLISE_DOCUMENTS: EgliseDocument[] = [
-  { id: 'catechisme', title: "Le Catéchisme de l'Église catholique", desc: 'La foi catholique en un seul livre · 1992', img: 'livre',
+  { id: 'catechisme', title: "Le Catéchisme de l'Église catholique", cardTitle: 'Le Catéchisme', desc: 'La foi catholique en un seul livre · 1992', img: 'livre',
     type: 'Catéchisme', author: 'Promulgué par Jean-Paul II', date: '11 octobre 1992', latin: 'Constitution de promulgation : Fidei depositum', url: VAT + 'archive/FRA0013/_INDEX.HTM',
     lead: "Le résumé officiel de toute la foi catholique, en 2 865 paragraphes numérotés. C'est la référence de tous les autres textes de cette rubrique, et la source des renvois « CEC § » de l'app.",
     args: [
@@ -92,7 +95,7 @@ export const EGLISE_DOCUMENTS: EgliseDocument[] = [
       { kind: 'Le principe', title: 'Union et ouverture à la vie', body: "L'acte conjugal a deux significations inséparables : l'union des époux et l'ouverture à la vie. C'est pourquoi l'Église refuse la contraception artificielle.", src: 'Humanae Vitae 12-14' },
       { kind: 'La pratique', title: 'La paternité responsable', body: 'Pour des motifs sérieux, les époux peuvent espacer les naissances en respectant les rythmes naturels de la fécondité.', src: 'Humanae Vitae 10 et 16' }
     ] },
-  { id: 'veritatis-splendor', title: 'Veritatis Splendor', desc: 'Les fondements de la morale · Jean-Paul II, 1993', img: 'plume',
+  { id: 'veritatis-splendor', title: 'Veritatis Splendor', desc: 'Les fondements de la morale · Jean-Paul II, 1993', cardDesc: 'La morale · Jean-Paul II, 1993', img: 'plume',
     type: 'Encyclique', author: 'Jean-Paul II', date: '6 août 1993', latin: '« La splendeur de la vérité »', url: VAT + 'content/john-paul-ii/fr/encyclicals/documents/hf_jp-ii_enc_06081993_veritatis-splendor.html',
     lead: 'La première encyclique consacrée aux fondements de la morale chrétienne. Elle part de la question du jeune homme riche à Jésus : « Maître, que dois-je faire de bon ? » (Mt 19, 16).',
     args: [

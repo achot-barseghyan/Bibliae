@@ -26,10 +26,12 @@
 /* --- Haut de page --- */
 
 .eglise-hero {
+  /* Haut du texte : sous l'encoche, sans jamais remonter plus haut que 62. */
+  --hero-top: max(62px, calc(env(safe-area-inset-top, 0px) + 30px));
   position: relative;
   overflow: hidden;
-  padding: env(safe-area-inset-top, 0px) 0 34px;
-  background: linear-gradient(180deg, #141C30 0%, #1B2640 60%, #23201A 100%);
+  padding: var(--hero-top) 26px 38px;
+  background: linear-gradient(180deg, #141C30 0%, #1B2640 62%, #23201A 100%);
 }
 
 .eglise-stars {
@@ -47,99 +49,70 @@
   animation: eglise-twinkle 3s ease-in-out infinite;
 }
 
-.eglise-rosace-stage {
-  position: relative;
-  height: 190px;
-}
-
-.eglise-rosace-glow {
+.eglise-hero-glow {
   position: absolute;
   left: 50%;
-  top: 118px;
-  width: 240px;
-  height: 240px;
-  margin: -120px 0 0 -120px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(240, 213, 142, 0.38), transparent 62%);
-  animation: eglise-breath 6s ease-in-out infinite;
+  top: -40px;
+  width: 320px;
+  height: 260px;
+  margin-left: -160px;
+  background: radial-gradient(50% 55% at 50% 30%, rgba(240, 213, 142, 0.22), transparent 70%);
+  pointer-events: none;
+  animation: eglise-breath 7s ease-in-out infinite;
 }
 
-.eglise-rosace {
+.eglise-hero-arch {
   position: absolute;
   left: 50%;
-  top: 48px;
-  width: 140px;
-  height: 140px;
-  margin-left: -70px;
-}
-
-.eglise-rosace-outer,
-.eglise-rosace-inner,
-.eglise-rosace-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-
-.eglise-rosace-outer {
-  background: repeating-conic-gradient(from 0deg, #6B1E23 0deg 11deg, #24406B 11deg 22deg, #B5892E 22deg 25deg, #2E5585 25deg 30deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 47%, #000 48% 69.5%, transparent 70%);
-  mask: radial-gradient(circle, transparent 0 47%, #000 48% 69.5%, transparent 70%);
-  opacity: 0.95;
-  animation: eglise-spin 90s linear infinite;
-}
-
-.eglise-rosace-inner {
-  background: repeating-conic-gradient(from 15deg, #B5892E 0deg 2deg, #7A2A2E 2deg 20deg, #1F3A66 20deg 30deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 18%, #000 19% 45%, transparent 46%);
-  mask: radial-gradient(circle, transparent 0 18%, #000 19% 45%, transparent 46%);
-  animation: eglise-spin 60s linear infinite reverse;
-}
-
-.eglise-rosace-ring {
-  box-shadow: inset 0 0 0 1px rgba(240, 213, 142, 0.7);
-}
-
-.eglise-rosace-heart {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #FFF6DE, #F0D58E 55%, #B5892E);
-  box-shadow: 0 0 20px rgba(240, 213, 142, 0.9);
-  font-family: var(--font-cormorant);
-  font-size: 16px;
-  line-height: 1;
-  color: var(--color-oxblood);
+  top: calc(var(--hero-top) - 40px);
+  margin-left: -150px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(180deg, #000 55%, transparent 96%);
+  mask: linear-gradient(180deg, #000 55%, transparent 96%);
 }
 
 .eglise-hero-text {
   position: relative;
-  padding: 18px 26px 0;
   text-align: center;
 }
 
-.eglise-kicker {
+.eglise-hero-cross {
+  font-family: var(--font-cormorant);
+  font-size: 17px;
+  line-height: 1;
+  color: #F0D58E;
+  text-shadow: 0 0 12px rgba(240, 213, 142, 0.8);
+}
+
+.eglise-content .eglise-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
   font-family: var(--font-inter);
   font-weight: 600;
-  font-size: calc(9.5px * var(--a11y-scale));
-  letter-spacing: 0.22em;
+  font-size: calc(10px * var(--a11y-scale));
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: #D9B66A;
 }
 
-.eglise-hero-title {
-  margin-top: 12px !important;
+.eglise-kicker::before,
+.eglise-kicker::after {
+  content: '';
+  width: 26px;
+  height: 0.5px;
+  background: rgba(217, 182, 106, 0.7);
+}
+
+.eglise-content .eglise-hero-title {
+  max-width: calc(300px * var(--a11y-scale));
+  margin: 14px auto 0;
   font-family: var(--font-cormorant);
   font-weight: 300;
-  font-size: calc(36px * var(--a11y-scale));
-  line-height: 1.04;
+  font-size: calc(40px * var(--a11y-scale));
+  line-height: 1.02;
   color: #F4EDDC;
   text-wrap: balance;
 }
@@ -149,8 +122,9 @@
   color: #F0D58E;
 }
 
-.eglise-hero-lead {
-  margin-top: 14px !important;
+.eglise-content .eglise-hero-lead {
+  max-width: calc(290px * var(--a11y-scale));
+  margin: 14px auto 0;
   font-family: var(--font-eb-garamond);
   font-size: calc(16px * var(--a11y-scale));
   line-height: 1.45;
@@ -163,20 +137,21 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  margin-top: 6px;
+  margin-top: 24px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: rgba(240, 213, 142, 0.1);
+  box-shadow: inset 0 0 0 0.5px rgba(240, 213, 142, 0.65);
   font-family: var(--font-inter);
-  font-size: calc(12px * var(--a11y-scale));
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  font-size: calc(12.5px * var(--a11y-scale));
+  letter-spacing: 0.02em;
   color: #F0D58E;
-  text-decoration: underline;
-  text-decoration-thickness: 0.5px;
-  text-underline-offset: 6px;
-  text-decoration-color: rgba(240, 213, 142, 0.7);
 }
 
 .eglise-hero-link span {
   font-family: var(--font-cormorant);
-  font-size: 16px;
+  font-size: 17px;
 }
 
 /* --- Rubriques --- */
@@ -223,7 +198,6 @@
     rgba(181, 137, 46, 0.9) 220deg,
     transparent 260deg
   );
-  animation: eglise-spin 7s linear infinite;
 }
 
 .eglise-featured-fill {
@@ -268,7 +242,7 @@
   height: 220px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.28), transparent 65%);
-  animation: eglise-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .eglise-featured-intro {
@@ -293,7 +267,6 @@
   height: 8px;
   border-radius: 50%;
   background: var(--color-oxblood);
-  animation: eglise-dot 2.2s ease-out infinite;
 }
 
 .eglise-priority-label {
@@ -303,17 +276,6 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-encre);
-}
-
-.eglise-priority-shine,
-.eglise-start-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
-  animation: eglise-shine 4s ease-in-out infinite;
 }
 
 .eglise-featured-text {
@@ -342,16 +304,11 @@
   font-weight: 300;
   font-size: 58px;
   line-height: 0.8;
-  background: linear-gradient(100deg, #6B1E23 0%, #6B1E23 36%, #F0D58E 50%, #B5892E 62%, #6B1E23 100%);
-  background-size: 260% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: eglise-gold 6s ease-in-out infinite alternate;
+  color: #6B1E23;
 }
 
 .eglise-sec--featured .eglise-roman {
-  background-image: linear-gradient(100deg, #B5892E 0%, #B5892E 36%, #FFF6DE 50%, #F0D58E 62%, #B5892E 100%);
+  color: #F0D58E;
 }
 
 .eglise-sec-titles {
@@ -506,7 +463,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 64%, rgba(255, 246, 222, 0.6), rgba(255, 246, 222, 0.08) 42%, transparent 62%);
-  animation: eglise-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .eglise-card-glyph {
@@ -531,22 +488,10 @@
 /* Par-dessus le vitrail : tant que l'image manque, le vitrail reste visible. */
 .eglise-card-photo {
   position: absolute;
-  inset: -6%;
-  background-position: center 32%;
+  inset: 0;
+  /* Hauteur du sujet : egliseImgFocus. */
+  background-position: center 30%;
   background-size: cover;
-  animation: eglise-zoom 14s ease-in-out infinite alternate;
-  animation-delay: var(--eg-delay);
-}
-
-.eglise-card-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  animation: eglise-shine 6.5s ease-in-out infinite;
-  animation-delay: var(--eg-delay);
 }
 
 .eglise-card-text {
@@ -667,11 +612,6 @@
   background: #F0D58E;
 }
 
-.eglise-start-shine {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-  animation-duration: 4.5s;
-}
-
 .eglise-start-text {
   position: relative;
   display: block;
@@ -732,31 +672,14 @@
   50% { transform: translateY(-6px); }
 }
 
-@keyframes eglise-shine {
-  0% { transform: translateX(-140%) skewX(-18deg); }
-  55%, 100% { transform: translateX(320%) skewX(-18deg); }
-}
-
 @keyframes eglise-zoom {
   0% { transform: scale(1); }
   100% { transform: scale(1.1); }
 }
 
-@keyframes eglise-gold {
-  0% { background-position: 100% 0; }
-  100% { background-position: 0% 0; }
-}
-
-@keyframes eglise-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(181, 137, 46, 0.6); }
-  50% { box-shadow: 0 0 0 9px rgba(181, 137, 46, 0); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .eglise-star,
-  .eglise-rosace-glow,
-  .eglise-rosace-outer,
-  .eglise-rosace-inner,
+  .eglise-hero-glow,
   .eglise-featured-border,
   .eglise-featured-glow,
   .eglise-zoom,
@@ -764,14 +687,7 @@
   .eglise-roman,
   .eglise-card-glass,
   .eglise-card-light,
-  .eglise-card-glyph span,
-  .eglise-card-photo {
+  .eglise-card-glyph span {
     animation: none;
-  }
-
-  .eglise-priority-shine,
-  .eglise-start-shine,
-  .eglise-card-shine {
-    display: none;
   }
 }

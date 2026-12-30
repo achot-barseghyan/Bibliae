@@ -3,14 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import {
   eventImageUrl,
   type Chorus,
+  type EventAnimals,
   type EventCharacter,
   type EventDetail,
+  type EventFaith,
   type EventLayer,
+  type EventMirror,
+  type EventPrologue,
   type EventRoute,
   type EventScene,
+  type LayerLoop,
+  type LiturgyDay,
+  type MirrorItem,
   type Tableau,
   type VerseRef
 } from '../../data/events';
+import { easterSunday } from '../../services/liturgicalFeasts';
 import { getBook } from '../../data/bible';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { tapHaptic } from '../../utils/haptics';
@@ -139,14 +147,21 @@ const SectionTitle: React.FC<{ title: string; subtitle: string; dark?: boolean }
 };
 
 /** Filet or avec une étoile au centre, qui se dessine. */
-const Rule: React.FC = () => {
+const Rule: React.FC<{ mark?: 'star' | 'circle' }> = ({ mark = 'star' }) => {
   const ref = useReveal<HTMLDivElement>(0.86);
   return (
     <div ref={ref} className="evd-rule" aria-hidden="true">
       <svg viewBox="0 0 220 20" width="220" height="20">
         <path className="evd-draw" pathLength={1} d="M100 10H6" />
         <path className="evd-draw" pathLength={1} d="M120 10h94" />
-        <path className="evd-rule-star" d="M110 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z" />
+        {mark === 'circle' ? (
+          <g className="evd-rule-star is-circle">
+            <circle cx="110" cy="10" r="5" />
+            <circle cx="110" cy="10" r="2" />
+          </g>
+        ) : (
+          <path className="evd-rule-star" d="M110 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z" />
+        )}
       </svg>
     </div>
   );
@@ -157,13 +172,13 @@ const Rule: React.FC = () => {
 export const TitleBlock: React.FC<{ event: EventDetail }> = ({ event }) => {
   const ref = useReveal<HTMLDivElement>();
   return (
-    <header className="evd-title-block">
+    <header className={`evd-title-block${event.hero.fade === 'night' ? ' is-below-night' : ''}`}>
       <div ref={ref} className="evd-rise">
         <p className="evd-kicker">{event.kicker}</p>
         <h1 className="evd-title">{event.title}</h1>
         <p className="evd-refs">{event.refs}</p>
       </div>
-      <Rule />
+      <Rule mark={event.ruleMark} />
     </header>
   );
 };
@@ -186,6 +201,20 @@ export const Facts: React.FC<{ facts: EventDetail['facts'] }> = ({ facts }) => {
 
 // --- 5. Le récit ---
 
+/** Illustration en boucle d'ambiance (balancement, rotation, nage…). */
+const Looped: React.FC<{ loop?: LayerLoop; duration?: number; children: React.ReactNode }> = ({
+  loop,
+  duration,
+  children
+}) =>
+  loop ? (
+    <div className={`evd-loop is-${loop}`} style={duration ? { animationDuration: `${duration}s` } : undefined}>
+      {children}
+    </div>
+  ) : (
+    <>{children}</>
+  );
+
 const Layer: React.FC<{ layer: EventLayer }> = ({ layer }) => (
   <div
     className={`evd-layer evd-enter-${layer.enter}`}
@@ -194,11 +223,14 @@ const Layer: React.FC<{ layer: EventLayer }> = ({ layer }) => (
       top: `${layer.y}%`,
       width: `${layer.w}%`,
       height: `${layer.h}%`,
+      zIndex: layer.z,
       transitionDelay: `${layer.delay}ms`,
       ['--evd-layer-opacity' as string]: layer.opacity
     }}
   >
-    <Art asset={layer.asset} alt={layer.alt} className={layer.flip ? 'is-flipped' : undefined} />
+    <Looped loop={layer.loop} duration={layer.loopDuration}>
+      <Art asset={layer.asset} alt={layer.alt} className={layer.flip ? 'is-flipped' : undefined} />
+    </Looped>
   </div>
 );
 
@@ -209,14 +241,16 @@ const TableauView: React.FC<{ tableau: Tableau }> = ({ tableau }) => {
   const layersRef = useParallax<HTMLDivElement>(0.05);
   return (
     <article className={`evd-tableau is-${tableau.side}`} data-tableau>
-      <div ref={stageRef} className="evd-tableau-stage">
+      <div ref={stageRef} className="evd-tableau-stage" style={tableau.height ? { height: tableau.height } : undefined}>
         <span ref={numeralRef} className="evd-numeral" aria-hidden="true">
           {tableau.numeral}
         </span>
         <div
-          className="evd-glow"
+          className={`evd-glow${tableau.glowCss ? ' is-free' : ''}`}
           style={{
-            background: `radial-gradient(closest-side at 38% 42%, ${tableau.glow[0]}, transparent), radial-gradient(closest-side at 64% 60%, ${tableau.glow[1]}, transparent)`
+            background:
+              tableau.glowCss ??
+              `radial-gradient(closest-side at 38% 42%, ${tableau.glow[0]}, transparent), radial-gradient(closest-side at 64% 60%, ${tableau.glow[1]}, transparent)`
           }}
           aria-hidden="true"
         />
@@ -230,22 +264,28 @@ const TableauView: React.FC<{ tableau: Tableau }> = ({ tableau }) => {
         <p className="evd-place">{tableau.place}</p>
         <h3 className="evd-tableau-title">{tableau.title}</h3>
         <Quote text={tableau.quote} />
-        <RefPill refValue={tableau.ref} />
+        {tableau.refrain ? (
+          <div className="evd-ref-row">
+            <RefPill refValue={tableau.ref} />
+            <span className="evd-refrain">{tableau.refrain}</span>
+          </div>
+        ) : (
+          <RefPill refValue={tableau.ref} />
+        )}
       </div>
     </article>
   );
 };
 
-/** Chant des anges : bande de nuit, citation qui s'éclaire mot à mot. */
-const ChorusBand: React.FC<{ chorus: Chorus }> = ({ chorus }) => {
+/** Citation dont les mots s'allument un à un au défilement. */
+const LitWords: React.FC<{ text: string; className: string }> = ({ text, className }) => {
   const { onFrame, onMeasure, reduceMotion } = useScrollEngine();
   const quoteRef = useRef<HTMLParagraphElement>(null);
-  const angelRef = useReveal<HTMLDivElement>();
   // Ponctuation haute (« ! », « ; »…) gardée avec le mot qui la précède,
   // par une espace insécable.
   const words = useMemo(
-    () => chorus.quote.split(/\s+(?=[^!?;:»])/).map((w) => w.replace(/\s+(?=[!?;:»])/g, ' ')),
-    [chorus.quote]
+    () => text.split(/\s+(?=[^!?;:»])/).map((w) => w.replace(/\s+(?=[!?;:»])/g, ' ')),
+    [text]
   );
 
   useEffect(() => {
@@ -278,23 +318,51 @@ const ChorusBand: React.FC<{ chorus: Chorus }> = ({ chorus }) => {
   }, [onFrame, onMeasure, reduceMotion, words]);
 
   return (
-    <section className="evd-chorus">
-      <Stars seed="chorus" count={34} maxTop={92} />
+    <p ref={quoteRef} className={className}>
+      {words.map((word, i) => (
+        <span key={i} className="evd-word">
+          {word}{' '}
+        </span>
+      ))}
+    </p>
+  );
+};
+
+/** Bande du récit : chant des anges (nuit étoilée) ou regard de Dieu (or). */
+const ChorusBand: React.FC<{ chorus: Chorus }> = ({ chorus }) => {
+  const angelRef = useReveal<HTMLDivElement>();
+  const gold = chorus.tone === 'gold';
+  return (
+    <section className={`evd-chorus${gold ? ' is-gold' : ''}`}>
+      {!gold && <Stars seed="chorus" count={34} maxTop={92} />}
       <div ref={angelRef} className="evd-chorus-angel evd-rise">
         <div className="evd-chorus-halo" aria-hidden="true" />
-        <div className="evd-float">
-          <Art asset={chorus.asset} alt="Un ange chante la gloire de Dieu" />
+        <div className={chorus.motion === 'spin' ? 'evd-spin' : 'evd-float'}>
+          <Art asset={chorus.asset} alt={chorus.alt ?? 'Un ange chante la gloire de Dieu'} />
         </div>
       </div>
       <p className="evd-chorus-label">{chorus.label}</p>
-      <p ref={quoteRef} className="evd-chorus-quote">
-        {words.map((word, i) => (
-          <span key={i} className="evd-word">
-            {word}{' '}
-          </span>
-        ))}
-      </p>
-      <RefPill refValue={chorus.ref} tone="dark" />
+      <LitWords text={chorus.quote} className="evd-chorus-quote" />
+      <RefPill refValue={chorus.ref} tone={gold ? 'light' : 'dark'} />
+      {chorus.note && <p className="evd-chorus-note">{chorus.note}</p>}
+    </section>
+  );
+};
+
+// --- 3 bis. Prologue ---
+
+export const Prologue: React.FC<{ prologue: EventPrologue }> = ({ prologue }) => {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <section className="evd-prologue">
+      <div ref={ref} className="evd-prologue-art">
+        <div className="evd-prologue-halo" aria-hidden="true" />
+        <div className="evd-loop is-drift" style={{ animationDuration: '7s' }}>
+          <Art asset={prologue.asset} alt={prologue.alt} />
+        </div>
+      </div>
+      <LitWords text={prologue.quote} className="evd-prologue-quote" />
+      <RefPill refValue={prologue.ref} />
     </section>
   );
 };
@@ -369,7 +437,7 @@ export const Story: React.FC<{ event: EventDetail }> = ({ event }) => {
   const count = event.tableaux.length;
   return (
     <section className="evd-story-section">
-      <SectionTitle title="Le récit" subtitle={`en ${NUMBER_WORDS[count] ?? count} tableaux`} />
+      <SectionTitle title="Le récit" subtitle={event.storySubtitle ?? `en ${NUMBER_WORDS[count] ?? count} tableaux`} />
       <div ref={storyRef} className="evd-story">
         <svg className="evd-thread" width="32" height={geometry.height} aria-hidden="true">
           <path className="evd-thread-base" d={pathD} />
@@ -385,7 +453,7 @@ export const Story: React.FC<{ event: EventDetail }> = ({ event }) => {
             style={{ top: y }}
             aria-hidden="true"
           >
-            ✦
+            {event.tableaux[i]?.mark ?? '✦'}
           </span>
         ))}
         {event.tableaux.map((tableau, i) => (
@@ -394,6 +462,104 @@ export const Story: React.FC<{ event: EventDetail }> = ({ event }) => {
             {event.chorus && i === event.chorusAfter && <ChorusBand chorus={event.chorus} />}
           </div>
         ))}
+      </div>
+    </section>
+  );
+};
+
+// --- 6 bis. Comprendre le récit (en miroir) ---
+
+const MirrorTile: React.FC<{ item: MirrorItem; from: 'left' | 'right' }> = ({ item, from }) => (
+  <div className={`evd-mirror-tile is-from-${from}`}>
+    <span className="evd-mirror-thumb">
+      <Art asset={item.asset} alt="" className={item.fit === 'cover' ? 'is-cover' : undefined} />
+    </span>
+    <span className="evd-mirror-text">
+      <span className="evd-mirror-day">{item.day}</span>
+      <span className="evd-mirror-label">{item.label}</span>
+    </span>
+  </div>
+);
+
+const MirrorRow: React.FC<{ pair: EventMirror['pairs'][number] }> = ({ pair }) => {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} className="evd-mirror-row">
+      <MirrorTile item={pair.a} from="left" />
+      <svg className="evd-mirror-arrow" width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
+        <path className="evd-draw" pathLength={1} d="M3 7H27M7 3L3 7l4 4M23 3l4 4-4 4" />
+      </svg>
+      <MirrorTile item={pair.b} from="right" />
+    </div>
+  );
+};
+
+export const Mirror: React.FC<{ mirror: EventMirror }> = ({ mirror }) => {
+  const introRef = useReveal<HTMLParagraphElement>();
+  const headsRef = useReveal<HTMLDivElement>();
+  const lastRef = useReveal<HTMLDivElement>();
+  const noteRef = useReveal<HTMLParagraphElement>();
+  return (
+    <section className="evd-mirror">
+      <SectionTitle title={mirror.title} subtitle={mirror.subtitle} dark />
+      <p ref={introRef} className="evd-mirror-intro evd-rise">
+        {mirror.intro}
+      </p>
+      <div ref={headsRef} className="evd-mirror-row is-heads evd-rise">
+        <span className="evd-mirror-head">{mirror.heads[0]}</span>
+        <span />
+        <span className="evd-mirror-head">{mirror.heads[1]}</span>
+      </div>
+      {mirror.pairs.map((pair) => (
+        <MirrorRow key={pair.a.day} pair={pair} />
+      ))}
+      <div ref={lastRef} className="evd-mirror-last evd-rise">
+        <span className="evd-mirror-thumb is-wide">
+          <Art asset={mirror.last.asset} alt="" className="is-cover" />
+        </span>
+        <span className="evd-mirror-text">
+          <span className="evd-mirror-day">{mirror.last.day}</span>
+          <span className="evd-mirror-label">{mirror.last.label}</span>
+        </span>
+      </div>
+      <p ref={noteRef} className="evd-mirror-note evd-rise">
+        {mirror.note}
+      </p>
+    </section>
+  );
+};
+
+// --- 6 ter. Les créatures ---
+
+export const Animals: React.FC<{ animals: EventAnimals }> = ({ animals }) => {
+  const ref = useReveal<HTMLDivElement>(0.84);
+  const textRef = useReveal<HTMLDivElement>();
+  return (
+    <section className="evd-animals-section">
+      <SectionTitle title={animals.title} subtitle={animals.subtitle} />
+      <div ref={ref} className="evd-animals">
+        {animals.items.map((a, i) => (
+          <div
+            key={a.name}
+            className="evd-animal"
+            style={{ transitionDelay: `${(i % 3) * 120 + Math.floor(i / 3) * 200}ms` }}
+          >
+            <span className="evd-animal-frame">
+              <span className="evd-animal-art">
+                <Looped loop={a.loop} duration={a.loopDuration}>
+                  <Art asset={a.asset} alt={a.name} />
+                </Looped>
+              </span>
+            </span>
+            <span className="evd-animal-name" style={{ transitionDelay: `${500 + i * 160}ms` }}>
+              {a.name}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div ref={textRef} className="evd-animals-text evd-rise">
+        <Quote text={animals.quote} />
+        <RefPill refValue={animals.ref} />
       </div>
     </section>
   );
@@ -423,6 +589,8 @@ const Medallion: React.FC<{ character: EventCharacter; index: number }> = ({ cha
       </span>
       <span className="evd-character-name">{character.name}</span>
       <span className="evd-character-role">{character.role}</span>
+      {character.text && <span className="evd-character-text">{character.text}</span>}
+      {character.refLabel && <span className="evd-character-ref">{character.refLabel}</span>}
     </>
   );
   const style = { transitionDelay: `${index * 90}ms` };
@@ -445,11 +613,14 @@ const Medallion: React.FC<{ character: EventCharacter; index: number }> = ({ cha
   );
 };
 
-export const Characters: React.FC<{ characters: EventCharacter[] }> = ({ characters }) => {
+export const Characters: React.FC<{ characters: EventCharacter[]; subtitle?: string }> = ({
+  characters,
+  subtitle = 'autour de la crèche'
+}) => {
   const ref = useReveal<HTMLDivElement>(0.86);
   return (
     <section className="evd-band">
-      <SectionTitle title="Les personnages" subtitle="autour de la crèche" />
+      <SectionTitle title="Les personnages" subtitle={subtitle} />
       <div ref={ref} className="evd-characters">
         {characters.map((c, i) => (
           <Medallion key={c.name} character={c} index={i} />
@@ -507,16 +678,23 @@ export const RouteMap: React.FC<{ route: EventRoute }> = ({ route }) => {
   );
 };
 
-// --- 9. La crèche ---
+// --- 9. La crèche / le jardin ---
 
 export const SceneView: React.FC<{ scene: EventScene }> = ({ scene }) => {
   const ref = useReveal<HTMLDivElement>();
   const textRef = useReveal<HTMLDivElement>();
+  const bg = scene.background;
   return (
-    <section className="evd-scene-section">
+    <section className={`evd-scene-section${bg ? ' is-bleed' : ''}`}>
       <SectionTitle title={scene.title} subtitle={scene.subtitle} />
-      <div ref={ref} className="evd-scene">
-        <div className="evd-glow evd-scene-glow" aria-hidden="true" />
+      <div ref={ref} className="evd-scene" style={scene.height ? { height: scene.height } : undefined}>
+        {bg ? (
+          <div className="evd-scene-bg">
+            <Art asset={bg.asset} alt={bg.alt} className="is-cover" style={{ objectPosition: bg.focus }} />
+          </div>
+        ) : (
+          <div className="evd-glow evd-scene-glow" aria-hidden="true" />
+        )}
         {scene.layers.map((layer) => (
           <Layer key={`${layer.asset}-${layer.x}`} layer={layer} />
         ))}
@@ -529,29 +707,97 @@ export const SceneView: React.FC<{ scene: EventScene }> = ({ scene }) => {
   );
 };
 
+// --- 9 bis. La foi de l'Église ---
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+const FaithItem: React.FC<{ item: EventFaith['items'][number]; index: number }> = ({ item, index }) => {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} className="evd-faith-item evd-rise" style={{ transitionDelay: `${(index % 2) * 90}ms` }}>
+      <span className="evd-faith-num" aria-hidden="true">
+        {ROMAN[index] ?? index + 1}
+      </span>
+      <span className="evd-faith-body">
+        <span className="evd-faith-title">{item.title}</span>
+        <span className="evd-faith-text">{item.text}</span>
+        <span className="evd-faith-ref">{item.ref}</span>
+      </span>
+    </div>
+  );
+};
+
+export const Faith: React.FC<{ faith: EventFaith }> = ({ faith }) => {
+  const asideRef = useReveal<HTMLElement>();
+  return (
+    <section className="evd-faith-section">
+      <SectionTitle title={faith.title} subtitle={faith.subtitle} />
+      <div className="evd-faith">
+        {faith.items.map((item, i) => (
+          <FaithItem key={item.title} item={item} index={i} />
+        ))}
+      </div>
+      {faith.aside && (
+        <aside ref={asideRef} className="evd-aside evd-rise">
+          <span className="evd-aside-mark" aria-hidden="true">
+            ✦
+          </span>
+          <p className="evd-aside-label">Le saviez-vous ?</p>
+          <p className="evd-aside-text">{faith.aside}</p>
+        </aside>
+      )}
+    </section>
+  );
+};
+
 // --- 10. Dans la liturgie ---
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-export const Liturgy: React.FC<{ days: EventDetail['liturgy'] }> = ({ days }) => {
+/** Prochaine Veillée pascale (samedi saint), aujourd'hui compris. */
+function nextEasterVigil(today = new Date()): Date {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  for (let year = start.getFullYear(); ; year++) {
+    const vigil = easterSunday(year);
+    vigil.setDate(vigil.getDate() - 1);
+    if (vigil >= start) return vigil;
+  }
+}
+
+/** Ce qu'affiche la pastille : jour et mois, ou mention pour une date mobile. */
+function liturgyPill(d: LiturgyDay): { top: string; bottom: string; word: boolean } {
+  if (d.movable === 'sunday') return { top: 'Dim.', bottom: 'chaque semaine', word: true };
+  if (d.movable === 'easterVigil') {
+    const v = nextEasterVigil();
+    return { top: String(v.getDate()), bottom: MONTHS[v.getMonth()], word: false };
+  }
+  return { top: String(d.day ?? ''), bottom: d.month ? MONTHS[d.month - 1] : '', word: false };
+}
+
+export const Liturgy: React.FC<{ days: LiturgyDay[] }> = ({ days }) => {
   const ref = useReveal<HTMLDivElement>();
+  const withNotes = days.some((d) => d.note);
   return (
     <section className="evd-liturgy-section">
       <SectionTitle title="Dans la liturgie" subtitle="l'Église célèbre" />
-      <div ref={ref} className="evd-liturgy">
-        {days.map((d, i) => (
-          <div
-            key={d.label}
-            className={`evd-liturgy-day${d.highlight ? ' is-main' : ''}`}
-            style={{ transitionDelay: `${i * 120}ms` }}
-          >
-            <span className="evd-liturgy-pill">
-              <strong>{d.day}</strong>
-              <span>{MONTHS[d.month - 1]}</span>
-            </span>
-            <span className="evd-liturgy-label">{d.label}</span>
-          </div>
-        ))}
+      <div ref={ref} className={`evd-liturgy${withNotes ? ' has-notes' : ''}`}>
+        {days.map((d, i) => {
+          const pill = liturgyPill(d);
+          return (
+            <div
+              key={d.label}
+              className={`evd-liturgy-day${d.highlight ? ' is-main' : ''}`}
+              style={{ transitionDelay: `${i * 120}ms` }}
+            >
+              <span className={`evd-liturgy-pill${pill.word ? ' is-word' : ''}`}>
+                <strong>{pill.top}</strong>
+                <span>{pill.bottom}</span>
+              </span>
+              <span className="evd-liturgy-label">{d.label}</span>
+              {d.note && <span className="evd-liturgy-note">{d.note}</span>}
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -559,7 +805,7 @@ export const Liturgy: React.FC<{ days: EventDetail['liturgy'] }> = ({ days }) =>
 
 // --- 11. Pied de page ---
 
-export const Footer: React.FC = () => (
+export const Footer: React.FC<{ sources?: string }> = ({ sources = 'Bible Crampon' }) => (
   <footer className="evd-footer">
     <span className="evd-footer-star" aria-hidden="true">
       ✦
@@ -570,6 +816,6 @@ export const Footer: React.FC = () => (
         {ARTIST_NAME}
       </a>
     </p>
-    <p>Citations · Bible Crampon</p>
+    <p>Citations · {sources}</p>
   </footer>
 );

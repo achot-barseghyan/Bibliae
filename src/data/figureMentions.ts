@@ -145,6 +145,18 @@ const RULES: MentionRule[] = [
   { names: ['Salomé'], figureId: 'salome', scope: 'nouveau' },
   { names: ['Suzanne'], figureId: 'susanna', scope: 'nouveau' },
   { names: ['Samaritaine'], figureId: 'photini', scope: { jn: [4] } },
+  // Personnages historiques. « Auguste » est aussi un titre impérial (Néron
+  // en Ac 25) : on ne lie que Lc 2. Les Hérode sont distingués par chapitre
+  // (Hérode Agrippa Ier, en Ac 12, n'a pas de fiche). Hanne est « Anne »
+  // dans la Crampon, homonyme d'Anne la prophétesse (Lc 2).
+  { names: ['Auguste'], figureId: 'auguste', scope: { lc: [2] } },
+  { names: ['Quirinius'], figureId: 'quirinius', scope: 'nouveau' },
+  { names: ['Tibère'], figureId: 'tibere', scope: 'nouveau' },
+  { names: ['Ponce Pilate', 'Pilate'], figureId: 'ponce-pilate', scope: 'nouveau' },
+  { names: ['Caïphe'], figureId: 'caiphe', scope: 'nouveau' },
+  { names: ['Anne'], figureId: 'hanne', scope: { lc: [3], jn: [18], ac: [4] } },
+  { names: ['Hérode'], figureId: 'herode-le-grand', scope: { mt: [2], lc: [1] } },
+  { names: ['Hérode'], figureId: 'herode-antipas', scope: { mt: [14], mc: [6, 8], lc: [3, 8, 9, 13, 23], ac: [4, 13] } },
 
   // --- Église primitive ---
   { names: ['Paul'], figureId: 'paul', scope: 'nouveau' },

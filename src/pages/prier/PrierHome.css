@@ -26,7 +26,7 @@
   margin: -90px 0 0 -90px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.42), transparent 64%);
-  animation: bible-breath 3.2s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .prier-candle-flame {
@@ -167,17 +167,6 @@
   line-height: 1;
   color: transparent;
   -webkit-text-stroke: 1px rgba(240, 213, 142, 0.4);
-  pointer-events: none;
-}
-
-.prier-home-card-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(240, 213, 142, 0.12), transparent);
-  animation: bible-shine 7s ease-in-out infinite;
   pointer-events: none;
 }
 

@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import type { Annotation, HighlightColor } from '../../services/appDataStore';
 import { charStyles, type VerseNote, type WordSpan } from '../../services/verseAnnotations';
 import { findFigureMentions } from '../../data/figureMentions';
+import { PLACE_LINK, findPlaceMentions } from '../../data/atlasMentions';
 import { ChevronDownIcon } from '../../components/nav/icons';
 import { highlightColorInfo } from '../../services/annotationColors';
 import '../../components/annotate/highlightColors.css';
@@ -109,16 +110,19 @@ const VerseBlock: React.FC<VerseBlockProps> = ({
   isFavorite = false,
   notesExpanded = false
 }) => {
-  // Noms des figures bibliques, cliquables vers leur fiche.
-  const links = useMemo(
-    () =>
-      findFigureMentions(verseText, bookId, chapter).map((m) => ({
-        start: m.start,
-        end: m.end,
-        target: m.figureId
-      })),
-    [verseText, bookId, chapter]
-  );
+  // Noms des figures bibliques, cliquables vers leur fiche, et lieux de
+  // l'Atlas (« lieu:carte/lieu »), qui ouvrent la carte du chapitre.
+  const links = useMemo(() => {
+    const figures = findFigureMentions(verseText, bookId, chapter).map((m) => ({
+      start: m.start,
+      end: m.end,
+      target: m.figureId
+    }));
+    const places = findPlaceMentions(verseText, bookId, chapter)
+      .filter((p) => !figures.some((f) => p.start < f.end && p.end > f.start))
+      .map((p) => ({ start: p.start, end: p.end, target: `${PLACE_LINK}${p.key}` }));
+    return [...figures, ...places];
+  }, [verseText, bookId, chapter]);
 
   const segments = useMemo(
     () => buildSegments(verseText, words, annotations, links, selectedRange),
@@ -159,7 +163,7 @@ const VerseBlock: React.FC<VerseBlockProps> = ({
             segment.highlight ? `vw-hl vw-hl--${segment.highlight}` : '',
             segment.underline ? 'vw-ul' : '',
             segment.selected ? 'vw-sel' : '',
-            segment.link ? 'annot-link' : ''
+            segment.link ? (segment.link.startsWith(PLACE_LINK) ? 'annot-link place-link' : 'annot-link') : ''
           ]
             .filter(Boolean)
             .join(' ');

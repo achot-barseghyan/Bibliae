@@ -106,7 +106,7 @@
   margin: 0;
   font-family: var(--font-cormorant);
   font-weight: 400;
-  font-size: calc(21px * var(--a11y-scale));
+  font-size: calc(21px * var(--a11y-scale-lecture));
   line-height: calc(1.5 * var(--a11y-leading, 1));
   color: var(--color-encre);
   text-wrap: pretty;

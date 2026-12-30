@@ -104,7 +104,6 @@ const QuizPrestigeSheet: React.FC<Props> = ({ progress, onConfirm, onClose }) =>
           <>
             <button type="button" className="qz-btn qz-btn--gold qz-pres-confirm" onClick={() => void confirm()} disabled={saving}>
               {saving ? 'Un instant…' : `J'entre dans le ${name}`}
-              <span className="qz-shine" aria-hidden="true" />
             </button>
             <button type="button" className="qz-pres-later" onClick={onClose} disabled={saving}>
               Plus tard

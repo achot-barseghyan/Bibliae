@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import { IonContent, IonPage } from '@ionic/react';
 import WorldButton from '../../components/nav/WorldButton';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useScrollMemory } from '../../hooks/useScrollMemory';
 import { tapHaptic } from '../../utils/haptics';
 import { STARTER_STEPS_RAW, type RubriqueArgument } from '../../data/egliseTextes';
 import type { DocumentChapters } from '../../data/egliseDocuments';
 import {
-  CHEMIN_BAPTEME,
   LAST_ROMAN,
   RUBRIQUES,
   STARTER_STEPS,
@@ -17,16 +15,13 @@ import {
   type Rubrique as RubriqueData,
   type RubriquePart
 } from '../../data/egliseRubriques';
+import CheminBapteme from './CheminBapteme';
 import FicheJesus from './FicheJesus';
 import RubriqueTopBar from './RubriqueTopBar';
 import { useBackToRubrique, type NavState } from './rubriqueNav';
 import './Rubrique.css';
 
-const EASE = 'cubic-bezier(.2,.7,.2,1)';
 const CHURCH_HOME = '/compendium/eglise';
-const ROMAN = ['I', 'II', 'III', 'IV'];
-const ARC_LENGTH = 408.4;
-const ARC_RADIUS = 130;
 
 // Argument ouvert de chaque partie, pour la session : au retour du Catéchisme,
 // la page retrouve la même hauteur, donc la même position de défilement.
@@ -159,7 +154,6 @@ const StarterSteps: React.FC = () => {
         >
           <span className="rubrique-step-medal" aria-hidden="true">
             <span className="rubrique-step-halo" />
-            <span className="rubrique-step-pulse" />
             <span className="rubrique-step-photo">
               <span style={{ backgroundImage: `url('${STARTER_STEPS[i].img}')` }} />
             </span>
@@ -171,116 +165,6 @@ const StarterSteps: React.FC = () => {
           </span>
         </button>
       ))}
-    </div>
-  );
-};
-
-/* --- Chemin vers le baptême : avance seul, reprend après un toucher --- */
-
-const CheminBapteme: React.FC = () => {
-  const reduced = useReducedMotion();
-  const [stage, setStage] = useState(0);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const autoRef = useRef(0);
-  const firstStage = useRef(true);
-
-  const startAuto = useCallback(() => {
-    window.clearInterval(autoRef.current);
-    if (reduced) return;
-    autoRef.current = window.setInterval(() => setStage((s) => (s + 1) % CHEMIN_BAPTEME.length), 4200);
-  }, [reduced]);
-
-  useEffect(() => {
-    startAuto();
-    return () => window.clearInterval(autoRef.current);
-  }, [startAuto]);
-
-  useEffect(() => {
-    if (firstStage.current) {
-      firstStage.current = false;
-      return;
-    }
-    if (reduced) return;
-    stageRef.current?.animate(
-      [
-        { opacity: 0, transform: 'translateY(12px)' },
-        { opacity: 1, transform: 'none' }
-      ],
-      { duration: 600, easing: EASE }
-    );
-  }, [stage, reduced]);
-
-  const pick = (i: number) => {
-    tapHaptic();
-    setStage(i);
-    startAuto();
-  };
-
-  const [label, title, text, deg] = CHEMIN_BAPTEME[stage];
-
-  return (
-    <div className="rubrique-chemin">
-      <div className="rubrique-arc">
-        <svg width="300" height="176" viewBox="0 0 300 176" aria-hidden="true">
-          <path
-            d="M 20 150 A 130 130 0 0 1 280 150"
-            fill="none"
-            stroke="rgba(35,32,26,0.22)"
-            strokeWidth="0.8"
-            strokeDasharray="2 5"
-          />
-          <path
-            d="M 20 150 A 130 130 0 0 1 280 150"
-            fill="none"
-            stroke="#B5892E"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray={ARC_LENGTH}
-            strokeDashoffset={(ARC_LENGTH * (1 - deg / 180)).toFixed(1)}
-            className="rubrique-arc-progress"
-          />
-        </svg>
-        {CHEMIN_BAPTEME.map(([stopLabel, stopTitle, , stopDeg], i) => {
-          const rad = (stopDeg * Math.PI) / 180;
-          return (
-            <button
-              key={stopLabel}
-              type="button"
-              className={`rubrique-arc-stop${i <= stage ? ' is-reached' : ''}`}
-              style={{ left: 150 - ARC_RADIUS * Math.cos(rad), top: 150 - ARC_RADIUS * Math.sin(rad) }}
-              aria-label={`${stopLabel} : ${stopTitle}`}
-              aria-current={i === stage ? 'step' : undefined}
-              onClick={() => pick(i)}
-            >
-              <span />
-            </button>
-          );
-        })}
-        <div className="rubrique-pilgrim" style={{ transform: `rotate(${deg}deg)` }} aria-hidden="true">
-          <span />
-        </div>
-        <div className="rubrique-arc-center" aria-hidden="true">
-          <span className="rubrique-arc-roman">{ROMAN[stage]}</span>
-          <span className="rubrique-arc-label">{label}</span>
-        </div>
-      </div>
-      <div ref={stageRef} className="rubrique-stage" aria-live="polite">
-        <h3 className="rubrique-stage-title">{title}</h3>
-        <p className="rubrique-stage-text">{text}</p>
-      </div>
-      <div className="rubrique-stage-bars">
-        {CHEMIN_BAPTEME.map(([barLabel], i) => (
-          <button
-            key={barLabel}
-            type="button"
-            className={`rubrique-stage-bar${i === stage ? ' is-current' : ''}`}
-            aria-label={barLabel}
-            onClick={() => pick(i)}
-          >
-            <span />
-          </button>
-        ))}
-      </div>
     </div>
   );
 };
@@ -605,7 +489,6 @@ const PartPage: React.FC<{ rubrique: RubriqueData; part: RubriquePart }> = ({ ru
           {part.content === 'args' && part.args && <ArgumentList partKey={partKey} args={part.args} isBack={isBack} />}
           {part.content === 'document' && part.doc && <DocumentContent partKey={partKey} part={part} isBack={isBack} />}
           {part.content === 'steps' && <StarterSteps />}
-          {part.content === 'chemin' && <CheminBapteme />}
           {part.content === 'contact' && <ContactCard />}
 
           <nav className="rubrique-pager" aria-label="Pages de la rubrique">
@@ -647,6 +530,7 @@ const Rubrique: React.FC = () => {
   // Une partie qui renvoie vers une autre page de l'app n'a pas de page propre.
   if (!part || part.link) return <Navigate to={rubriquePath(rubrique.key)} replace />;
   if (part.content === 'jesus') return <FicheJesus />;
+  if (part.content === 'chemin') return <CheminBapteme />;
   return <PartPage key={`${rubrique.key}/${part.id}`} rubrique={rubrique} part={part} />;
 };
 

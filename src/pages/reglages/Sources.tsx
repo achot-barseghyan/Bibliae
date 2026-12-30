@@ -132,6 +132,11 @@ const SOURCE_GROUPS: Array<{ title: string; entries: SourceEntry[] }> = [
         link: { label: 'Boutique Etsy', url: ARTIST_SHOP_URL }
       },
       {
+        title: 'Portraits générés par IA',
+        description:
+          'Auguste, Tibère, Ponce Pilate, Quirinius, Hérode le Grand, Hérode Antipas, Caïphe et Hanne : illustrations générées par intelligence artificielle pour l’app officielle Bibliae. Ce sont des évocations, pas des portraits historiques.'
+      },
+      {
         title: 'Wikimedia Commons',
         description: 'Photos des abbayes et monastères ; l’auteur et la licence sont indiqués sous chaque photo.',
         link: { label: 'commons.wikimedia.org', url: 'https://commons.wikimedia.org' }

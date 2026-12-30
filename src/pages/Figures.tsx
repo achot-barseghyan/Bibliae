@@ -31,7 +31,7 @@ const ERA_INFO: Record<Epoque, { label: string; when: string; bg: string }> = {
 const ROLE_CHIPS: { label: string; test: (f: Figure) => boolean }[] = [
   { label: 'Toutes', test: () => true },
   { label: 'Patriarches', test: (f) => f.role === 'Patriarche' || f.role === 'Matriarche' },
-  { label: 'Rois', test: (f) => f.role === 'Roi' || f.role === 'Reine' },
+  { label: 'Rois', test: (f) => f.role === 'Roi' || f.role === 'Reine' || f.role === 'Empereur' },
   { label: 'Prophètes', test: (f) => f.role === 'Prophète' || f.role === 'Prophétesse' },
   { label: 'Juges', test: (f) => f.role === 'Juge' },
   { label: 'Prêtres', test: (f) => f.role === 'Prêtre' },

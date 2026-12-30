@@ -119,7 +119,6 @@ const QuizPassword: React.FC<Props> = (p) => {
             {errorBox}
             <button type="submit" className="qz-btn qz-btn--gold qz-auth-submit" disabled={p.busy}>
               {p.busy ? 'Un instant…' : 'Recevoir le lien'}
-              <span className="qz-shine" aria-hidden="true" />
             </button>
           </form>
         </>
@@ -249,7 +248,6 @@ const QuizPassword: React.FC<Props> = (p) => {
             {errorBox}
             <button type="submit" className="qz-btn qz-btn--gold qz-auth-submit" disabled={p.busy}>
               {p.busy ? 'Un instant…' : 'Enregistrer'}
-              <span className="qz-shine" aria-hidden="true" />
             </button>
             <p className="qz-note qz-pw-note">Tu seras déconnecté de tes autres appareils.</p>
           </form>
@@ -273,7 +271,6 @@ const QuizPassword: React.FC<Props> = (p) => {
           <div className="qz-pw-form">
             <button type="button" className="qz-btn qz-btn--gold qz-auth-submit" onClick={p.onLogin}>
               Me connecter
-              <span className="qz-shine" aria-hidden="true" />
             </button>
           </div>
         </>

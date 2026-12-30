@@ -192,7 +192,6 @@ const QuizHub: React.FC<Props> = ({
               <span className="qz-win-banner-arrow" aria-hidden="true">
                 →
               </span>
-              <span className="qz-shine" aria-hidden="true" />
             </button>
           )}
           {win && win.status !== 'pending' && (
@@ -256,7 +255,6 @@ const QuizHub: React.FC<Props> = ({
                   )}
                   <button type="button" className="qz-btn qz-btn--oxblood" onClick={onStart} disabled={busy}>
                     {busy ? 'Chargement…' : inProgress ? 'Reprendre le quiz' : 'Commencer le quiz'}
-                    <span className="qz-shine qz-shine--soft" aria-hidden="true" />
                   </button>
                   <p className="qz-hub-ends">
                     Fin du quiz dans <span className="qz-tabular">{countdown}</span>

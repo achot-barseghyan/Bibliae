@@ -85,7 +85,7 @@ html[data-reading-theme='nuit'] .acs {
   height: 200px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.26), transparent 64%);
-  animation: acs-breath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .acs-rosace {
@@ -448,7 +448,7 @@ html[data-reading-theme='nuit'] .acs {
   height: 180px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.3), transparent 64%);
-  animation: acs-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .acs-top-rays {
@@ -672,7 +672,7 @@ html[data-reading-theme='nuit'] .acs {
   inset: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(181, 137, 46, 0.25), transparent 66%);
-  animation: acs-breath 4s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .acs-none-rays {
@@ -751,18 +751,6 @@ html[data-reading-theme='nuit'] .acs {
 @keyframes acs-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes acs-breath {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
   }
 }
 

@@ -32,6 +32,8 @@ import JourLiturgique from './pages/JourLiturgique';
 import LiturgieLecture from './pages/liturgie/LiturgieLecture';
 import EvenementDetail from './pages/evenements/EvenementDetail';
 import Catechisme from './pages/Catechisme';
+import AtlasIndex from './pages/atlas/AtlasIndex';
+import AtlasCarte from './pages/atlas/AtlasCarte';
 import LieuxOpeningNotice from './components/LieuxOpeningNotice';
 
 /* Core CSS required for Ionic components to work properly */
@@ -106,6 +108,8 @@ const App: React.FC = () => {
                 <Route path="/liturgie/:date" element={<JourLiturgique />} />
                 <Route path="/liturgie/:date/:part" element={<LiturgieLecture />} />
                 <Route path="/catechisme/:ref" element={<Catechisme />} />
+                <Route path="/atlas" element={<AtlasIndex />} />
+                <Route path="/atlas/:carteId" element={<AtlasCarte />} />
                 <Route path="/" element={<Navigate to="/compendium/accueil" replace />} />
               </IonRouterOutlet>
               <LieuxOpeningNotice />

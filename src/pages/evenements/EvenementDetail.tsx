@@ -7,8 +7,22 @@ import { useAccessibility } from '../../hooks/useAccessibility';
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { tapHaptic } from '../../utils/haptics';
-import { ScrollEngineContext, createScrollEngine, useScrollEngine } from './scrollEngine';
-import { Characters, Facts, Footer, Liturgy, RouteMap, SceneView, Stars, Story, TitleBlock } from './EventSections';
+import { ScrollEngineContext, createScrollEngine, useReveal, useScrollEngine } from './scrollEngine';
+import {
+  Animals,
+  Characters,
+  Facts,
+  Faith,
+  Footer,
+  Liturgy,
+  Mirror,
+  Prologue,
+  RouteMap,
+  SceneView,
+  Stars,
+  Story,
+  TitleBlock
+} from './EventSections';
 import './EvenementDetail.css';
 
 const HERO_HEIGHT = 404;
@@ -31,7 +45,9 @@ const Hero: React.FC<{
 }> = ({ event, morphRef, cardImage }) => {
   const { onFrame, reduceMotion } = useScrollEngine();
   const parallaxRef = useRef<HTMLDivElement>(null);
-  const src = eventImageUrl(event.hero.asset);
+  const captionRef = useReveal<HTMLParagraphElement>();
+  const { hero } = event;
+  const src = eventImageUrl(hero.asset);
 
   useEffect(() => {
     const el = parallaxRef.current;
@@ -45,20 +61,50 @@ const Hero: React.FC<{
   return (
     <div ref={morphRef} className="evd-hero">
       <div ref={parallaxRef} className="evd-hero-parallax">
-        <div className="evd-hero-zoom" style={src ? { backgroundImage: `url(${src})` } : undefined} role="img" aria-label="" />
         <div
-          className="evd-hero-glow is-star"
-          style={{ left: `${event.hero.star.x}%`, top: `${event.hero.star.y}%` }}
-          aria-hidden="true"
+          className="evd-hero-zoom"
+          style={src ? { backgroundImage: `url(${src})`, backgroundPosition: hero.focus } : undefined}
+          role="img"
+          aria-label=""
         />
-        <div
-          className="evd-hero-glow is-warm"
-          style={{ left: `${event.hero.warm.x}%`, top: `${event.hero.warm.y}%` }}
-          aria-hidden="true"
-        />
-        <Stars seed={`${event.id}-hero`} count={22} maxTop={50} />
+        {hero.star && (
+          <div
+            className="evd-hero-glow is-star"
+            style={{ left: `${hero.star.x}%`, top: `${hero.star.y}%` }}
+            aria-hidden="true"
+          />
+        )}
+        {hero.warm && (
+          <div
+            className="evd-hero-glow is-warm"
+            style={{ left: `${hero.warm.x}%`, top: `${hero.warm.y}%` }}
+            aria-hidden="true"
+          />
+        )}
+        {hero.light && (
+          <div
+            className="evd-hero-glow is-light"
+            style={{ left: `${hero.light.x}%`, top: `${hero.light.y}%` }}
+            aria-hidden="true"
+          />
+        )}
+        {hero.stars ? (
+          <div
+            className="evd-hero-stars"
+            style={{ left: `${hero.stars.left}%`, bottom: `${100 - hero.stars.maxTop}%` }}
+          >
+            <Stars seed={`${event.id}-hero`} count={20} maxTop={98} />
+          </div>
+        ) : (
+          <Stars seed={`${event.id}-hero`} count={22} maxTop={50} />
+        )}
       </div>
-      <div className="evd-hero-fade" aria-hidden="true" />
+      <div className={`evd-hero-fade${hero.fade === 'night' ? ' is-night' : ''}`} aria-hidden="true" />
+      {hero.caption && (
+        <p ref={captionRef} className="evd-hero-caption">
+          {hero.caption}
+        </p>
+      )}
       {cardImage && (
         <div
           className="evd-morph-card"
@@ -197,13 +243,19 @@ const EventPage: React.FC<{ event: EventDetail }> = ({ event }) => {
             <Hero event={event} morphRef={heroRef} cardImage={phase !== 'done' ? cardImage : null} />
             <div className="evd-body">
               <TitleBlock event={event} />
+              {event.prologue && <Prologue prologue={event.prologue} />}
               <Facts facts={event.facts} />
               <Story event={event} />
-              {event.characters.length > 0 && <Characters characters={event.characters} />}
+              {event.mirror && <Mirror mirror={event.mirror} />}
+              {event.animals && <Animals animals={event.animals} />}
+              {event.characters.length > 0 && (
+                <Characters characters={event.characters} subtitle={event.charactersSubtitle} />
+              )}
               {event.route && <RouteMap route={event.route} />}
               {event.scene && <SceneView scene={event.scene} />}
+              {event.faith && <Faith faith={event.faith} />}
               {event.liturgy.length > 0 && <Liturgy days={event.liturgy} />}
-              <Footer />
+              <Footer sources={event.sources} />
             </div>
           </div>
         </IonContent>

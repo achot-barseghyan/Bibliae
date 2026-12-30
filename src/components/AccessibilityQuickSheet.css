@@ -69,7 +69,7 @@
   height: 200px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.16), transparent 66%);
-  animation: a11y-quick-breath 6s ease-in-out infinite;
+  opacity: 0.75;
   pointer-events: none;
 }
 
@@ -152,18 +152,6 @@
 @keyframes a11y-quick-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes a11y-quick-breath {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
   }
 }
 

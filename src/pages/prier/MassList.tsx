@@ -43,7 +43,6 @@ const MassList: React.FC = () => {
             <span className="prier-hero-numeral messe-list-numeral" aria-hidden="true">
               III
             </span>
-            <span className="messe-list-shine" aria-hidden="true" />
             <PrierHeroBar backLabel="Prier" onBack={() => navigate(-1)} onSearch={() => openSearch(null)} />
             <h1 className="prier-hero-title messe-list-title" data-s6>
               Les prières de la messe

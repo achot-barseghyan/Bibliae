@@ -6,11 +6,14 @@ import aaronImg from '../assets/images/men/Aaron.webp';
 import abrahamImg from '../assets/images/men/Abraham.webp';
 import adamImg from '../assets/images/men/Adam.webp';
 import amosImg from '../assets/images/men/Amos.webp';
+import annasImg from '../assets/images/men/Annas.webp';
+import augustusImg from '../assets/images/men/Augustus.webp';
 import andrewImg from '../assets/images/men/Andrew.webp';
 import apollosImg from '../assets/images/men/Apollos.webp';
 import barnabasImg from '../assets/images/men/Barnabas.webp';
 import bartholomewImg from '../assets/images/men/Bartholomew_(Nathanael).webp';
 import boazImg from '../assets/images/men/Boaz.webp';
+import caiaphasImg from '../assets/images/men/Caiaphas.webp';
 import calebImg from '../assets/images/men/Caleb.webp';
 import cyrusImg from '../assets/images/men/Cyrus_the_Great.webp';
 import danielImg from '../assets/images/men/Daniel.webp';
@@ -20,6 +23,8 @@ import elijahImg from '../assets/images/men/Elijah.webp';
 import elishaImg from '../assets/images/men/Elisha.webp';
 import ezekielImg from '../assets/images/men/Ezekiel.webp';
 import gideonImg from '../assets/images/men/Gideon.webp';
+import herodAntipasImg from '../assets/images/men/Herod_Antipas.webp';
+import herodGreatImg from '../assets/images/men/Herod_the_Great.webp';
 import hezekiahImg from '../assets/images/men/Hezekiah.webp';
 import hoseaImg from '../assets/images/men/Hosea.webp';
 import isaacImg from '../assets/images/men/Isaac.webp';
@@ -53,6 +58,8 @@ import noahImg from '../assets/images/men/Noah.webp';
 import paulImg from '../assets/images/men/Paul_(Saul_of_Tarsus).webp';
 import peterImg from '../assets/images/men/Peter_(Simon_Peter).webp';
 import philipImg from '../assets/images/men/Philip.webp';
+import pilateImg from '../assets/images/men/Pontius_Pilate.webp';
+import quiriniusImg from '../assets/images/men/Quirinius.webp';
 import samsonImg from '../assets/images/men/Samson.webp';
 import samuelImg from '../assets/images/men/Samuel.webp';
 import saulImg from '../assets/images/men/Saul.webp';
@@ -62,6 +69,7 @@ import solomonImg from '../assets/images/men/Solomon.webp';
 import stephenImg from '../assets/images/men/Stephen.webp';
 import thaddeusImg from '../assets/images/men/Thaddeus_(Judas,_son_of_James).webp';
 import thomasImg from '../assets/images/men/Thomas_(Didymus).webp';
+import tiberiusImg from '../assets/images/men/Tiberius.webp';
 import timothyImg from '../assets/images/men/Timothy.webp';
 import zacchaeusImg from '../assets/images/men/Zacchaeus.webp';
 import zechariahImg from '../assets/images/men/Zechariah.webp';
@@ -107,6 +115,7 @@ import tabithaImg from '../assets/images/women/Tabitha (Dorcas).webp';
 import tamarImg from '../assets/images/women/Tamar.webp';
 import zipporahImg from '../assets/images/women/Zipporah.webp';
 import serpentImg from '../assets/images/other/Serpent.webp';
+import cainImg from '../assets/images/men/Cain.webp';import abelImg from '../assets/images/men/Abel.webp';import sethImg from '../assets/images/men/Seth.webp';import enochImg from '../assets/images/men/Enoch.webp';import methuselahImg from '../assets/images/men/Methuselah.webp';import melchizedekImg from '../assets/images/men/Melchizedek.webp';import ishmaelImg from '../assets/images/men/Ishmael.webp';import esauImg from '../assets/images/men/Esau.webp';import labanImg from '../assets/images/men/Laban.webp';import judahImg from '../assets/images/men/Judah.webp';import benjaminImg from '../assets/images/men/Benjamin.webp';
 
 export type Testament = 'ancien' | 'nouveau';
 export type Genre = 'homme' | 'femme';
@@ -116,6 +125,7 @@ export type Role =
   | 'Autre'
   | 'Chef'
   | 'Disciple'
+  | 'Empereur'
   | 'Évangéliste'
   | 'Gouverneur'
   | 'Juge'
@@ -160,6 +170,7 @@ export const ROLES: Role[] = [
   'Autre',
   'Chef',
   'Disciple',
+  'Empereur',
   'Évangéliste',
   'Gouverneur',
   'Juge',
@@ -212,11 +223,11 @@ export const figures: Figure[] = [
   { id: 'adam', name: 'Adam', originalName: 'אָדָם', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Origines', date: '4000 av. J.-C.', books: ['Gn', 'Rm'], mentions: 29, image: adamImg },
   { id: 'eve', name: 'Ève', originalName: 'חַוָּה', testament: 'ancien', genre: 'femme', role: 'Autre', epoque: 'Origines', date: '4000 av. J.-C.', books: ['Gn', '2Co'], mentions: 18, image: eveImg },
   { id: 'serpent', name: 'Le Serpent', originalName: 'נָחָשׁ', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Origines', date: '4000 av. J.-C.', books: ['Gn', '2Co', 'Ap'], mentions: 9, image: serpentImg },
-  { id: 'cain', name: 'Caïn', originalName: 'קַיִן', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Origines', date: '3950 av. J.-C.', books: ['Gn', 'He', '1Jn'], mentions: 18, image: '' },
-  { id: 'abel', name: 'Abel', originalName: 'הֶבֶל', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Origines', date: '3950 av. J.-C.', books: ['Gn', 'Mt', 'He'], mentions: 12, image: '' },
-  { id: 'seth', name: 'Seth', originalName: 'שֵׁת', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '3870 av. J.-C.', books: ['Gn', 'Lc'], mentions: 9, image: '' },
-  { id: 'henok', name: 'Hénok', originalName: 'חֲנוֹךְ', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '3380 av. J.-C.', books: ['Gn', 'He', 'Jude'], mentions: 10, image: '' },
-  { id: 'mathusalem', name: 'Mathusalem', originalName: 'מְתוּשֶׁלַח', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '3300 av. J.-C.', books: ['Gn', 'Lc'], mentions: 6, image: '' },
+  { id: 'cain', name: 'Caïn', originalName: 'קַיִן', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Origines', date: '3950 av. J.-C.', books: ['Gn', 'He', '1Jn'], mentions: 18, image: cainImg },
+  { id: 'abel', name: 'Abel', originalName: 'הֶבֶל', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Origines', date: '3950 av. J.-C.', books: ['Gn', 'Mt', 'He'], mentions: 12, image: abelImg },
+  { id: 'seth', name: 'Seth', originalName: 'שֵׁת', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '3870 av. J.-C.', books: ['Gn', 'Lc'], mentions: 9, image: sethImg },
+  { id: 'henok', name: 'Hénok', originalName: 'חֲנוֹךְ', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '3380 av. J.-C.', books: ['Gn', 'He', 'Jude'], mentions: 10, image: enochImg },
+  { id: 'mathusalem', name: 'Mathusalem', originalName: 'מְתוּשֶׁלַח', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '3300 av. J.-C.', books: ['Gn', 'Lc'], mentions: 6, image: methuselahImg },
   { id: 'noe', name: 'Noé', originalName: 'נֹחַ', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Origines', date: '2400 av. J.-C.', books: ['Gn', 'He'], mentions: 45, image: noahImg },
 
   // --- Patriarches ---
@@ -224,18 +235,18 @@ export const figures: Figure[] = [
   { id: 'sarah', name: 'Sara', originalName: 'שָׂרָה', testament: 'ancien', genre: 'femme', role: 'Matriarche', epoque: 'Patriarches', date: '1900 av. J.-C.', books: ['Gn', 'He'], mentions: 56, image: sarahImg },
   { id: 'hagar', name: 'Agar', originalName: 'הָגָר', testament: 'ancien', genre: 'femme', role: 'Autre', epoque: 'Patriarches', date: '1890 av. J.-C.', books: ['Gn', 'Ga'], mentions: 15, image: hagarImg },
   { id: 'lot', name: 'Lot', originalName: 'לוֹט', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1900 av. J.-C.', books: ['Gn', '2P'], mentions: 33, image: lotImg },
-  { id: 'melkisedek', name: 'Melkisédek', originalName: 'מַלְכִּי־צֶדֶק', testament: 'ancien', genre: 'homme', role: 'Prêtre', epoque: 'Patriarches', date: '1840 av. J.-C.', books: ['Gn', 'Ps', 'He'], mentions: 10, image: '' },
-  { id: 'ismael', name: 'Ismaël', originalName: 'יִשְׁמָעֵאל', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1835 av. J.-C.', books: ['Gn', 'Ga'], mentions: 20, image: '' },
+  { id: 'melkisedek', name: 'Melkisédek', originalName: 'מַלְכִּי־צֶדֶק', testament: 'ancien', genre: 'homme', role: 'Prêtre', epoque: 'Patriarches', date: '1840 av. J.-C.', books: ['Gn', 'Ps', 'He'], mentions: 10, image: melchizedekImg },
+  { id: 'ismael', name: 'Ismaël', originalName: 'יִשְׁמָעֵאל', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1835 av. J.-C.', books: ['Gn', 'Ga'], mentions: 20, image: ishmaelImg },
   { id: 'isaac', name: 'Isaac', originalName: 'יִצְחָק', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Patriarches', date: '1850 av. J.-C.', books: ['Gn', 'He'], mentions: 80, image: isaacImg },
   { id: 'rebekah', name: 'Rébecca', originalName: 'רִבְקָה', testament: 'ancien', genre: 'femme', role: 'Matriarche', epoque: 'Patriarches', date: '1850 av. J.-C.', books: ['Gn', 'Rm'], mentions: 30, image: rebekahImg },
-  { id: 'esau', name: 'Ésaü', originalName: 'עֵשָׂו', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1765 av. J.-C.', books: ['Gn', 'Rm', 'He'], mentions: 97, image: '' },
+  { id: 'esau', name: 'Ésaü', originalName: 'עֵשָׂו', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1765 av. J.-C.', books: ['Gn', 'Rm', 'He'], mentions: 97, image: esauImg },
   { id: 'jacob', name: 'Jacob', originalName: 'יַעֲקֹב', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Patriarches', date: '1800 av. J.-C.', books: ['Gn', 'Rm'], mentions: 170, image: jacobImg },
-  { id: 'laban', name: 'Laban', originalName: 'לָבָן', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1750 av. J.-C.', books: ['Gn'], mentions: 54, image: '' },
+  { id: 'laban', name: 'Laban', originalName: 'לָבָן', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1750 av. J.-C.', books: ['Gn'], mentions: 54, image: labanImg },
   { id: 'leah', name: 'Léa', originalName: 'לֵאָה', testament: 'ancien', genre: 'femme', role: 'Matriarche', epoque: 'Patriarches', date: '1800 av. J.-C.', books: ['Gn', 'Rt'], mentions: 22, image: leahImg },
   { id: 'rachel', name: 'Rachel', originalName: 'רָחֵל', testament: 'ancien', genre: 'femme', role: 'Matriarche', epoque: 'Patriarches', date: '1790 av. J.-C.', books: ['Gn', 'Mt'], mentions: 28, image: rachelImg },
   { id: 'joseph-fils-jacob', name: 'Joseph', originalName: 'יוֹסֵף', testament: 'ancien', genre: 'homme', role: 'Chef', epoque: 'Patriarches', date: '1750 av. J.-C.', books: ['Gn', 'He'], mentions: 210, image: josephImg },
-  { id: 'juda', name: 'Juda', originalName: 'יְהוּדָה', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Patriarches', date: '1740 av. J.-C.', books: ['Gn', 'Mt'], mentions: 45, image: '' },
-  { id: 'benjamin', name: 'Benjamin', originalName: 'בִּנְיָמִין', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Patriarches', date: '1720 av. J.-C.', books: ['Gn'], mentions: 20, image: '' },
+  { id: 'juda', name: 'Juda', originalName: 'יְהוּדָה', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Patriarches', date: '1740 av. J.-C.', books: ['Gn', 'Mt'], mentions: 45, image: judahImg },
+  { id: 'benjamin', name: 'Benjamin', originalName: 'בִּנְיָמִין', testament: 'ancien', genre: 'homme', role: 'Patriarche', epoque: 'Patriarches', date: '1720 av. J.-C.', books: ['Gn'], mentions: 20, image: benjaminImg },
   { id: 'job', name: 'Job', originalName: 'אִיּוֹב', testament: 'ancien', genre: 'homme', role: 'Autre', epoque: 'Patriarches', date: '1800 av. J.-C.', books: ['Jb', 'Jc'], mentions: 58, image: jobImg },
   { id: 'tamar', name: 'Tamar', originalName: 'תָּמָר', testament: 'ancien', genre: 'femme', role: 'Autre', epoque: 'Patriarches', date: '1700 av. J.-C.', books: ['Gn', 'Mt'], mentions: 9, image: tamarImg },
 
@@ -319,7 +330,9 @@ export const figures: Figure[] = [
   { id: 'jesus', name: 'Jésus-Christ', originalName: 'Ἰησοῦς', testament: 'nouveau', genre: 'homme', role: 'Autre', epoque: 'Évangiles', date: 'Ier siècle apr. J.-C.', books: ['Mt', 'Mc', 'Lc', 'Jn'], mentions: 1200, image: jesusImg },
   { id: 'mary', name: 'Marie', originalName: 'Μαρία', testament: 'nouveau', genre: 'femme', role: 'Autre', epoque: 'Évangiles', date: 'Ier siècle av. J.-C.', books: ['Lc', 'Jn'], mentions: 51, image: maryImg },
   { id: 'joseph-epoux-marie', name: 'Joseph (époux de Marie)', originalName: 'Ἰωσήφ', testament: 'nouveau', genre: 'homme', role: 'Autre', epoque: 'Évangiles', date: 'Ier siècle av. J.-C.', books: ['Mt', 'Lc'], mentions: 15, image: josephHusbandImg },
-  { id: 'herode-le-grand', name: 'Hérode le Grand', originalName: 'Ἡρῴδης', testament: 'nouveau', genre: 'homme', role: 'Roi', epoque: 'Évangiles', date: '4 av. J.-C.', books: ['Mt', 'Lc'], mentions: 9, image: '' },
+  { id: 'auguste', name: 'Auguste', originalName: 'Αὔγουστος', testament: 'nouveau', genre: 'homme', role: 'Empereur', epoque: 'Évangiles', date: '27 av. – 14 apr. J.-C.', books: ['Lc'], mentions: 1, image: augustusImg },
+  { id: 'quirinius', name: 'Quirinius', originalName: 'Κυρήνιος', testament: 'nouveau', genre: 'homme', role: 'Gouverneur', epoque: 'Évangiles', date: '6 apr. J.-C.', books: ['Lc'], mentions: 1, image: quiriniusImg },
+  { id: 'herode-le-grand', name: 'Hérode le Grand', originalName: 'Ἡρῴδης', testament: 'nouveau', genre: 'homme', role: 'Roi', epoque: 'Évangiles', date: '37 – 4 av. J.-C.', books: ['Mt', 'Lc'], mentions: 10, image: herodGreatImg },
   { id: 'elizabeth', name: 'Élisabeth', originalName: 'Ἐλισάβετ', testament: 'nouveau', genre: 'femme', role: 'Autre', epoque: 'Évangiles', date: 'Ier siècle av. J.-C.', books: ['Lc'], mentions: 9, image: elizabethImg },
   { id: 'jean-baptiste', name: 'Jean-Baptiste', originalName: 'Ἰωάννης', testament: 'nouveau', genre: 'homme', role: 'Prophète', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Mt', 'Lc'], mentions: 93, image: johnBaptistImg },
   { id: 'anne-prophetesse', name: 'Anne la prophétesse', originalName: 'Ἄννα', testament: 'nouveau', genre: 'femme', role: 'Prophétesse', epoque: 'Évangiles', date: 'Ier siècle av. J.-C.', books: ['Lc'], mentions: 3, image: annaImg },
@@ -336,8 +349,11 @@ export const figures: Figure[] = [
   { id: 'thaddee', name: 'Thaddée (Jude, fils de Jacques)', originalName: 'Θαδδαῖος', testament: 'nouveau', genre: 'homme', role: 'Apôtre', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Mt', 'Lc'], mentions: 3, image: thaddeusImg },
   { id: 'simon-zelote', name: 'Simon le Zélote', originalName: 'Σίμων', testament: 'nouveau', genre: 'homme', role: 'Apôtre', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Mt', 'Lc'], mentions: 4, image: simonZealotImg },
   { id: 'judas-iscariote', name: 'Judas Iscariote', originalName: 'Ἰούδας Ἰσκαριώτης', testament: 'nouveau', genre: 'homme', role: 'Apôtre', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Mt', 'Mc', 'Lc', 'Jn', 'Ac'], mentions: 22, image: judasImg },
-  { id: 'caiphe', name: 'Caïphe', originalName: 'Καϊάφας', testament: 'nouveau', genre: 'homme', role: 'Prêtre', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Mt', 'Jn', 'Ac'], mentions: 9, image: '' },
-  { id: 'ponce-pilate', name: 'Ponce Pilate', originalName: 'Πόντιος Πιλᾶτος', testament: 'nouveau', genre: 'homme', role: 'Gouverneur', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Mt', 'Mc', 'Lc', 'Jn', 'Ac', '1Tm'], mentions: 55, image: '' },
+  { id: 'tibere', name: 'Tibère', originalName: 'Τιβέριος', testament: 'nouveau', genre: 'homme', role: 'Empereur', epoque: 'Évangiles', date: '14 – 37 apr. J.-C.', books: ['Lc'], mentions: 1, image: tiberiusImg },
+  { id: 'herode-antipas', name: 'Hérode Antipas', originalName: 'Ἡρῴδης ὁ τετραάρχης', testament: 'nouveau', genre: 'homme', role: 'Roi', epoque: 'Évangiles', date: '4 av. – 39 apr. J.-C.', books: ['Mt', 'Mc', 'Lc', 'Ac'], mentions: 25, image: herodAntipasImg },
+  { id: 'hanne', name: 'Hanne', originalName: 'Ἅννας', testament: 'nouveau', genre: 'homme', role: 'Prêtre', epoque: 'Évangiles', date: '6 – 15 apr. J.-C.', books: ['Lc', 'Jn', 'Ac'], mentions: 4, image: annasImg },
+  { id: 'caiphe', name: 'Caïphe', originalName: 'Καϊάφας', testament: 'nouveau', genre: 'homme', role: 'Prêtre', epoque: 'Évangiles', date: '18 – 36 apr. J.-C.', books: ['Mt', 'Lc', 'Jn', 'Ac'], mentions: 9, image: caiaphasImg },
+  { id: 'ponce-pilate', name: 'Ponce Pilate', originalName: 'Πόντιος Πιλᾶτος', testament: 'nouveau', genre: 'homme', role: 'Gouverneur', epoque: 'Évangiles', date: '26 – 36 apr. J.-C.', books: ['Mt', 'Mc', 'Lc', 'Jn', 'Ac', '1Tm'], mentions: 57, image: pilateImg },
   { id: 'nicodeme', name: 'Nicodème', originalName: 'Νικόδημος', testament: 'nouveau', genre: 'homme', role: 'Disciple', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Jn'], mentions: 5, image: nicodemusImg },
   { id: 'lazare', name: 'Lazare', originalName: 'Λάζαρος', testament: 'nouveau', genre: 'homme', role: 'Disciple', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Jn'], mentions: 11, image: lazarusImg },
   { id: 'marthe', name: 'Marthe', originalName: 'Μάρθα', testament: 'nouveau', genre: 'femme', role: 'Disciple', epoque: 'Évangiles', date: '30 apr. J.-C.', books: ['Lc', 'Jn'], mentions: 13, image: marthaImg },

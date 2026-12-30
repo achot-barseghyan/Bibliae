@@ -82,7 +82,6 @@ const QuizVerify: React.FC<Props> = ({ email, busy, error, info, resendIn, onSub
         )}
         <button type="submit" className="qz-btn qz-btn--gold qz-auth-submit" disabled={busy || code.length !== 6}>
           {busy ? 'Un instant…' : 'Confirmer'}
-          <span className="qz-shine" aria-hidden="true" />
         </button>
       </form>
 

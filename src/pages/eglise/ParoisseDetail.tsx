@@ -202,7 +202,6 @@ const ParoisseDetail: React.FC = () => {
         {/* --- Prochaine messe --- */}
         <div className="pf-next-wrap">
           <div className="pf-next">
-            <span className="tp-field-shine" aria-hidden="true" />
 
             {massStatus === 'loading' && (
               <div className="pf-next-grid" aria-label="Chargement des horaires">

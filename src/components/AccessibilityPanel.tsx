@@ -1,7 +1,7 @@
-import { useAccessibility, type TextScale } from '../hooks/useAccessibility';
+import { useId } from 'react';
+import { useAccessibility } from '../hooks/useAccessibility';
+import { TEXT_SCALE_MAX, TEXT_SCALE_MIN, TEXT_SCALE_STEP } from '../services/appDataStore';
 import './AccessibilityPanel.css';
-
-const textScales: TextScale[] = [1, 2, 3, 4];
 
 interface ToggleRowProps {
   title: string;
@@ -40,7 +40,8 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
 
 const AccessibilityPanel: React.FC = () => {
   const { settings, update, reset, isDefault } = useAccessibility();
-  const activeIndex = Math.max(0, textScales.indexOf(settings.textScale));
+  const sliderId = useId();
+  const scaleRatio = (settings.textScale - TEXT_SCALE_MIN) / (TEXT_SCALE_MAX - TEXT_SCALE_MIN);
 
   return (
     <div className="a11y-panel">
@@ -56,28 +57,33 @@ const AccessibilityPanel: React.FC = () => {
         </button>
       </div>
 
-      <p className="a11y-panel-label">Taille du texte</p>
+      <div className="a11y-scale-header">
+        <label className="a11y-panel-label" htmlFor={sliderId}>
+          Taille du texte
+        </label>
+        <span className="a11y-scale-value" aria-hidden="true">
+          {settings.textScale} %
+        </span>
+      </div>
       <div className="a11y-scale-row">
-        <span
-          className="a11y-scale-indicator"
-          aria-hidden="true"
-          style={{ transform: `translateX(${activeIndex * 100}%)` }}
+        <span className="a11y-scale-letter" aria-hidden="true">
+          A
+        </span>
+        <input
+          id={sliderId}
+          type="range"
+          className="a11y-scale-slider"
+          min={TEXT_SCALE_MIN}
+          max={TEXT_SCALE_MAX}
+          step={TEXT_SCALE_STEP}
+          value={settings.textScale}
+          onChange={(e) => update('textScale', Number(e.target.value))}
+          aria-valuetext={`${settings.textScale} %`}
+          style={{ '--ratio': scaleRatio } as React.CSSProperties}
         />
-        {textScales.map((scale, index) => (
-          <button
-            key={scale}
-            type="button"
-            className={`a11y-scale-button${
-              settings.textScale === scale ? ' is-active' : ''
-            }`}
-            style={{ fontSize: `${14 + index * 4}px` }}
-            onClick={() => update('textScale', scale)}
-            aria-pressed={settings.textScale === scale}
-            aria-label={`Taille du texte ${index + 1} sur 4`}
-          >
-            A
-          </button>
-        ))}
+        <span className="a11y-scale-letter is-large" aria-hidden="true">
+          A
+        </span>
       </div>
 
       <div className="a11y-toggle-list">

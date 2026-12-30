@@ -58,7 +58,6 @@ const QuizWelcome: React.FC<Props> = ({ dateLabel, countdown, onSignup, onLogin,
     <div className="qz-welcome-actions">
       <button type="button" className="qz-btn qz-btn--gold" onClick={onSignup}>
         Créer mon compte
-        <span className="qz-shine" aria-hidden="true" />
       </button>
       <button type="button" className="qz-btn qz-btn--ghost" onClick={onLogin}>
         J'ai déjà un compte

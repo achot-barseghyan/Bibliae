@@ -63,8 +63,6 @@
   50% { transform: scaleY(0.92) rotate(-1deg) }
   75% { transform: scaleY(1.06) rotate(1.5deg) }
 }
-@keyframes qzShine { 0% { transform: translateX(-140%) skewX(-18deg) } 55%, 100% { transform: translateX(330%) skewX(-18deg) } }
-@keyframes qzGold { 0% { background-position: 100% 0 } 100% { background-position: 0% 0 } }
 @keyframes qzIn { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
 @keyframes qzUp { from { transform: translateY(105%) } to { transform: none } }
 @keyframes qzShake {
@@ -75,7 +73,6 @@
   80% { transform: translateX(3px) }
 }
 @keyframes qzPop { 0% { transform: scale(1) } 40% { transform: scale(1.05) } 100% { transform: scale(1) } }
-@keyframes qzPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(240, 213, 142, 0.7) } 50% { box-shadow: 0 0 0 5px rgba(240, 213, 142, 0) } }
 @keyframes qzPetal { from { opacity: 0; filter: brightness(2.2) } to { opacity: 1; filter: none } }
 @keyframes qzRise { from { transform: scaleY(0) } to { transform: scaleY(1) } }
 @keyframes qzDrop { from { opacity: 0; transform: translateY(-14px) scale(0.8) } to { opacity: 1; transform: none } }
@@ -145,13 +142,8 @@
   color: var(--qz-ink);
 }
 
-.qz-gold-text {
-  background: linear-gradient(90deg, #b5892e, #fff0c4, #b5892e);
-  background-size: 260% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: qzGold 5s ease-in-out infinite alternate;
+.qz-gold-text {
+  color: #b5892e;
 }
 
 .qz-topbar {
@@ -239,20 +231,6 @@
   letter-spacing: 0.1em;
 }
 
-.qz-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  animation: qzShine 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-.qz-shine--soft { background: linear-gradient(90deg, transparent, rgba(255, 240, 196, 0.5), transparent); animation-duration: 3.4s; }
-.qz-shine--once { width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent); animation: qzShine 1.4s ease-out 1; }
-.qz-shine--slow { width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 246, 222, 0.35), transparent); animation-duration: 5s; }
-
 .qz-link {
   font-family: 'EB Garamond', serif !important;
   font-style: italic;
@@ -330,7 +308,7 @@
   margin: -170px 0 0 -170px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.32), transparent 62%);
-  animation: qzBreath 6s ease-in-out infinite;
+  opacity: 0.75;
 }
 .qz-rosace {
   position: absolute;
@@ -570,7 +548,7 @@
 .qz-pw-seal-glow {
   inset: -18px;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.35), transparent 65%);
-  animation: qzBreath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 .qz-pw-seal-ring {
   inset: 0;
@@ -746,8 +724,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--qz-gold);
-  animation: qzPulse 2s infinite;
+  background: var(--qz-gold);
 }
 .qz-hub-date {
   margin: 8px 0 0;
@@ -1351,7 +1328,7 @@
 }
 .qz-seg.is-ok { background: linear-gradient(180deg, #fff0c4, #d9b66a); box-shadow: inset 0 0 0 0.5px rgba(35, 32, 26, 0.6); }
 .qz-seg.is-ko { background: linear-gradient(180deg, #9a3a3f, #6b1e23); box-shadow: inset 0 0 0 0.5px rgba(35, 32, 26, 0.6); }
-.qz-seg.is-current { background: rgba(240, 213, 142, 0.35); box-shadow: inset 0 0 0 1px #f0d58e; animation: qzPulse 1.6s infinite; }
+.qz-seg.is-current { background: rgba(240, 213, 142, 0.35); box-shadow: inset 0 0 0 1px #f0d58e; }
 
 .qz-timer { position: relative; flex: none; width: 96px; height: 96px; margin: 22px auto 0; }
 .qz-timer > div { position: absolute; border-radius: 50%; }
@@ -1564,8 +1541,7 @@
   bottom: -3px;
   height: 2px;
   border-radius: 1px;
-  background: var(--qz-gold);
-  animation: qzPulse 1.6s infinite;
+  background: var(--qz-gold);
 }
 .qz-open-hint {
   display: flex;
@@ -1741,7 +1717,7 @@
   margin: -150px 0 0 -150px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.3), transparent 62%);
-  animation: qzBreath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 .qz-petals { position: absolute; left: 50%; top: calc(var(--qz-top) + 175px); width: 0; height: 0; }
 .qz-petal {
@@ -2026,7 +2002,6 @@
   align-items: center;
 }
 .qz-podium-rim { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--medal); }
-.qz-shine--metal { width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); animation-duration: 5s; }
 .qz-podium-num {
   position: relative;
   font-family: 'Cormorant Garamond', serif;
@@ -2273,8 +2248,7 @@
 .qz-win-steps .is-current .qz-win-step-dot {
   background: var(--qz-oxblood);
   color: var(--qz-gold);
-  box-shadow: 0 0 0 3px rgba(107, 30, 35, 0.2);
-  animation: qzPulse 1.8s infinite;
+  box-shadow: 0 0 0 3px rgba(107, 30, 35, 0.2);
 }
 .qz-win-step-body { flex: 1; min-width: 0; padding: 3px 0 16px; }
 .qz-win-step-title { display: block; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 18px; line-height: 1.15; color: var(--qz-ink); }
@@ -2329,7 +2303,7 @@
   box-shadow: inset 0 0 0 0.5px rgba(240, 213, 142, 0.6);
   text-align: left;
 }
-.qz-win-pill-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--qz-gold); animation: qzPulse 2s infinite; }
+.qz-win-pill-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--qz-gold); }
 .qz-win-pill-text { flex: 1; min-width: 0; font-size: 12px; color: var(--qz-parchment); }
 .qz-win-pill-text b { font-weight: 400; color: var(--qz-gold); }
 .qz-win-pill-arrow { flex: none; color: var(--qz-gold); }
@@ -2465,8 +2439,7 @@
   font-size: 12px;
   line-height: 24px;
   text-align: center;
-  color: var(--qz-ink);
-  animation: qzPulse 2s infinite;
+  color: var(--qz-ink);
 }
 
 /* Comment ça marche */
@@ -2718,7 +2691,7 @@
   inset: -20px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.4), transparent 65%);
-  animation: qzBreath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 .qz-prog-frame {
   position: absolute;
@@ -2823,7 +2796,7 @@
   inset: -6px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.55), transparent 68%);
-  animation: qzBreath 3s ease-in-out infinite;
+  opacity: 0.75;
 }
 .qz-prog-lock {
   position: absolute;
@@ -2946,7 +2919,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-  .qz-shine,
   .qz-stars span,
   .qz-win-rays,
   .qz-prog-rays,

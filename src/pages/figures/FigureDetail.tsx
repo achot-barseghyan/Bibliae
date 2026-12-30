@@ -28,7 +28,7 @@ import { useOpenSearch } from '../accueil/searchContext';
 import { tapHaptic } from '../../utils/haptics';
 import './FigureDetail.css';
 import WorldButton from '../../components/nav/WorldButton';
-import { ARTIST_NAME, ARTIST_SHOP_URL, UNCREDITED_FIGURE_IDS } from '../../data/credits';
+import { AI_GENERATED_FIGURE_IDS, ARTIST_NAME, ARTIST_SHOP_URL, UNCREDITED_FIGURE_IDS } from '../../data/credits';
 import { isReducedMotion } from '../../services/reducedMotion';
 
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
@@ -591,7 +591,18 @@ const FigureDetail: React.FC = () => {
             />
             )}
 
-            {figure.image && !UNCREDITED_FIGURE_IDS.has(figure.id) && (
+            {figure.image && AI_GENERATED_FIGURE_IDS.has(figure.id) && (
+            <div className="ff-credit">
+              <span className="ff-credit-rule ff-credit-rule--left" aria-hidden="true" />
+              <span className="ff-credit-text ff-credit-text--ai">
+                <span className="ff-credit-kicker">Illustration générée par IA</span>
+                <span className="ff-credit-ai">pour l'app Bibliae</span>
+              </span>
+              <span className="ff-credit-rule ff-credit-rule--right" aria-hidden="true" />
+            </div>
+            )}
+
+            {figure.image && !UNCREDITED_FIGURE_IDS.has(figure.id) && !AI_GENERATED_FIGURE_IDS.has(figure.id) && (
             <div className="ff-credit">
               <span className="ff-credit-rule ff-credit-rule--left" aria-hidden="true" />
               <span className="ff-credit-text">

@@ -123,7 +123,7 @@
 .oc-rosace .oc-rosace-glow {
   inset: -30px;
   background: radial-gradient(circle, rgba(240, 213, 142, 0.3), transparent 62%);
-  animation: oc-breath 5s ease-in-out infinite;
+  opacity: 0.75;
 }
 
 .oc-rosace-ticks {
@@ -1028,11 +1028,6 @@
 @keyframes oc-twinkle {
   0%, 100% { opacity: 0.15; }
   50% { opacity: 1; }
-}
-
-@keyframes oc-breath {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.12); }
 }
 
 @media (prefers-reduced-motion: reduce) {

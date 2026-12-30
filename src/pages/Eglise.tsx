@@ -8,6 +8,7 @@ import { FOI_RAISON } from '../data/egliseTextes';
 import {
   FOI_RAISON_ARGS,
   RUBRIQUES,
+  egliseImgFocus,
   rubriquePath,
   type Rubrique,
   type RubriquePart
@@ -167,7 +168,7 @@ const Eglise: React.FC = () => {
     <IonPage>
       <IonContent ref={contentRef} fullscreen className="eglise-content">
         <div ref={rootRef}>
-          {/* --- Haut de page : rosace dans la nuit --- */}
+          {/* --- Haut de page : ogive dans la nuit --- */}
           <header className="eglise-hero">
             <div className="eglise-stars" aria-hidden="true">
               {STARS.map((s, i) => (
@@ -186,17 +187,17 @@ const Eglise: React.FC = () => {
               ))}
             </div>
 
-            <div className="eglise-rosace-stage" aria-hidden="true">
-              <div className="eglise-rosace-glow" />
-              <div className="eglise-rosace">
-                <div className="eglise-rosace-outer" />
-                <div className="eglise-rosace-inner" />
-                <div className="eglise-rosace-ring" />
-                <div className="eglise-rosace-heart">✚︎</div>
-              </div>
-            </div>
+            <div className="eglise-hero-glow" aria-hidden="true" />
+            <svg className="eglise-hero-arch" width="300" height="330" viewBox="0 0 300 330" fill="none" aria-hidden="true">
+              <path d="M18 330V150C18 78 72 26 150 6C228 26 282 78 282 150V330" stroke="rgba(240,213,142,0.34)" />
+              <path d="M34 330V154C34 92 82 46 150 26C218 46 266 92 266 154V330" stroke="rgba(240,213,142,0.14)" />
+              <path d="M150 6V26" stroke="rgba(240,213,142,0.34)" />
+            </svg>
 
             <div className="eglise-hero-text">
+              <div data-in="" className="eglise-hero-cross" aria-hidden="true">
+                ✚︎
+              </div>
               <p data-in="" className="eglise-kicker">
                 L'Église
               </p>
@@ -239,7 +240,6 @@ const Eglise: React.FC = () => {
                         <span className="eglise-priority">
                           <span className="eglise-pulse" aria-hidden="true" />
                           <span className="eglise-priority-label">À étudier en priorité</span>
-                          <span className="eglise-priority-shine" aria-hidden="true" />
                         </span>
                         <p className="eglise-featured-text">
                           Le socle de ta foi. Comprendre pourquoi tu crois, pour savoir l'expliquer à ceux qui te le
@@ -284,12 +284,17 @@ const Eglise: React.FC = () => {
                           <span data-glass="" className="eglise-card-glyph">
                             <span>{part.glyph}</span>
                           </span>
-                          <span className="eglise-card-photo" style={{ backgroundImage: `url('${part.img}')` }} />
-                          <span className="eglise-card-shine" />
+                          <span
+                            className="eglise-card-photo"
+                            style={{
+                              backgroundImage: `url('${part.img}')`,
+                              backgroundPosition: `center ${egliseImgFocus(part.img)}%`
+                            }}
+                          />
                         </span>
                         <span className="eglise-card-text">
-                          <span className="eglise-card-title">{part.title}</span>
-                          <span className="eglise-card-desc">{part.desc}</span>
+                          <span className="eglise-card-title">{part.doc?.cardTitle ?? part.title}</span>
+                          <span className="eglise-card-desc">{part.doc?.cardDesc ?? part.desc}</span>
                         </span>
                         <span className="eglise-card-arrow" aria-hidden="true">
                           {part.link || part.content === 'jesus' ? '→' : '↓'}
@@ -306,7 +311,6 @@ const Eglise: React.FC = () => {
                         className="eglise-start"
                         onClick={() => openPart(rubrique, rubrique.parts[0])}
                       >
-                        <span className="eglise-start-shine" aria-hidden="true" />
                         <span className="eglise-start-text">
                           <span className="eglise-start-title">Commencer le chapitre 1</span>
                           <span className="eglise-start-meta">

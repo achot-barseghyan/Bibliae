@@ -101,7 +101,6 @@ const PrierHome: React.FC = () => {
                 <span className="prier-home-card-numeral" aria-hidden="true">
                   {section.roman}
                 </span>
-                <span className="prier-home-card-shine" aria-hidden="true" />
                 <span className="prier-home-card-count">{section.count}</span>
                 <span className="prier-home-card-title">{section.title}</span>
                 <span className="prier-home-card-text">{section.description}</span>

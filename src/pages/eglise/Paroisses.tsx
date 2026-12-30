@@ -177,7 +177,6 @@ const Paroisses: React.FC = () => {
 
         <div className="tp-search">
           <label className="tp-field">
-            <span className="tp-field-shine" aria-hidden="true" />
             <svg className="tp-field-icon" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path
                 d="M8.2 14.4a6.2 6.2 0 100-12.4 6.2 6.2 0 000 12.4zM12.9 12.9l3.7 3.7"

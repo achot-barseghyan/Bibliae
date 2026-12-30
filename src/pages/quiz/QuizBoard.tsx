@@ -113,7 +113,6 @@ const QuizBoard: React.FC<Props> = ({
                       <div className="qz-podium-cap" aria-hidden="true" />
                       <div className="qz-podium-face" style={{ height: PODIUM_HEIGHT[k] }}>
                         <span className="qz-podium-rim" aria-hidden="true" />
-                        <span className="qz-shine qz-shine--metal" aria-hidden="true" />
                         <span className="qz-podium-num">{p.rank}</span>
                         <span className="qz-podium-place">{PLACES[p.rank - 1] ?? `${p.rank}e`}</span>
                       </div>

@@ -261,21 +261,6 @@
     box-shadow 400ms;
 }
 
-.verse-note-sheet-save-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(240, 213, 142, 0.3), transparent);
-  animation: verse-note-shine 4.5s ease-in-out infinite;
-}
-
-@keyframes verse-note-shine {
-  0% { transform: translateX(-140%) skewX(-18deg); }
-  55%, 100% { transform: translateX(320%) skewX(-18deg); }
-}
-
 .verse-note-sheet-save-label {
   position: relative;
   font-family: var(--font-inter);
@@ -299,10 +284,6 @@
   background: rgba(107, 30, 35, 0.14);
   box-shadow: none;
   cursor: default;
-}
-
-.verse-note-sheet-save:disabled .verse-note-sheet-save-shine {
-  display: none;
 }
 
 .verse-note-sheet-save:disabled .verse-note-sheet-save-label {
